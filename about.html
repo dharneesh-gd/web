@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="mobile.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us - Fine Graphics Textile Design</title>
     <style>
@@ -17,14 +17,22 @@
             line-height: 1.6;
             color: #333;
             background-color: #f8f9fa;
+            overflow-x: hidden;
         }
 
-        /* Header Styles */
+        /* Header Styles from index.html */
         header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg,
+                    rgba(102, 126, 234, 0.9) 0%,
+                    rgba(118, 75, 162, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             color: white;
             padding: 1rem 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1000;
         }
 
         .nav-container {
@@ -45,6 +53,7 @@
             color: #ffd700;
         }
 
+        /* Original PC Navigation */
         nav ul {
             list-style: none;
             display: flex;
@@ -61,6 +70,7 @@
             color: #ffd700;
         }
 
+        /* Auth Buttons */
         .auth-buttons {
             display: flex;
             gap: 1rem;
@@ -89,7 +99,7 @@
             font-weight: bold;
         }
 
-        /* About Hero Section */
+        /* About Page Specific Styles */
         .about-hero {
             background: linear-gradient(rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)), url('https://images.unsplash.com/photo-1558769132-cb25e35dc9a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
             background-size: cover;
@@ -102,7 +112,7 @@
         .about-hero h1 {
             font-size: 3.5rem;
             margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
 
         .about-hero p {
@@ -112,7 +122,6 @@
             line-height: 1.8;
         }
 
-        /* About Content Sections */
         .about-section {
             max-width: 1200px;
             margin: 0 auto;
@@ -148,14 +157,14 @@
             background: white;
             border-radius: 15px;
             padding: 2.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             text-align: center;
             transition: transform 0.3s, box-shadow 0.3s;
         }
 
         .about-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
         }
 
         .about-icon {
@@ -175,7 +184,6 @@
             line-height: 1.6;
         }
 
-        /* Mission Vision Section */
         .mission-vision {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -183,27 +191,29 @@
             margin-bottom: 4rem;
         }
 
-        .mission-box, .vision-box {
+        .mission-box,
+        .vision-box {
             background: white;
             padding: 3rem;
             border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             border-left: 5px solid #667eea;
         }
 
-        .mission-box h3, .vision-box h3 {
+        .mission-box h3,
+        .vision-box h3 {
             font-size: 1.8rem;
             margin-bottom: 1.5rem;
             color: #333;
         }
 
-        .mission-box p, .vision-box p {
+        .mission-box p,
+        .vision-box p {
             color: #666;
             line-height: 1.8;
             font-size: 1.1rem;
         }
 
-        /* Services Section */
         .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -215,7 +225,7 @@
             background: white;
             padding: 2rem;
             border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
             text-align: center;
             transition: transform 0.3s;
         }
@@ -236,7 +246,6 @@
             color: #333;
         }
 
-        /* Contact Info Section */
         .contact-info {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -255,7 +264,7 @@
 
         .contact-item {
             padding: 2rem;
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             backdrop-filter: blur(10px);
         }
@@ -270,43 +279,6 @@
             margin-bottom: 0.5rem;
         }
 
-        /* Team Section */
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 3rem;
-            margin-bottom: 4rem;
-        }
-
-        .team-member {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-
-        .member-photo {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin: 0 auto 1.5rem;
-            border: 5px solid #667eea;
-        }
-
-        .team-member h4 {
-            font-size: 1.4rem;
-            margin-bottom: 0.5rem;
-            color: #333;
-        }
-
-        .team-member .role {
-            color: #667eea;
-            font-weight: bold;
-            margin-bottom: 1rem;
-        }
-
         /* Footer */
         footer {
             background: #333;
@@ -316,126 +288,255 @@
             margin-top: 4rem;
         }
 
-        /* User Info Styles */
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            color: white;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #ffd700;
-        }
-
-        .cart-badge, .wishlist-badge {
-            position: relative;
-        }
-
-        .badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #ff6b6b;
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
+        /* ========== MOBILE RESPONSIVE STYLES from index.html ========== */
+        /* ========== EXTRA SMALL SCREEN FIXES (320px and below) ========== */
+        @media (max-width: 320px) {
             .nav-container {
-                flex-direction: column;
-                gap: 1rem;
+                padding: 0 10px !important;
             }
 
-            nav ul {
-                gap: 1rem;
-                flex-wrap: wrap;
-                justify-content: center;
+            .logo {
+                font-size: 1.1rem !important;
+            }
+
+            .about-hero {
+                padding: 3rem 1rem !important;
+            }
+
+            .about-hero h1 {
+                font-size: 1.8rem !important;
+                line-height: 1.2;
+            }
+
+            .about-hero p {
+                font-size: 0.9rem !important;
+                padding: 0 5px;
+            }
+
+            .section-title {
+                font-size: 1.5rem !important;
+                padding: 0.8rem 1.2rem !important;
+            }
+
+            .about-section {
+                padding: 2rem 0.5rem !important;
+            }
+
+            .about-grid,
+            .mission-vision,
+            .services-grid,
+            .contact-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1.5rem;
+            }
+
+            .about-card,
+            .mission-box,
+            .vision-box,
+            .service-item,
+            .contact-item {
+                padding: 1.5rem !important;
+            }
+
+            #mobileNav {
+                width: 90% !important;
+            }
+
+            #mobileNav ul li a {
+                padding: 0.8rem !important;
+                font-size: 1rem !important;
+            }
+
+            .auth-buttons {
+                gap: 0.5rem;
+            }
+
+            .btn-login,
+            .btn-register {
+                padding: 0.5rem 0.8rem !important;
+                font-size: 0.8rem !important;
+            }
+        }
+
+        /* ========== 375px SPECIFIC FIXES ========== */
+        @media (min-width: 321px) and (max-width: 375px) {
+            .about-section {
+                padding: 2rem 0.8rem !important;
+            }
+
+            .about-hero {
+                padding: 4rem 1rem !important;
+            }
+
+            .about-hero h1 {
+                font-size: 2rem !important;
+            }
+
+            .about-hero p {
+                font-size: 1rem !important;
+            }
+        }
+
+        /* Mobile Menu Styles - Only for mobile */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 1.5rem;
+                cursor: pointer;
+                padding: 0.5rem;
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                z-index: 1001;
+            }
+
+            #mobileNav {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 80%;
+                max-width: 300px;
+                height: 100vh;
+                background: linear-gradient(135deg,
+                        rgba(102, 126, 234, 0.95) 0%,
+                        rgba(118, 75, 162, 0.95) 100%);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                z-index: 1000;
+                transition: left 0.3s ease-in-out;
+                padding: 4rem 1rem 1rem;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+                overflow-y: auto;
+            }
+
+            #mobileNav.show {
+                left: 0;
+            }
+
+            #mobileNav ul {
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+            }
+
+            #mobileNav ul li {
+                width: 100%;
+            }
+
+            #mobileNav ul li a {
+                display: block;
+                padding: 1rem;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                text-align: left;
+                font-size: 1.1rem;
+                transition: all 0.3s;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            #mobileNav ul li a:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: translateX(5px);
+            }
+
+            /* Overlay when mobile menu is open */
+            .mobile-nav-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                display: none;
+            }
+
+            .mobile-nav-overlay.show {
+                display: block;
+            }
+
+            /* Adjust header for mobile */
+            .nav-container {
+                position: relative;
+                padding-left: 50px !important;
+            }
+
+            .logo {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Hide the original navigation on mobile */
+            nav:not(#mobileNav) {
+                display: none;
+            }
+
+            .auth-buttons {
+                margin-left: auto;
             }
 
             .about-hero h1 {
                 font-size: 2.5rem;
             }
 
-            .mission-vision {
-                grid-template-columns: 1fr;
-            }
-
+            .mission-vision,
             .about-grid {
                 grid-template-columns: 1fr;
             }
+        }
 
-            .user-info {
-                flex-direction: column;
-                text-align: center;
+        /* PC Styles - Keep original navigation */
+        @media (min-width: 769px) {
+            .mobile-menu-toggle {
+                display: none !important;
+            }
+
+            #mobileNav {
+                display: none !important;
+            }
+
+            .mobile-nav-overlay {
+                display: none !important;
+            }
+
+            nav {
+                display: flex !important;
+            }
+
+            .nav-container {
+                padding-left: 20px !important;
             }
         }
 
-        /* ========== MOBILE RESPONSIVE STYLES ========== */
-        .mobile-menu-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .nav-container { flex-wrap: wrap; padding: 0 15px !important; }
-            .logo { font-size: 1.4rem !important; }
-            nav { display: none; width: 100%; order: 3; margin-top: 1rem; }
-            nav.show { display: block; }
-            nav ul { flex-direction: column !important; gap: 0.5rem !important; }
-            nav ul li { width: 100%; text-align: center; }
-            nav ul li a { display: block; padding: 0.75rem !important; background: rgba(255, 255, 255, 0.1); border-radius: 5px; }
-            .mobile-menu-toggle { display: block; }
-            .auth-buttons { gap: 0.5rem !important; }
-            .auth-buttons .btn { padding: 0.5rem 0.8rem !important; font-size: 0.85rem !important; }
-            .container, section { padding: 1.5rem 15px !important; }
-            .modal-content { width: 95% !important; max-width: 95% !important; margin: 1rem auto !important; padding: 1.5rem !important; }
-            .form-control { font-size: 14px !important; }
-            .btn { padding: 0.7rem 1.5rem !important; font-size: 0.9rem !important; }
-            table { font-size: 0.85rem !important; }
-            th, td { padding: 0.5rem !important; }
-            h1 { font-size: 1.8rem !important; }
-            h2 { font-size: 1.5rem !important; }
-            h3 { font-size: 1.2rem !important; }
-        }
-
-        @media (max-width: 480px) {
-            .logo { font-size: 1.2rem !important; }
-            h1 { font-size: 1.5rem !important; }
-            h2 { font-size: 1.3rem !important; }
-            .btn { padding: 0.6rem 1.2rem !important; font-size: 0.85rem !important; }
-            .form-control { font-size: 13px !important; padding: 0.6rem !important; }
-            .modal-content { padding: 1rem !important; }
-            table { font-size: 0.75rem !important; }
-        }
-
+        /* Touch device optimizations */
         @media (hover: none) and (pointer: coarse) {
-            .btn, button, a, input, select, textarea { min-height: 44px; }
+
+            .btn,
+            button,
+            a,
+            input,
+            select,
+            textarea {
+                min-height: 44px;
+            }
         }
     </style>
 </head>
+
 <body>
     <!-- Header -->
     <header>
         <div class="nav-container">
             <div class="logo">Fine<span>Graphics</span></div>
+
+            <!-- Mobile Hamburger Menu -->
             <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
+
+            <!-- Mobile Navigation (hidden on PC) -->
             <nav id="mobileNav">
                 <ul>
                     <li><a href="index.html">Home</a></li>
@@ -445,8 +546,21 @@
                     <li><a href="orders.html">My Orders</a></li>
                 </ul>
             </nav>
+
+            <!-- Original PC Navigation (hidden on mobile) -->
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#designs">Designs</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="orders.html">My Orders</a></li>
+                </ul>
+            </nav>
+
             <div class="auth-buttons" id="authButtons">
-                <!-- Will be populated by JavaScript -->
+                <a href="login.html" class="btn btn-login">Login</a>
+                <a href="register.html" class="btn btn-register">Register</a>
             </div>
         </div>
     </header>
@@ -464,17 +578,20 @@
             <div class="about-card">
                 <div class="about-icon">🎨</div>
                 <h3>Our Story</h3>
-                <p>Fine Graphics is a premier textile design company based in Tirupur, the textile capital of India. We specialize in creating innovative and trend-setting designs for the garment industry.</p>
+                <p>Fine Graphics is a premier textile design company based in Tirupur, the textile capital of India. We
+                    specialize in creating innovative and trend-setting designs for the garment industry.</p>
             </div>
             <div class="about-card">
                 <div class="about-icon">🏆</div>
                 <h3>Our Expertise</h3>
-                <p>With years of experience in textile design, we understand the unique requirements of the fashion industry and deliver designs that resonate with market trends and customer preferences.</p>
+                <p>With years of experience in textile design, we understand the unique requirements of the fashion
+                    industry and deliver designs that resonate with market trends and customer preferences.</p>
             </div>
             <div class="about-card">
                 <div class="about-icon">🚀</div>
                 <h3>Our Approach</h3>
-                <p>We combine traditional design principles with modern technology to create patterns that are both timeless and contemporary, helping our clients stay ahead in the competitive textile market.</p>
+                <p>We combine traditional design principles with modern technology to create patterns that are both
+                    timeless and contemporary, helping our clients stay ahead in the competitive textile market.</p>
             </div>
         </div>
     </section>
@@ -485,11 +602,15 @@
         <div class="mission-vision">
             <div class="mission-box">
                 <h3>Our Mission</h3>
-                <p>To revolutionize textile design by creating innovative, sustainable, and market-responsive patterns that empower clothing manufacturers and brands to create exceptional products that captivate consumers worldwide.</p>
+                <p>To revolutionize textile design by creating innovative, sustainable, and market-responsive patterns
+                    that empower clothing manufacturers and brands to create exceptional products that captivate
+                    consumers worldwide.</p>
             </div>
             <div class="vision-box">
                 <h3>Our Vision</h3>
-                <p>To become the most trusted and innovative textile design partner in South India, recognized for our creative excellence, technical expertise, and commitment to helping clients achieve commercial success through outstanding design solutions.</p>
+                <p>To become the most trusted and innovative textile design partner in South India, recognized for our
+                    creative excellence, technical expertise, and commitment to helping clients achieve commercial
+                    success through outstanding design solutions.</p>
             </div>
         </div>
     </section>
@@ -564,7 +685,7 @@
         <div class="contact-info">
             <h3 style="font-size: 2rem; margin-bottom: 1rem;">We'd Love to Hear From You</h3>
             <p style="font-size: 1.2rem; opacity: 0.9;">Contact us for custom design solutions and collaborations</p>
-            
+
             <div class="contact-grid">
                 <div class="contact-item">
                     <div class="contact-icon">📍</div>
@@ -597,155 +718,80 @@
     </footer>
 
     <script>
-        // Global variables
-        let currentUser = null;
-        let cart = [];
-        let wishlist = [];
+        // Mobile menu toggle functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mobileNav = document.getElementById('mobileNav');
+            const mobileNavOverlay = document.createElement('div');
 
-        // Initialize the application
-        async function initApp() {
-            await checkLoginStatus();
-            loadCartFromStorage();
-            loadWishlistFromStorage();
-            updateAuthButtons();
-        }
+            // Create overlay element
+            mobileNavOverlay.className = 'mobile-nav-overlay';
+            document.body.appendChild(mobileNavOverlay);
 
-        // Check if user is logged in
-        async function checkLoginStatus() {
+            if (mobileMenuToggle && mobileNav) {
+                mobileMenuToggle.addEventListener('click', function () {
+                    mobileNav.classList.toggle('show');
+                    mobileNavOverlay.classList.toggle('show');
+                    const isExpanded = mobileNav.classList.contains('show');
+                    this.setAttribute('aria-expanded', isExpanded);
+                    this.textContent = isExpanded ? '✕' : '☰';
+
+                    // Prevent body scroll when menu is open
+                    document.body.style.overflow = isExpanded ? 'hidden' : '';
+                });
+
+                // Close mobile menu when clicking on overlay
+                mobileNavOverlay.addEventListener('click', function () {
+                    mobileNav.classList.remove('show');
+                    this.classList.remove('show');
+                    mobileMenuToggle.textContent = '☰';
+                    mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                    document.body.style.overflow = '';
+                });
+
+                // Close mobile menu when clicking on a link
+                const navLinks = mobileNav.querySelectorAll('a');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function () {
+                        mobileNav.classList.remove('show');
+                        mobileNavOverlay.classList.remove('show');
+                        mobileMenuToggle.textContent = '☰';
+                        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                        document.body.style.overflow = '';
+                    });
+                });
+
+                // Close mobile menu when pressing Escape key
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && mobileNav.classList.contains('show')) {
+                        mobileNav.classList.remove('show');
+                        mobileNavOverlay.classList.remove('show');
+                        mobileMenuToggle.textContent = '☰';
+                        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                        document.body.style.overflow = '';
+                    }
+                });
+            }
+
+            // Check login status
             const userData = localStorage.getItem('currentUser');
-            if (userData) {
-                currentUser = JSON.parse(userData);
-                console.log('User logged in:', currentUser.username);
-            }
-        }
-
-        // Load cart from local storage
-        function loadCartFromStorage() {
-            if (currentUser) {
-                const savedCart = localStorage.getItem(`cart_${currentUser.username}`);
-                cart = savedCart ? JSON.parse(savedCart) : [];
-            }
-        }
-
-        // Load wishlist from local storage
-        function loadWishlistFromStorage() {
-            if (currentUser) {
-                const savedWishlist = localStorage.getItem(`wishlist_${currentUser.username}`);
-                wishlist = savedWishlist ? JSON.parse(savedWishlist) : [];
-            }
-        }
-
-        // Update authentication buttons
-        function updateAuthButtons() {
             const authButtons = document.getElementById('authButtons');
-            
-            if (currentUser) {
-                authButtons.innerHTML = `
-                    <div class="user-info">
-                        <div class="cart-badge">
-                            <a href="cart.html" style="color: white; text-decoration: none;">🛒 Cart</a>
-                            <span class="badge" id="cartCount">0</span>
-                        </div>
-                        <div class="wishlist-badge">
-                            <a href="wishlist.html" style="color: white; text-decoration: none;">❤️ Wishlist</a>
-                            <span class="badge" id="wishlistCount">0</span>
-                        </div>
-                        <button class="btn btn-login" onclick="logout()">Logout</button>
-                    </div>
-                `;
-                updateCartBadges();
-            } else {
-                authButtons.innerHTML = `
-                    <a href="login.html" class="btn btn-login">Login</a>
-                    <a href="register.html" class="btn btn-register">Register</a>
-                `;
-            }
-        }
 
-        // Update cart and wishlist badges
-        function updateCartBadges() {
-            const cartCount = document.getElementById('cartCount');
-            const wishlistCount = document.getElementById('wishlistCount');
-            
-            if (cartCount) {
-                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-                cartCount.textContent = totalItems;
-                cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
+            if (userData && authButtons) {
+                const currentUser = JSON.parse(userData);
+                authButtons.innerHTML = `
+                <div class="user-info" style="color: white; display: flex; align-items: center; gap: 10px;">
+                    <button class="btn btn-login" onclick="logout()">Logout</button>
+                </div>
+            `;
             }
-            
-            if (wishlistCount) {
-                wishlistCount.textContent = wishlist.length;
-                wishlistCount.style.display = wishlist.length > 0 ? 'flex' : 'none';
-            }
-        }
+        });
 
-        // Logout function
         function logout() {
             localStorage.removeItem('currentUser');
-            currentUser = null;
-            cart = [];
-            wishlist = [];
             window.location.href = 'index.html';
         }
-
-        // Initialize the app when page loads
-        document.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
-</html><script>
-// Mobile menu toggle
-document.addEventListener('DOMContentLoaded', function() {
-    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileNavOverlay = document.createElement('div');
-    
-    // Create overlay element
-    mobileNavOverlay.className = 'mobile-nav-overlay';
-    document.body.appendChild(mobileNavOverlay);
-    
-    if (mobileMenuToggle && mobileNav) {
-        mobileMenuToggle.addEventListener('click', function() {
-            mobileNav.classList.toggle('show');
-            mobileNavOverlay.classList.toggle('show');
-            const isExpanded = mobileNav.classList.contains('show');
-            this.setAttribute('aria-expanded', isExpanded);
-            this.textContent = isExpanded ? '✕' : '☰';
-            
-            // Prevent body scroll when menu is open
-            document.body.style.overflow = isExpanded ? 'hidden' : '';
-        });
 
-        // Close mobile menu when clicking on overlay
-        mobileNavOverlay.addEventListener('click', function() {
-            mobileNav.classList.remove('show');
-            this.classList.remove('show');
-            mobileMenuToggle.textContent = '☰';
-            mobileMenuToggle.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-        });
-
-        // Close mobile menu when clicking on a link
-        const navLinks = mobileNav.querySelectorAll('a');
-        navLinks.forEach(link => {
-            link.addEventListener('click', function() {
-                mobileNav.classList.remove('show');
-                mobileNavOverlay.classList.remove('show');
-                mobileMenuToggle.textContent = '☰';
-                mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            });
-        });
-
-        // Close mobile menu when pressing Escape key
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape' && mobileNav.classList.contains('show')) {
-                mobileNav.classList.remove('show');
-                mobileNavOverlay.classList.remove('show');
-                mobileMenuToggle.textContent = '☰';
-                mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            }
-        });
-    }
-});
-</script>
+</html>
