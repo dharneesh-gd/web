@@ -889,7 +889,7 @@
                 console.error("❌ Backend returned error:", result.message);
                 showError("Failed to save order: " + (result.message || "Unknown error"));
                 paidBtn.disabled = false;
-                paidBtn.textContent = "✅ I Have Paid - Confirm Order";
+                paidBtn.textContent = "✅ CASH ON DELIVERY";
             }
 
         } catch (error) {
@@ -897,7 +897,7 @@
             showError("Error saving order: " + error.message);
             const paidBtn = document.getElementById("paidBtn");
             paidBtn.disabled = false;
-            paidBtn.textContent = "✅ I Have Paid - Confirm Order";
+            paidBtn.textContent = "✅ CASH ON DELIVERY";
         }
     }
 
