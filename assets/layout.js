@@ -93,6 +93,7 @@
     orders: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>'
   };
   function icon(name) {
@@ -101,6 +102,13 @@
   function countBadge(n) { return n ? '<span class="fg-count num" data-cart-count>' + (n > 99 ? '99+' : n) + '</span>' : ''; }
 
   function refreshCounts() {
+    var w = wishlist().length;
+    document.querySelectorAll('[data-wish-link]').forEach(function (a) {
+      var b = a.querySelector('.fg-count');
+      if (!w) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'fg-count num'; a.appendChild(b); }
+      b.textContent = w > 99 ? '99+' : w;
+    });
     var n = count(cart());
     document.querySelectorAll('[data-cart-link]').forEach(function (a) {
       var b = a.querySelector('.fg-count');
@@ -122,11 +130,12 @@
       '<a class="fg-logo" href="index.html" aria-label="Fine Graphics home">Fine<span>Graphics</span></a>' +
       '<nav class="fg-nav" aria-label="Main">' + nav + '</nav>' +
       '<div class="fg-actions">' +
+        '<a class="fg-icon-btn" href="wishlist.html" data-wish-link aria-label="Wishlist">' + icon('heart') + countBadge(wishlist().length) + '</a>' +
         '<a class="fg-icon-btn" href="cart.html" data-cart-link aria-label="Cart">' + icon('cart') + countBadge(n) + '</a>' +
         (u ? '<div class="fg-account fg-desktop-only"><button type="button" class="fg-avatar" aria-haspopup="true" aria-expanded="false" aria-label="Account">' +
                esc((u.fname || u.username || '?').charAt(0).toUpperCase()) + '</button>' +
              '<div class="fg-menu" hidden><p>' + esc(u.fname || u.username) + '</p><a href="profile.html">Account</a><a href="orders.html">Orders</a>' +
-             '<a href="wishlist.html">Saved designs</a><button type="button" data-logout>Log out</button></div></div>'
+             '<a href="wishlist.html">Wishlist</a><button type="button" data-logout>Log out</button></div></div>'
            : '<a class="btn btn-sm fg-desktop-only" href="login.html">Log in</a>') +
         '<button type="button" class="fg-icon-btn fg-phone-only" id="fgMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="fgMenu">' + icon('menu') + '</button>' +
       '</div></div>';
@@ -144,7 +153,7 @@
 
   // Phone menu: every page in one place, opened from the header.
   function buildMenu(header, u) {
-    var links = [['index.html', 'Shop'], ['design.html', 'Create your own'], ['orders.html', 'Orders'], ['wishlist.html', 'Saved designs'],
+    var links = [['index.html', 'Shop'], ['design.html', 'Create your own'], ['orders.html', 'Orders'], ['wishlist.html', 'Wishlist'],
                  ['cart.html', 'Cart'], ['about.html', 'About'], ['contact.html', 'Contact']];
     var sheet = document.createElement('div');
     sheet.className = 'fg-sheet'; sheet.id = 'fgMenu'; sheet.hidden = true;
@@ -188,7 +197,7 @@
       '<div><a class="fg-logo" href="index.html">Fine<span>Graphics</span></a>' +
         '<p>Custom T‑shirts printed in Tirupur. Front and back prints, delivered across India. Pay cash on delivery.</p></div>' +
       '<div><h2>Shop</h2><nav aria-label="Shop"><a href="index.html#designs">All designs</a><a href="design.html">Create your own</a>' +
-        '<a href="orders.html">Track an order</a><a href="wishlist.html">Saved designs</a></nav></div>' +
+        '<a href="orders.html">Track an order</a><a href="wishlist.html">Wishlist</a></nav></div>' +
       '<div><h2>Help</h2><nav aria-label="Help"><a href="tel:+' + PHONE_RAW + '">' + PHONE + '</a>' +
         '<a href="https://wa.me/' + PHONE_RAW + '" target="_blank" rel="noopener">WhatsApp</a>' +
         '<a href="mailto:' + EMAIL + '">' + EMAIL + '</a><a href="contact.html">Contact &amp; address</a><a href="about.html">About us</a></nav></div>' +
@@ -209,5 +218,5 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('cart_') === 0) refreshCounts(); });
+  window.addEventListener('storage', function (e) { if (e.key && /^(cart|wishlist)_/.test(e.key)) refreshCounts(); });
 })();

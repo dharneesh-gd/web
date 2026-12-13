@@ -73,6 +73,9 @@ Only cash on delivery is offered. The server works out every price (width × hei
 - Text that users type is cleaned before it is stored. Uploaded images must be PNG, JPG, GIF or WEBP (SVG is not allowed).
 - Customer pages contain no inline scripts and are served with a strict Content Security Policy (`script-src 'self'`), so injected scripts can't run.
 - Uploaded artwork is private: only the customer who uploaded it and the admin can open it.
+- Every visitor is limited to 300 requests and 60 changes a minute, on top of the stricter limits for login, sign-up, orders, uploads and reviews.
+- APIs accept JSON only and check the Origin, so other websites can't submit forms to the shop. No CORS is opened.
+- The live server runs on gunicorn, even when the start command is `python app.py`.
 - Only the site's own pages and `/assets` are served. Source code, databases and debug endpoints are not reachable.
 
 ## Back up your data

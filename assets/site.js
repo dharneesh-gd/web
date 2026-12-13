@@ -11,6 +11,41 @@
 (function () {
   'use strict';
 
+  // Some in-app browsers (inside social apps) block localStorage. Fall back to memory so the site still works.
+  (function () {
+    var ok = false;
+    try { var k = '__fg'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) { /* blocked */ }
+    if (ok) return;
+    var mem = {};
+    var shim = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; },
+      clear: function () { mem = {}; },
+      key: function (i) { return Object.keys(mem)[i] || null; },
+      get length() { return Object.keys(mem).length; }
+    };
+    try { Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); } catch (e) { /* nothing more we can do */ }
+  })();
+
+  // If a script fails to load (weak signal, server waking up), offer a reload instead of a dead page.
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'SCRIPT' || !/\/assets\//.test(t.src || '')) return;
+    if (document.getElementById('fgReload')) return;
+    var bar = document.createElement('div');
+    bar.id = 'fgReload';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#1c1730;color:#fff;padding:12px 14px;border-radius:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 14px/1.4 system-ui,sans-serif';
+    bar.textContent = "Part of the page didn't load.";
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Reload';
+    b.style.cssText = 'border:0;border-radius:999px;background:#ffd24a;color:#1c1730;font:700 14px system-ui,sans-serif;padding:8px 16px;white-space:nowrap';
+    b.addEventListener('click', function () { location.reload(); });
+    bar.appendChild(b);
+    (document.body || document.documentElement).appendChild(bar);
+  }, true);
+
   window.escapeHTML = function (value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
