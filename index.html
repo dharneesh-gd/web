@@ -1977,6 +1977,8 @@ footer {
 }
 
     </style>
+    <link rel="stylesheet" href="/assets/home.css">
+    <script src="/assets/home.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -2016,21 +2018,39 @@ footer {
     </div>
 </header>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div class="floating-elements">
-            <div class="floating-element" style="width: 100px; height: 100px; top: 10%; left: 10%;"></div>
-            <div class="floating-element" style="width: 150px; height: 150px; top: 60%; right: 10%;"></div>
-            <div class="floating-element" style="width: 80px; height: 80px; bottom: 20%; left: 20%;"></div>
-        </div>
-        <h1 class="gradient-text floating">Premium Graphic Design Services</h1>
-        <p>Transform your ideas into stunning visual designs with our professional graphic design services.</p>
-        <div class="hero-buttons">
-            <a href="#designs" class="btn btn-hero pulse">Explore Designs</a>
-            <a href="https://wa.me/9843765564?text=Hi%20Fine%20Graphics!%20I%20want%20to%20create%20my%20own%20custom%20design.%20Please%20guide%20me%20through%20the%20process." 
-               class="btn-custom pulse" target="_blank">
-               🎨 Get Your Own Design
-            </a>
+    <!-- Hero Section (text can be changed in Admin > Homepage) -->
+    <section class="shop-hero" id="home">
+        <div class="shop-hero-inner">
+            <div class="shop-hero-text">
+                <span class="hero-badge" id="heroBadge">Printed in Tirupur · Cash on Delivery</span>
+                <h1 id="heroTitle">Your design. Your T-shirt.</h1>
+                <p id="heroSubtitle">Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.</p>
+                <div class="hero-actions">
+                    <a href="#designs" class="hero-btn hero-btn-primary">Shop designs</a>
+                    <a href="https://wa.me/919843765564?text=Hi%20Fine%20Graphics!%20I%20want%20a%20custom%20T-shirt%20design."
+                       class="hero-btn hero-btn-ghost" target="_blank" rel="noopener">Get a custom design</a>
+                </div>
+                <ul class="hero-points">
+                    <li>💵 Pay cash on delivery</li>
+                    <li>📐 Your print size &amp; position</li>
+                    <li>👕 Sizes S to 3XL</li>
+                </ul>
+            </div>
+            <div class="shop-hero-visual" aria-hidden="true">
+                <div class="hero-shirt-wrap" id="heroShirt">
+                    <svg class="hero-shirt" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+                        <path class="shirt-body" d="M146 28 L96 44 L22 98 L62 178 L106 156 L106 404 L294 404 L294 156 L338 178 L378 98 L304 44 L254 28 C244 58 224 74 200 74 C176 74 156 58 146 28 Z"
+                              stroke="rgba(40,20,80,0.25)" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M146 28 C156 58 176 74 200 74 C224 74 244 58 254 28 L242 25 C232 50 218 60 200 60 C182 60 168 50 158 25 Z" fill="rgba(0,0,0,0.12)"/>
+                        <path d="M106 156 L106 404 L130 404 L130 170 Z" fill="rgba(0,0,0,0.07)"/>
+                        <path d="M294 156 L294 404 L270 404 L270 170 Z" fill="rgba(0,0,0,0.07)"/>
+                        <path d="M62 178 L106 156 L104 148 L58 170 Z M338 178 L294 156 L296 148 L342 170 Z" fill="rgba(0,0,0,0.12)"/>
+                    </svg>
+                    <img id="heroPrint" class="hero-print" alt="">
+                    <div class="hero-print-fallback">Fine<br>Graphics</div>
+                </div>
+                <div class="hero-swatches" id="heroSwatches"></div>
+            </div>
         </div>
     </section>
 
@@ -2232,6 +2252,7 @@ footer {
 
                 if (result.success) {
                     designs = result.designs || [];
+                    if (window.setHeroDesign) setHeroDesign(designs);
                     
                     if (designs.length === 0) {
                         container.innerHTML = `
@@ -2442,7 +2463,7 @@ footer {
             });
             
             // Reset dropdowns
-            document.getElementById('tshirtColor').value = '';
+            setTshirtColor('');
             document.getElementById('tshirtType').value = '';
             
             // Reset size buttons
@@ -3532,20 +3553,11 @@ document.addEventListener('click', function(event) {
                             </div>
                         </div>
 
-                        <!-- Color Selection - DROPDOWN -->
+                        <!-- Color Selection - real colour swatches -->
                         <div class="option-group">
-                            <label for="tshirtColor">T-Shirt Color <span class="customization-required">*</span></label>
-                            <select id="tshirtColor" class="form-control color-dropdown" required>
-                                <option value="">Select Color</option>
-                                <option value="black" style="color: #000000; background: #f8f9fa;">⬤ Black</option>
-                                <option value="white" style="color: #000000; background: #ffffff; border: 1px solid #ddd;">⬤ White</option>
-                                <option value="blue" style="color: #007bff; background: #f8f9fa;">⬤ Blue</option>
-                                <option value="red" style="color: #dc3545; background: #f8f9fa;">⬤ Red</option>
-                                <option value="green" style="color: #28a745; background: #f8f9fa;">⬤ Green</option>
-                                <option value="yellow" style="color: #ffc107; background: #f8f9fa;">⬤ Yellow</option>
-                                <option value="maroon" style="color: #800000; background: #f8f9fa;">⬤ Maroon</option>
-                                <option value="navy" style="color: #000080; background: #f8f9fa;">⬤ Navy</option>
-                            </select>
+                            <label id="tshirtColorLabel">T-Shirt Color <span class="customization-required">*</span><span class="color-chosen" id="colorChosenName"></span></label>
+                            <input type="hidden" id="tshirtColor" value="">
+                            <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-labelledby="tshirtColorLabel"></div>
                         </div>
 
                         <!-- Size Selection -->
