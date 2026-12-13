@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Fine Graphics</title>
+    <meta name="description" content="Log in to your Fine Graphics account.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Login - Fine Graphics">
+    <meta property="og:description" content="Log in to your Fine Graphics account.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%login.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Login - Fine Graphics">
+    <meta name="twitter:description" content="Log in to your Fine Graphics account.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
   <style>
     body { font-family: Arial; background: #f9f9f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
     .form-box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); width: 350px; }
@@ -107,11 +125,11 @@
             // redirect to home page
             window.location.href = "index.html";
         } else {
-            alert("❌ Error: " + data.message);
+            alert("❌ " + (data.message || "Login failed."));
         }
     } catch (err) {
         console.error("Login error:", err);
-        alert("⚠ Server error. Please make sure the Flask server is running on http://localhost:5000");
+        alert("⚠ Couldn't reach the server. Please check your internet connection and try again.");
     }
 }
   </script>

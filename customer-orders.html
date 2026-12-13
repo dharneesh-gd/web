@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Orders - Fine Graphics Admin</title>
+    <meta name="description" content="Fine Graphics admin - customer orders.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Customer Orders - Fine Graphics Admin">
+    <meta property="og:description" content="Fine Graphics admin - customer orders.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%customer-orders.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Customer Orders - Fine Graphics Admin">
+    <meta name="twitter:description" content="Fine Graphics admin - customer orders.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
   
   <style>
     * {
@@ -324,7 +342,7 @@
             const total = (order.price || 0) * (order.quantity || 1);
             const orderDate = order.order_date ? new Date(order.order_date).toLocaleDateString() : 'N/A';
             const designName = order.design_name || 'Unknown Design';
-            const imageUrl = order.image_url || 'https://via.placeholder.com/50';
+            const imageUrl = order.image_url || '/assets/placeholder.svg';
             
             ordersHTML += `
               <tr>

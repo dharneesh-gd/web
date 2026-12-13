@@ -4,6 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wishlist - Fine Graphics</title>
+    <meta name="description" content="Designs you saved at Fine Graphics.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Wishlist - Fine Graphics">
+    <meta property="og:description" content="Designs you saved at Fine Graphics.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%wishlist.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Wishlist - Fine Graphics">
+    <meta name="twitter:description" content="Designs you saved at Fine Graphics.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
     
     <style>
         * {
@@ -1618,7 +1636,7 @@
             if (currentUser) {
                 authButtons.innerHTML = `
                     <div class="user-info">
-                        <img src="${currentUser.profile_pic || 'https://via.placeholder.com/40'}" 
+                        <img src="${currentUser.profile_pic || '/assets/placeholder.svg'}" 
                              alt="Profile" class="user-avatar">
                         <span class="user-name">${currentUser.username}</span>
                         <div class="cart-badge">

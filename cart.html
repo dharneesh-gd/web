@@ -5,6 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping Cart - Fine Graphics</title>
+    <meta name="description" content="Your Fine Graphics shopping cart.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Shopping Cart - Fine Graphics">
+    <meta property="og:description" content="Your Fine Graphics shopping cart.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%cart.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Shopping Cart - Fine Graphics">
+    <meta name="twitter:description" content="Your Fine Graphics shopping cart.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
 
     <style>
         * {
@@ -1158,7 +1176,7 @@
                                ${item.selected ? 'checked' : ''}>
                     </div>
                     <img src="${item.image}" alt="${item.name}" class="cart-item-image" 
-                         onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+                         onerror="this.src='/assets/placeholder.svg'">
                     <div class="cart-item-details">
                         <h4 class="cart-item-name">${item.name}</h4>
                         <p class="cart-item-price">₹${item.price.toFixed(2)}</p>
@@ -1330,7 +1348,7 @@
             if (currentUser) {
                 authButtons.innerHTML = `
                 <div class="user-info">
-                    <img src="${currentUser.profile_pic || 'https://via.placeholder.com/40'}" 
+                    <img src="${currentUser.profile_pic || '/assets/placeholder.svg'}" 
                          alt="Profile" class="user-avatar">
                     <span class="user-name">${currentUser.username}</span>
                     <button class="btn btn-login" onclick="logout()">Logout</button>
