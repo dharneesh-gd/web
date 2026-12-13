@@ -629,6 +629,23 @@ CSP = "; ".join([
     "object-src 'none'",
 ])
 
+# Customer pages have no inline scripts, so they get a stricter policy: only our own script files can run.
+STRICT_CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "manifest-src 'self'",
+])
+LEGACY_CSP_PAGES = {"admin.html", "admin-login.html"}
+
 
 @app.after_request
 def security_headers(response):
@@ -637,7 +654,8 @@ def security_headers(response):
     h["X-Frame-Options"] = "DENY"
     h["Referrer-Policy"] = "strict-origin-when-cross-origin"
     h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
-    h["Content-Security-Policy"] = CSP
+    if "Content-Security-Policy" not in h:
+        h["Content-Security-Policy"] = CSP
     h["Cross-Origin-Opener-Policy"] = "same-origin"
     if IS_PRODUCTION:
         h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -711,10 +729,9 @@ def handle_error(err):
 PUBLIC_PAGES = {
     "index.html", "about.html", "contact.html", "login.html", "register.html",
     "cart.html", "checkout.html", "pay.html", "orders.html", "profile.html",
-    "wishlist.html", "admin-login.html", "admin.html", "customer-orders.html",
-    "customerdetails.html", "404.html", "design.html",
+    "wishlist.html", "admin-login.html", "admin.html", "404.html", "design.html",
 }
-INDEXABLE_PAGES = ["", "about.html", "contact.html"]
+INDEXABLE_PAGES = ["", "design.html", "about.html", "contact.html"]
 _page_cache = {}
 
 
@@ -736,7 +753,10 @@ def render_page(name, status=200):
             cached = (mtime, f.read())
         _page_cache[name] = cached
     html = cached[1].replace("%SITE_URL%", site_url())
-    return Response(html, status=status, mimetype="text/html")
+    resp = Response(html, status=status, mimetype="text/html")
+    if name not in LEGACY_CSP_PAGES:
+        resp.headers["Content-Security-Policy"] = STRICT_CSP
+    return resp
 
 
 @app.route("/")
@@ -746,7 +766,8 @@ def serve_index():
 
 @app.route("/assets/<path:filename>")
 def serve_asset(filename):
-    return send_from_directory(ASSETS_DIR, filename, max_age=3600)
+    # Fonts never change; other assets are re-checked hourly.
+    return send_from_directory(ASSETS_DIR, filename, max_age=31536000 if filename.startswith("fonts/") else 3600)
 
 
 @app.route("/robots.txt")
@@ -915,6 +936,9 @@ def update_profile():
         return fail("Please enter a valid mobile number.")
 
     with closing(connect(USERS_DB)) as conn:
+        if "profilePic" not in data:   # keep the current picture when it isn't being changed
+            profile_pic = (conn.execute("SELECT profile_pic FROM users WHERE username=?",
+                                        (current_username(),)).fetchone() or {"profile_pic": ""})["profile_pic"] or ""
         conn.execute("UPDATE users SET address=?, mobile=?, district=?, profile_pic=? WHERE username=?",
                      (address, mobile, district, profile_pic, current_username()))
         conn.commit()
@@ -1255,7 +1279,7 @@ def save_order():
 def order_row_to_item(r):
     item = {"name": r["design_name"], "price": float(r["price"] or 0),
             "quantity": int(r["quantity"] or 1), "image": r["image_url"] or "",
-            "second_image": r["second_image_url"] or ""}
+            "second_image": r["second_image_url"] or "", "is_custom": bool(r["is_custom"])}
     for f in CART_FIELDS:
         item[f] = r[f]
     return item
@@ -1690,9 +1714,9 @@ def delete_review(review_id):
 # ==================== HOMEPAGE SETTINGS ====================
 
 SITE_SETTING_DEFAULTS = {
-    "hero_badge": "Printed in Tirupur · Cash on Delivery",
-    "hero_title": "Your design. Your T\u2011shirt.",
-    "hero_subtitle": "Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.",
+    "hero_badge": "Printed in Tirupur",
+    "hero_title": "Wear your own design",
+    "hero_subtitle": "Front and back prints. Pay cash on delivery.",
 }
 SITE_SETTING_LIMITS = {"hero_badge": 60, "hero_title": 70, "hero_subtitle": 220}
 

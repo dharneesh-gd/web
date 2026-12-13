@@ -20,8 +20,10 @@
   function wInt(p) { return Math.max(1, Math.round(p.wcm)); }
   function hInt(p) { return Math.max(1, Math.round(hcm(p))); }
   function sidePrice(p) { return p ? wInt(p) * hInt(p) * RATE : 0; }
-  function money(n) { return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function money(n) { return window.FG ? FG.money(n) : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
   function maxWidth(p) { return Math.min(MAX_W, MAX_H / p.aspect); }
+  // Long names keep their start and end ("summer-logo…final-v2") so versions stay readable.
+  function midTrunc(s, n) { s = String(s || ''); return s.length <= n ? s : s.slice(0, Math.ceil(n * 0.6)) + '…' + s.slice(-Math.floor(n * 0.4)); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // ---------------- drawing ----------------
@@ -98,7 +100,7 @@
     $('tabBack').setAttribute('aria-selected', side === 'back');
     ['front', 'back'].forEach(function (s) {
       var q = prints[s], el = $(s === 'front' ? 'stateFront' : 'stateBack');
-      el.textContent = q ? '✓ ' + wInt(q) + '×' + hInt(q) + ' cm' : (s === 'back' ? '+ Add' : 'Empty');
+      el.textContent = q ? wInt(q) + '×' + hInt(q) + ' cm' : (s === 'back' ? 'Optional' : 'Empty');
       el.classList.toggle('on', !!q);
     });
     $('sideEmpty').hidden = !!p;
@@ -106,7 +108,8 @@
     $('emptyText').textContent = 'Add a design to the ' + side + (side === 'back' && prints.front ? ' (optional)' : '');
     if (!p) return;
     $('printThumb').src = p.src;
-    $('printName').textContent = p.name;
+    $('printName').textContent = midTrunc(p.name, 24);
+    $('printName').title = p.name;
     $('printSize').textContent = wInt(p) + ' × ' + hInt(p) + ' cm · ' + money(sidePrice(p)) +
       '';
     $('widthRange').max = Math.floor(maxWidth(p) * 2) / 2;
@@ -393,7 +396,7 @@
   var catalog = null;
   function openPicker() {
     $('picker').hidden = false;
-    document.documentElement.classList.add('fg-no-scroll');
+    document.documentElement.classList.add('no-scroll');
     $('pickerTitle').textContent = 'Choose a design for the ' + state.side;
     $('pickerSearch').value = '';
     $('pickerClose').focus();
@@ -406,7 +409,7 @@
   }
   function closePicker() {
     $('picker').hidden = true;
-    document.documentElement.classList.remove('fg-no-scroll');
+    document.documentElement.classList.remove('no-scroll');
   }
   function renderPicker(q) {
     var grid = $('pickerGrid');
@@ -497,13 +500,14 @@
       var p = prints[s];
       if (!p) return;
       each += sidePrice(p);
-      lines.push('<div><span>' + cap(s) + ' print · ' + wInt(p) + '×' + hInt(p) + ' cm</span><span>' + money(sidePrice(p)) + '</span></div>');
+      lines.push('<div class="row"><span>' + cap(s) + ' · ' + wInt(p) + '×' + hInt(p) + ' cm</span><span>' + money(sidePrice(p)) + '</span></div>');
     });
     var sub = each * state.qty, tax = Math.round(sub * GST * 100) / 100;
-    if (state.qty > 1) lines.push('<div><span>× ' + state.qty + ' T-shirts</span><span>' + money(sub) + '</span></div>');
-    lines.push('<div><span>GST (18%)</span><span>' + money(tax) + '</span></div>');
-    lines.push('<div class="total"><span>Total</span><span>' + money(sub + tax) + '</span></div>');
-    $('priceLines').innerHTML = each ? lines.join('') : '<div class="total"><span>Total</span><span>₹0</span></div>';
+    if (state.qty > 1) lines.push('<div class="row"><span>× ' + state.qty + '</span><span>' + money(sub) + '</span></div>');
+    lines.push('<div class="row"><span>GST 18%</span><span>' + money(tax) + '</span></div>');
+    lines.push('<div class="row total"><span>Total</span><span>' + money(sub + tax) + '</span></div>');
+    $('priceLines').innerHTML = each ? lines.join('') : '<div class="row"><span>Add a design to see the price</span><span></span></div>';
+    $('barTotal').textContent = money(each ? sub + tax : 0);
     var btn = $('mainBtn');
     if (btn.dataset.busy) return;
     btn.disabled = !each;
@@ -522,7 +526,7 @@
     var main = prints.front ? 'front' : 'back', second = OTHER[main];
     var p = prints[main], q = prints[second];
     var item = {
-      name: p.name, image: p.artUrl || p.src, quantity: state.qty, price: sidePrice(p) + sidePrice(q),
+      name: p.kind === 'upload' ? 'Your design' : p.name, image: p.artUrl || p.src, quantity: state.qty, price: sidePrice(p) + sidePrice(q),
       design_side: cap(main), placement_position: placementName(p),
       design_width: wInt(p), design_height: hInt(p),
       gender: state.gender, tshirt_color: state.color, tshirt_size: state.size, tshirt_type: state.type,
@@ -538,7 +542,7 @@
       item[s + '_rotation'] = x.rot;
     });
     if (q) {
-      item.second_design_name = q.name;
+      item.second_design_name = q.kind === 'upload' ? 'Your design' : q.name;
       item.second_design_width = wInt(q);
       item.second_design_height = hInt(q);
       item.second_image = q.artUrl || q.src;
@@ -548,7 +552,7 @@
 
   function showMsg(html, ok) {
     var m = $('resultMsg');
-    m.className = 'msg ' + (ok ? 'ok' : 'err');
+    m.className = 'notice ' + (ok ? 'ok' : 'bad');
     m.innerHTML = html;
     m.hidden = false;
     m.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -589,7 +593,9 @@
       if (!data.success) throw new Error(data.message || 'Could not save');
       localStorage.setItem(key, JSON.stringify(cart));
       window.dispatchEvent(new StorageEvent('storage', { key: key }));
-      showMsg('✅ Added. <a href="cart.html">Go to cart</a>', true);
+      $('resultMsg').hidden = true;
+      if (window.FG) FG.toast('Added to cart', { href: 'cart.html', label: 'View cart' });
+      else showMsg('Added. <a href="cart.html">View cart</a>', true);
     } catch (e) {
       showMsg("Couldn't add to cart: " + escapeHTML(e.message) + '. Please try again.', false);
     } finally { busy(false); }
@@ -599,8 +605,8 @@
     if (!prints.front && !prints.back) return;
     var user = currentUser();
     if (!user) {
-      showMsg('Please <a href="login.html">log in</a> or <a href="register.html">create an account</a> first. ' +
-              'Keep this page open; your design stays here.', false);
+      var next = encodeURIComponent('design.html' + location.search);
+      showMsg('<a href="login.html?next=' + next + '">Log in</a> or <a href="register.html?next=' + next + '">create an account</a> to continue. Your design stays on this page.', false);
       return;
     }
     addToCart(user);
@@ -614,7 +620,6 @@
     updatePrice();
     var id = parseInt(params.get('design'), 10);
     if (!id) {
-      $('pageTitle').textContent = params.get('custom') === '1' ? 'Print your own design' : 'Design your T-shirt';
       return;
     }
     stageStatus('Loading design…');
@@ -623,7 +628,9 @@
       if (!data.success) throw new Error(data.notFound ? 'not found' : data.message);
       var d = data.design;
       $('pageTitle').textContent = d.name;
-      document.title = d.name + ' - Design Your T-Shirt - Fine Graphics';
+      $('pageSub').textContent = (d.category ? d.category + ' · ' : '') + 'Change colour, size and placement.';
+      document.title = d.name + ' T-shirt | Fine Graphics';
+      loadReviews(d.name);
       placeOnSide('front', { kind: 'catalog', id: d.id, name: d.name, src: d.image_url });
     } catch (e) {
       if (/not found/i.test(e.message || '')) {
@@ -634,5 +641,31 @@
       }
     }
   }
+  async function loadReviews(name) {
+    try {
+      var res = await (await fetch('/getReviews?design=' + encodeURIComponent(name))).json();
+      if (!res.success || !res.reviews.length) return;
+      $('reviewsAvg').textContent = '★ ' + Number(res.average).toFixed(1) + ' · ' + res.count;
+      var list = $('reviewsList');
+      res.reviews.slice(0, 10).forEach(function (r) {
+        var d = document.createElement('div');
+        d.className = 'review';
+        var stars = document.createElement('span');
+        stars.className = 'stars';
+        stars.setAttribute('aria-label', r.rating + ' out of 5');
+        stars.textContent = '★★★★★'.slice(0, r.rating) + '☆☆☆☆☆'.slice(0, 5 - r.rating);
+        var who = document.createElement('strong');
+        who.textContent = r.name || r.username || 'Customer';
+        d.appendChild(stars); d.appendChild(who);
+        if (r.comment) { var c = document.createElement('p'); c.textContent = r.comment; d.appendChild(c); }
+        if (r.photo && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(r.photo)) {
+          var img = document.createElement('img'); img.src = r.photo; img.alt = 'Customer photo'; img.loading = 'lazy'; d.appendChild(img);
+        }
+        list.appendChild(d);
+      });
+      $('reviews').hidden = false;
+    } catch (e) { /* reviews are optional */ }
+  }
+
   init();
 })();

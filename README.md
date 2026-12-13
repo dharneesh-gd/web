@@ -53,7 +53,9 @@ CallMeBot is a free service for personal use. If it is ever down, orders still g
 ## Customer features
 
 - **T-shirt designer** (`design.html`): choose colour, fit, style and size; drag, resize and turn the print on the front or back; tilt and 360° view. The price updates as the print size changes.
-- **Upload your own design** (`design.html?custom=1`): customers upload artwork and place it on the shirt. It arrives in **Admin → Custom Designs**, where you call them, set the final price and update the status.
+- **Upload your own design** (`design.html`): customers upload artwork, place it on the front and/or back, and add it to the cart like any other shirt. The price uses the same formula, so no phone confirmation is needed. Orders with uploaded art appear in **Admin → Custom designs** with **Download** buttons for the full-quality front and back print files.
+- **Cart and checkout**: one checkout page with the delivery address (saved for next time) and cash on delivery.
+- **Saved designs**: the heart on any design saves it to the customer's account.
 - **Order tracking**: customers see Ordered → Printing → Shipped → Delivered, plus the courier and tracking number you enter in the admin panel.
 - **Categories**: give each design a category in the admin panel, and the homepage shows category tabs.
 - **Reviews with photos**: once an order is marked **Completed**, the customer can rate it and add a photo. You can remove reviews in **Admin → Reviews**.
@@ -69,6 +71,8 @@ Only cash on delivery is offered. The server works out every price (width × hei
 - Login, registration and ordering are rate limited, and repeated wrong passwords lock the account for 15 minutes.
 - Cross-site requests are blocked. The server sends security headers (CSP, frame blocking, nosniff, HSTS in production).
 - Text that users type is cleaned before it is stored. Uploaded images must be PNG, JPG, GIF or WEBP (SVG is not allowed).
+- Customer pages contain no inline scripts and are served with a strict Content Security Policy (`script-src 'self'`), so injected scripts can't run.
+- Uploaded artwork is private: only the customer who uploaded it and the admin can open it.
 - Only the site's own pages and `/assets` are served. Source code, databases and debug endpoints are not reachable.
 
 ## Back up your data

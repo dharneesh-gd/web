@@ -1,320 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account - Fine Graphics</title>
-    <meta name="description" content="Create a Fine Graphics account to order custom printed T-shirts.">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#667eea">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Fine Graphics">
-    <meta property="og:title" content="Create Account - Fine Graphics">
-    <meta property="og:description" content="Create a Fine Graphics account to order custom printed T-shirts.">
-    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:url" content="%SITE_URL%register.html">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Create Account - Fine Graphics">
-    <meta name="twitter:description" content="Create a Fine Graphics account to order custom printed T-shirts.">
-    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
-    <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-    <script src="/assets/site.js"></script>
-    <script src="/assets/layout.js"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        
-        body { 
-            font-family: Arial, sans-serif; 
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-            min-height: 100vh;
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            padding: 20px;
-        }
-        
-        .container { 
-            background: white; 
-            padding: 30px; 
-            border-radius: 10px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 400px;
-        }
-        
-        h2 {
-            text-align: center;
-            margin-bottom: 25px;
-            color: #333;
-            font-size: 24px;
-        }
-        
-        input { 
-            width: 100%; 
-            padding: 15px;
-            margin: 10px 0; 
-            border: 1px solid #ddd; 
-            border-radius: 5px; 
-            font-size: 16px;
-        }
-        
-        button { 
-            width: 100%; 
-            background: #2575fc; 
-            color: white; 
-            border: none; 
-            padding: 15px; 
-            border-radius: 5px; 
-            cursor: pointer; 
-            margin-top: 15px;
-            font-weight: bold;
-            font-size: 16px;
-            transition: background 0.3s;
-        }
-        
-        button:hover {
-            background: #1a5ad7;
-        }
-        
-        a { 
-            color: #2575fc; 
-            text-decoration: none; 
-            font-weight: bold;
-        }
-        
-        a:hover {
-            text-decoration: underline;
-        }
-        
-        p {
-            text-align: center;
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        /* Mobile styles */
-        @media (max-width: 768px) {
-            body {
-                padding: 15px;
-                align-items: flex-start;
-                min-height: 100vh;
-                height: auto;
-            }
-            
-            .container {
-                padding: 25px 20px;
-                margin-top: 20px;
-            }
-            
-            h2 {
-                font-size: 22px;
-                margin-bottom: 20px;
-            }
-            
-            input {
-                padding: 14px;
-                margin: 8px 0;
-                font-size: 16px;
-            }
-            
-            button {
-                padding: 14px;
-                margin-top: 15px;
-            }
-        }
-
-        /* Small mobile devices */
-        @media (max-width: 480px) {
-            body {
-                padding: 10px;
-            }
-            
-            .container {
-                padding: 20px 15px;
-                margin-top: 10px;
-            }
-            
-            h2 {
-                font-size: 20px;
-                margin-bottom: 15px;
-            }
-            
-            input {
-                padding: 12px;
-                margin: 6px 0;
-            }
-            
-            button {
-                padding: 12px;
-            }
-            
-            p {
-                font-size: 13px;
-            }
-        }
-
-        /* Very small devices */
-        @media (max-width: 360px) {
-            .container {
-                padding: 15px 12px;
-            }
-            
-            h2 {
-                font-size: 18px;
-            }
-            
-            input, button {
-                padding: 10px;
-            }
-        }
-
-        /* ========== MOBILE RESPONSIVE STYLES ========== */
-        .mobile-menu-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .nav-container { flex-wrap: wrap; padding: 0 15px !important; }
-            .logo { font-size: 1.4rem !important; }
-            nav { display: none; width: 100%; order: 3; margin-top: 1rem; }
-            nav.show { display: block; }
-            nav ul { flex-direction: column !important; gap: 0.5rem !important; }
-            nav ul li { width: 100%; text-align: center; }
-            nav ul li a { display: block; padding: 0.75rem !important; background: rgba(255, 255, 255, 0.1); border-radius: 5px; }
-            .mobile-menu-toggle { display: block; }
-            .auth-buttons { gap: 0.5rem !important; }
-            .auth-buttons .btn { padding: 0.5rem 0.8rem !important; font-size: 0.85rem !important; }
-            .container, section { padding: 1.5rem 15px !important; }
-            .modal-content { width: 95% !important; max-width: 95% !important; margin: 1rem auto !important; padding: 1.5rem !important; }
-            .form-control { font-size: 14px !important; }
-            .btn { padding: 0.7rem 1.5rem !important; font-size: 0.9rem !important; }
-            table { font-size: 0.85rem !important; }
-            th, td { padding: 0.5rem !important; }
-            h1 { font-size: 1.8rem !important; }
-            h2 { font-size: 1.5rem !important; }
-            h3 { font-size: 1.2rem !important; }
-        }
-
-        @media (max-width: 480px) {
-            .logo { font-size: 1.2rem !important; }
-            h1 { font-size: 1.5rem !important; }
-            h2 { font-size: 1.3rem !important; }
-            .btn { padding: 0.6rem 1.2rem !important; font-size: 0.85rem !important; }
-            .form-control { font-size: 13px !important; padding: 0.6rem !important; }
-            .modal-content { padding: 1rem !important; }
-            table { font-size: 0.75rem !important; }
-        }
-
-        @media (hover: none) and (pointer: coarse) {
-            .btn, button, a, input, select, textarea { min-height: 44px; }
-        }
-    </style>
-    <link rel="stylesheet" href="/assets/ui.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create account | Fine Graphics</title>
+  <meta name="description" content="Create a Fine Graphics account.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="%SITE_URL%register.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fine Graphics">
+  <meta property="og:title" content="Create account | Fine Graphics">
+  <meta property="og:description" content="Create a Fine Graphics account.">
+  <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fine Graphics custom printed T-shirts">
+  <meta property="og:url" content="%SITE_URL%register.html">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Create account | Fine Graphics">
+  <meta name="twitter:description" content="Create a Fine Graphics account.">
+  <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/fg.css">
+  <link rel="stylesheet" href="/assets/pages.css">
+  <script src="/assets/site.js"></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/auth.js" defer></script>
 </head>
 <body>
-<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
-    <div class="container">
-        <h2>Register</h2>
-        <input type="text" id="fname" placeholder="First Name" autocomplete="given-name" required>
-        <input type="text" id="lname" placeholder="Last Name" autocomplete="family-name" required>
-        <input type="email" id="email" placeholder="Email" autocomplete="email" inputmode="email" required>
-        <input type="text" id="username" placeholder="Username (letters, numbers, . _ -)" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-        <input type="password" id="password" placeholder="Password (min 8 characters)" minlength="8" autocomplete="new-password" required>
-        <input type="password" id="confirmPassword" placeholder="Confirm Password" autocomplete="new-password" required>
-        <button onclick="register()">Register</button>
-        <p>Already have an account? <a href="login.html">Login here</a></p>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header data-fg></header>
+  <main id="main">
+    <div class="auth">
+      <div class="auth-card">
+        <h1>Create account</h1>
+        <p>Takes a minute. Pay only when your order arrives.</p>
+        <form id="registerForm" class="form-grid two" novalidate>
+          <label class="field"><span>First name</span><input id="fname" name="given-name" autocomplete="given-name" required maxlength="50"></label>
+          <label class="field"><span>Last name</span><input id="lname" name="family-name" autocomplete="family-name" required maxlength="50"></label>
+          <label class="field full"><span>Email</span><input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254"></label>
+          <label class="field full"><span>Username</span><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}"></label>
+          <label class="field full"><span>Password <span class="muted">(8+ characters)</span></span>
+            <span class="pw-wrap"><input id="password" name="new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"><button type="button" class="pw-toggle" aria-pressed="false">Show</button></span>
+          </label>
+          <p class="notice bad full" id="msg" hidden role="alert"></p>
+          <button type="submit" class="btn btn-block full" id="submitBtn">Create account</button>
+        </form>
+        <p class="auth-alt">Have an account? <a href="login.html" data-keep-next>Log in</a></p>
+      </div>
     </div>
-
-    <script>
-        async function register() {
-            const fname = document.getElementById('fname').value.trim();
-            const lname = document.getElementById('lname').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-
-            // Basic validation
-            if (!fname || !lname || !email || !username || !password) {
-                alert("All fields are required!");
-                return;
-            }
-
-            if (password.length < 8) {
-                alert('Password must be at least 8 characters.');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                alert('Passwords do not match!');
-                return;
-            }
-
-            const data = { fname, lname, email, username, password };
-
-            try {
-                console.log("Sending registration request...");
-                
-                const response = await fetch('/register', {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-                console.log("Registration response:", result);
-
-                if (result.success) {
-                    alert('Registration successful!');
-                    window.location.href = 'login.html';
-                } else {
-                    alert(result.message || "Registration failed.");
-                }
-            } catch (error) {
-                console.error("Registration error:", error);
-                alert("Couldn't reach the server. Please check your internet connection and try again.");
-            }
-        }
-    </script>
+  </main>
+  <footer data-fg></footer>
 </body>
-</html><script>
-// Mobile menu toggle
-document.addEventListener('DOMContentLoaded', function() {
-    const toggle = document.getElementById('mobileMenuToggle');
-    const nav = document.getElementById('mobileNav');
-    if (toggle && nav) {
-        toggle.addEventListener('click', function() {
-            nav.classList.toggle('show');
-            this.textContent = nav.classList.contains('show') ? '✕' : '☰';
-        });
-        nav.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                nav.classList.remove('show');
-                toggle.textContent = '☰';
-            });
-        });
-        document.addEventListener('click', function(e) {
-            if (!nav.contains(e.target) && !toggle.contains(e.target)) {
-                nav.classList.remove('show');
-                toggle.textContent = '☰';
-            }
-        });
-    }
-});
-</script>
+</html>
