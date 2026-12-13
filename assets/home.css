@@ -1,0 +1,230 @@
+/* Fine Graphics - home page hero + T-shirt colour swatches */
+
+/* ---------- Hero ---------- */
+.shop-hero {
+  --hero-ink: #ffffff;
+  --hero-soft: #ece8ff;
+  position: relative;
+  overflow: hidden;
+  color: var(--hero-ink);
+  padding: 72px 24px 80px;
+  /* eased gradient: stops follow a smoothstep curve instead of a straight line */
+  background: linear-gradient(135deg,
+    #667eea 0%, #687ae6 12%, #6b72dc 28%, #6f66cb 46%, #725bb9 64%, #744fab 82%, #764ba2 100%);
+}
+.shop-hero::after {
+  /* soft glow behind the shirt, also eased */
+  content: "";
+  position: absolute;
+  right: -10%;
+  top: 50%;
+  width: 720px;
+  height: 720px;
+  transform: translateY(-50%);
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.16) 20%, rgba(255, 255, 255, 0.08) 42%,
+    rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0) 75%);
+  pointer-events: none;
+}
+.shop-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 48px;
+}
+.shop-hero-text { min-width: 0; }
+.hero-badge {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3d2a7a;
+  background: #ffd700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+.shop-hero h1 {
+  font-size: 52px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0 0 18px;
+  color: var(--hero-ink);
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+.shop-hero p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--hero-soft);
+  margin: 0 0 30px;
+  max-width: 520px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.hero-btn:hover { transform: translateY(-2px); }
+.hero-btn:focus-visible { outline: 3px solid #ffd700; outline-offset: 3px; }
+.hero-btn-primary {
+  background: #ffffff;
+  color: #4b2f8f;
+  box-shadow: 0 10px 24px rgba(52, 26, 110, 0.35);
+}
+.hero-btn-ghost {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.2); }
+.hero-points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hero-soft);
+}
+
+/* Shirt mock-up */
+.shop-hero-visual {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}
+.hero-shirt-wrap { position: relative; }
+.hero-shirt { display: block; width: 100%; height: auto; filter: drop-shadow(0 24px 30px rgba(40, 18, 92, 0.45)); }
+.hero-shirt .shirt-body { fill: var(--shirt-color, #1f1f1f); transition: fill 0.8s ease; }
+.hero-print {
+  position: absolute;
+  left: 36%;
+  top: 30%;
+  width: 28%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.hero-print.is-ready { opacity: 1; }
+.hero-print-fallback {
+  position: absolute;
+  left: 30%;
+  top: 36%;
+  width: 40%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffd700;
+  letter-spacing: 0.02em;
+  transition: opacity 0.4s ease;
+}
+.hero-print.is-ready + .hero-print-fallback { opacity: 0; }
+.hero-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.hero-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: var(--swatch);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+.hero-swatch:hover { transform: scale(1.12); }
+.hero-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffd700; }
+.hero-swatch:focus-visible { outline: 3px solid #ffd700; outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .shop-hero { padding: 44px 20px 56px; }
+  .shop-hero-inner { grid-template-columns: 1fr; gap: 28px; text-align: center; }
+  .shop-hero h1 { font-size: 36px; }
+  .shop-hero p { font-size: 16px; margin-left: auto; margin-right: auto; }
+  .hero-actions, .hero-points { justify-content: center; }
+  .shop-hero-visual { max-width: 280px; }
+  .shop-hero::after { right: 50%; top: auto; bottom: -260px; transform: translateX(50%); width: 560px; height: 560px; }
+}
+@media (max-width: 380px) {
+  .hero-btn { padding: 13px 20px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-shirt .shirt-body, .hero-print, .hero-btn { transition: none; }
+}
+
+/* Mobile header: keep the ☰ button from sitting on top of the logo */
+@media (max-width: 768px) {
+  header .nav-container .logo { margin-left: 34px; }
+}
+
+/* ---------- T-shirt colour swatches (customize modal) ---------- */
+.color-chosen { font-weight: 600; color: #5a3f8f; margin-left: 6px; }
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.color-swatches label.color-swatch {
+  display: flex;
+  margin: 0;
+  font-weight: 600;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+.color-swatch:hover { background: #f3f0fa; }
+.color-swatch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.swatch-dot {
+  display: block;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(60, 50, 90, 0.25);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.swatch-name { font-size: 13px; font-weight: 600; color: #3d3a52; }
+.color-swatch input:checked + .swatch-dot {
+  box-shadow: inset 0 0 0 1px rgba(60, 50, 90, 0.25), 0 0 0 3px #ffffff, 0 0 0 5px #667eea;
+  transform: scale(1.06);
+}
+.color-swatch input:checked ~ .swatch-name { color: #5a3f8f; }
+.color-swatch input:focus-visible + .swatch-dot { outline: 3px solid #667eea; outline-offset: 4px; }

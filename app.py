@@ -204,6 +204,8 @@ def init_databases():
             username TEXT UNIQUE, password TEXT, full_name TEXT, email TEXT,
             role TEXT DEFAULT 'admin',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS site_settings (
+            setting_key TEXT PRIMARY KEY, setting_value TEXT)""")
         conn.commit()
 
     with closing(connect(DESIGNS_DB)) as conn:
@@ -1214,6 +1216,47 @@ def get_design_previews(design_id):
     return jsonify({"success": True, "previews": [dict(r) for r in rows]})
 
 
+# ==================== HOMEPAGE SETTINGS ====================
+
+SITE_SETTING_DEFAULTS = {
+    "hero_badge": "Printed in Tirupur · Cash on Delivery",
+    "hero_title": "Your design. Your T-shirt.",
+    "hero_subtitle": "Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.",
+}
+SITE_SETTING_LIMITS = {"hero_badge": 60, "hero_title": 70, "hero_subtitle": 220}
+
+
+def read_site_settings():
+    with closing(connect(ADMIN_DB)) as conn:
+        rows = conn.execute("SELECT setting_key, setting_value FROM site_settings").fetchall()
+    settings = dict(SITE_SETTING_DEFAULTS)
+    settings.update({r["setting_key"]: r["setting_value"] for r in rows if r["setting_key"] in SITE_SETTING_DEFAULTS})
+    return settings
+
+
+@app.route("/getSiteSettings")
+def get_site_settings():
+    return jsonify({"success": True, "settings": read_site_settings()})
+
+
+@app.route("/admin/settings", methods=["POST"])
+@admin_required
+def update_site_settings():
+    data = json_body()
+    with closing(connect(ADMIN_DB)) as conn:
+        for key, limit in SITE_SETTING_LIMITS.items():
+            if key in data:
+                value = clean_text(data.get(key), limit)
+                if not value:
+                    conn.execute("DELETE FROM site_settings WHERE setting_key=?", (key,))  # back to default
+                else:
+                    conn.execute("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) "
+                                 "ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value",
+                                 (key, value))
+        conn.commit()
+    return jsonify({"success": True, "settings": read_site_settings()})
+
+
 # ==================== ADMIN ====================
 
 @app.route("/admin/login", methods=["POST"])
@@ -1348,14 +1391,6 @@ def delete_design_preview(design_id, preview_id):
     return jsonify({"success": True, "message": "Preview image deleted successfully"})
 
 
-@app.route("/admin/migrate-designs-pricing", methods=["POST"])
-@admin_required
-def migrate_designs_pricing():
-    # Pricing is always width x height x 10 per item, worked out at order time.
-    return jsonify({"success": True, "message": "Pricing is calculated automatically; nothing to migrate.",
-                    "migrated_count": 0})
-
-
 @app.route("/admin/users")
 @admin_required
 def admin_users():
@@ -1431,44 +1466,134 @@ def admin_stats():
                                                 "pending_orders": pending, "total_revenue": float(revenue)}})
 
 
+ANALYTICS_PERIODS = {"7d": 7, "30d": 30, "90d": 90, "1y": 365}
+
+
+def _pct_change(current, previous):
+    if not previous:
+        return 100.0 if current else 0.0
+    return round((current - previous) / previous * 100, 1)
+
+
+def _period_window(period):
+    days = ANALYTICS_PERIODS.get(period, 30)
+    end = datetime.now()
+    start = (end - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    prev_start = start - timedelta(days=days)
+    return days, start, end, prev_start
+
+
 @app.route("/admin/analytics")
 @admin_required
 def admin_analytics():
-    with closing(connect(ORDERS_DB)) as conn, closing(connect(USERS_DB)) as uconn:
-        total_revenue = conn.execute("SELECT SUM(price*quantity) FROM orders WHERE status='Completed'").fetchone()[0] or 0
-        total_orders = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] or 0
-        new_customers = uconn.execute(
-            "SELECT COUNT(*) FROM users WHERE date(created_at) >= date('now', '-30 days')").fetchone()[0] or 0
-        total_customers = uconn.execute("SELECT COUNT(*) FROM users").fetchone()[0] or 0
+    period = request.args.get("period", "30d")
+    if period not in ANALYTICS_PERIODS:
+        period = "30d"
+    days, start, end, prev_start = _period_window(period)
+    fmt = "%Y-%m-%d %H:%M:%S"
+    s, e, ps = start.strftime(fmt), end.strftime(fmt), prev_start.strftime(fmt)
 
-        daily = []
-        for i in range(6, -1, -1):
-            day = (datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d")
-            rev = conn.execute("SELECT SUM(price*quantity) FROM orders WHERE status='Completed' AND date(order_date)=?",
-                               (day,)).fetchone()[0] or 0
-            daily.append({"date": day, "revenue": float(rev)})
+    with closing(connect(ORDERS_DB)) as conn, closing(connect(USERS_DB)) as uconn:
+        def revenue(a, b):
+            return conn.execute("SELECT COALESCE(SUM(price*quantity),0) FROM orders "
+                                "WHERE status='Completed' AND order_date>=? AND order_date<?", (a, b)).fetchone()[0]
+
+        def order_count(a, b):
+            return conn.execute("SELECT COUNT(DISTINCT COALESCE(order_id, id)) FROM orders "
+                                "WHERE status!='Cancelled' AND order_date>=? AND order_date<?", (a, b)).fetchone()[0]
+
+        def completed_count(a, b):
+            return conn.execute("SELECT COUNT(DISTINCT COALESCE(order_id, id)) FROM orders "
+                                "WHERE status='Completed' AND order_date>=? AND order_date<?", (a, b)).fetchone()[0]
+
+        def new_customers(a, b):
+            return uconn.execute("SELECT COUNT(*) FROM users WHERE created_at>=? AND created_at<?",
+                                 (a, b)).fetchone()[0]
+
+        rev, prev_rev = revenue(s, e), revenue(ps, s)
+        orders, prev_orders = order_count(s, e), order_count(ps, s)
+        completed = completed_count(s, e)
+        # users.created_at is stored by SQLite in UTC; close enough for a daily dashboard
+        cust, prev_cust = new_customers(s, e), new_customers(ps, s)
+
+        # Trend: daily for up to 30 days, weekly for 90 days, monthly for a year
+        trend = []
+        if days <= 30:
+            for i in range(days):
+                d0 = start + timedelta(days=i)
+                d1 = d0 + timedelta(days=1)
+                trend.append({"date": d0.strftime("%Y-%m-%d"), "label": d0.strftime("%d %b"),
+                              "revenue": float(revenue(d0.strftime(fmt), d1.strftime(fmt)))})
+        elif days <= 90:
+            d0 = start
+            while d0 < end:
+                d1 = min(d0 + timedelta(days=7), end + timedelta(seconds=1))
+                trend.append({"date": d0.strftime("%Y-%m-%d"), "label": "Week of " + d0.strftime("%d %b"),
+                              "revenue": float(revenue(d0.strftime(fmt), d1.strftime(fmt)))})
+                d0 = d1
+        else:
+            d0 = start.replace(day=1)
+            while d0 <= end:
+                d1 = (d0 + timedelta(days=32)).replace(day=1)
+                trend.append({"date": d0.strftime("%Y-%m"), "label": d0.strftime("%b %Y"),
+                              "revenue": float(revenue(max(d0, start).strftime(fmt), d1.strftime(fmt)))})
+                d0 = d1
 
         breakdown = []
         for status in ORDER_STATUSES:
-            count, rev = conn.execute("SELECT COUNT(*), SUM(price*quantity) FROM orders WHERE status=?",
-                                      (status,)).fetchone()
-            breakdown.append({"status": status, "order_count": count or 0, "revenue": float(rev or 0)})
+            count, srev = conn.execute(
+                "SELECT COUNT(DISTINCT COALESCE(order_id, id)), COALESCE(SUM(price*quantity),0) FROM orders "
+                "WHERE status=? AND order_date>=? AND order_date<?", (status, s, e)).fetchone()
+            breakdown.append({"status": status, "order_count": count or 0, "revenue": float(srev or 0)})
 
-        top = conn.execute("""SELECT design_name, COUNT(*) AS c, SUM(price*quantity) AS rev FROM orders
-                              WHERE status='Completed' GROUP BY design_name ORDER BY rev DESC LIMIT 5""").fetchall()
+        top = conn.execute("""SELECT design_name, SUM(quantity) AS qty, SUM(price*quantity) AS rev FROM orders
+                              WHERE status='Completed' AND order_date>=? AND order_date<?
+                              GROUP BY design_name ORDER BY rev DESC LIMIT 5""", (s, e)).fetchall()
 
     return jsonify({"success": True, "analytics": {
-        "revenue": {"total": float(total_revenue), "current_month": float(total_revenue), "change_percentage": 0},
-        "orders": {"total": total_orders, "change_percentage": 0},
-        "customers": {"new_customers": new_customers, "change_percentage": 0},
-        "daily_revenue": daily,
+        "period": period, "period_days": days,
+        "start_date": start.strftime("%Y-%m-%d"), "end_date": end.strftime("%Y-%m-%d"),
+        "revenue": {"total": float(rev), "current_month": float(rev), "change_percentage": _pct_change(rev, prev_rev)},
+        "orders": {"total": orders, "change_percentage": _pct_change(orders, prev_orders)},
+        "customers": {"new_customers": cust, "change_percentage": _pct_change(cust, prev_cust)},
+        "daily_revenue": trend,
         "status_breakdown": breakdown,
-        "top_designs": [{"name": t["design_name"], "order_count": t["c"], "revenue": float(t["rev"] or 0)} for t in top],
+        "top_designs": [{"name": t["design_name"], "order_count": t["qty"], "revenue": float(t["rev"] or 0)}
+                        for t in top],
         "metrics": {
-            "average_order_value": round(total_revenue / total_orders, 2) if total_orders else 0,
-            "conversion_rate": round(total_orders / total_customers * 100, 1) if total_customers else 0,
+            "average_order_value": round(rev / completed, 2) if completed else 0,
+            "conversion_rate": round(orders / cust * 100, 1) if cust else 0,
+            "completed_orders": completed,
         },
     }})
+
+
+@app.route("/admin/analytics/export")
+@admin_required
+def admin_analytics_export():
+    """Download the period's orders as a CSV file (opens in Excel / Google Sheets)."""
+    import csv
+    import io
+    period = request.args.get("period", "30d")
+    days, start, end, _ = _period_window(period)
+    fmt = "%Y-%m-%d %H:%M:%S"
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT * FROM orders WHERE order_date>=? AND order_date<? ORDER BY order_date DESC",
+                            (start.strftime(fmt), end.strftime(fmt))).fetchall()
+    cols = ["order_id", "order_date", "status", "payment_status", "username", "design_name", "quantity", "price",
+            "tshirt_color", "tshirt_size", "tshirt_type", "gender", "design_side", "placement_position",
+            "design_width", "design_height", "custom_requirements", "total",
+            "shipping_name", "shipping_phone", "shipping_address", "shipping_district"]
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(cols)
+    for r in rows:
+        # A leading = + - @ would be run as a formula by spreadsheet apps; neutralise it.
+        writer.writerow([("'" + str(v)) if isinstance(v, str) and v[:1] in "=+-@" else v
+                         for v in (r[c] for c in cols)])
+    filename = f"fine-graphics-orders-{period}-{end.strftime('%Y-%m-%d')}.csv"
+    return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 # ==================== STARTUP ====================
