@@ -20,8 +20,10 @@
   function wInt(p) { return Math.max(1, Math.round(p.wcm)); }
   function hInt(p) { return Math.max(1, Math.round(hcm(p))); }
   function sidePrice(p) { return p ? wInt(p) * hInt(p) * RATE : 0; }
-  function money(n) { return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function money(n) { return window.FG ? FG.money(n) : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
   function maxWidth(p) { return Math.min(MAX_W, MAX_H / p.aspect); }
+  // Long names keep their start and end ("summer-logo…final-v2") so versions stay readable.
+  function midTrunc(s, n) { s = String(s || ''); return s.length <= n ? s : s.slice(0, Math.ceil(n * 0.6)) + '…' + s.slice(-Math.floor(n * 0.4)); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // ---------------- drawing ----------------
@@ -98,7 +100,7 @@
     $('tabBack').setAttribute('aria-selected', side === 'back');
     ['front', 'back'].forEach(function (s) {
       var q = prints[s], el = $(s === 'front' ? 'stateFront' : 'stateBack');
-      el.textContent = q ? '✓ ' + wInt(q) + '×' + hInt(q) + ' cm' : (s === 'back' ? '+ Add' : 'Empty');
+      el.textContent = q ? wInt(q) + '×' + hInt(q) + ' cm' : (s === 'back' ? 'Optional' : 'Empty');
       el.classList.toggle('on', !!q);
     });
     $('sideEmpty').hidden = !!p;
@@ -106,9 +108,10 @@
     $('emptyText').textContent = 'Add a design to the ' + side + (side === 'back' && prints.front ? ' (optional)' : '');
     if (!p) return;
     $('printThumb').src = p.src;
-    $('printName').textContent = p.name;
+    $('printName').textContent = midTrunc(p.name, 24);
+    $('printName').title = p.name;
     $('printSize').textContent = wInt(p) + ' × ' + hInt(p) + ' cm · ' + money(sidePrice(p)) +
-      (p.kind === 'upload' ? ' (estimate)' : '');
+      '';
     $('widthRange').max = Math.floor(maxWidth(p) * 2) / 2;
     $('widthRange').value = p.wcm;
     $('widthOut').textContent = wInt(p) + ' cm';
@@ -126,18 +129,43 @@
   $('tabBack').addEventListener('click', function () { selectSide('back'); });
 
   // ---------------- 3D view ----------------
-  var baseAngle = 0, tilt = { x: 0, y: 0 }, editing = false, editTimer = null;
-  function applyTransform() {
-    shirt3d.style.setProperty('--base', baseAngle + 'deg');
-    shirt3d.style.transform = 'rotateY(' + (baseAngle + tilt.y) + 'deg) rotateX(' + tilt.x + 'deg)';
+  var baseAngle = 0, tilt = { x: 0, y: 0 }, editing = false, editTimer = null, anim = null;
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Only the side facing you is drawn. Some phones get the 3D "hidden back" wrong and show
+  // a blank shirt, so we switch the faces ourselves instead of relying on that.
+  function showFaces(angle) {
+    var a = ((angle % 360) + 360) % 360, frontOn = a < 90 || a > 270;
+    $('faceFront').style.visibility = frontOn ? 'visible' : 'hidden';
+    $('faceBack').style.visibility = frontOn ? 'hidden' : 'visible';
+  }
+  function applyTransform(angle) {
+    var y = angle == null ? baseAngle + tilt.y : angle;
+    shirt3d.style.transform = 'rotateY(' + y + 'deg) rotateX(' + tilt.x + 'deg)';
+    showFaces(y);
+  }
+  function animateAngle(from, to, ms, done) {
+    if (anim) cancelAnimationFrame(anim);
+    if (reduceMotion || ms <= 0) { anim = null; applyTransform(); if (done) done(); return; }
+    var t0 = performance.now();
+    shirt3d.classList.add('animating');
+    function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      applyTransform(from + (to - from) * e);
+      if (k < 1) { anim = requestAnimationFrame(step); return; }
+      anim = null;
+      shirt3d.classList.remove('animating');
+      applyTransform();
+      if (done) done();
+    }
+    anim = requestAnimationFrame(step);
   }
   function setView(view) {
+    var from = baseAngle + tilt.y;
     state.view = view;
     baseAngle = view === 'back' ? 180 : 0;
     tilt = { x: 0, y: 0 };
-    shirt3d.classList.add('flipping');
-    applyTransform();
-    setTimeout(function () { shirt3d.classList.remove('flipping'); }, 820);
+    animateAngle(from, baseAngle, 700);
     $('viewFront').setAttribute('aria-pressed', view === 'front');
     $('viewBack').setAttribute('aria-pressed', view === 'back');
   }
@@ -149,14 +177,14 @@
 
   var swipe = null;
   stage.addEventListener('pointermove', function (e) {
-    if (editing || swipe || e.pointerType !== 'mouse') return;
+    if (editing || swipe || anim || e.pointerType !== 'mouse') return;
     var r = stage.getBoundingClientRect();
     tilt = { x: -((e.clientY - r.top) / r.height - 0.5) * 10, y: ((e.clientX - r.left) / r.width - 0.5) * 22 };
     applyTransform();
   });
-  stage.addEventListener('pointerleave', function () { if (!editing) { tilt = { x: 0, y: 0 }; applyTransform(); } });
+  stage.addEventListener('pointerleave', function () { if (!editing && !anim) { tilt = { x: 0, y: 0 }; applyTransform(); } });
   stage.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.print') || e.pointerType === 'mouse') return;
+    if (e.target.closest('.print') || e.pointerType === 'mouse' || anim) return;
     swipe = { x: e.clientX, id: e.pointerId };
   });
   window.addEventListener('pointermove', function (e) {
@@ -171,13 +199,10 @@
     swipe = null;
   });
   $('spinBtn').addEventListener('click', function () {
+    if (anim) return;
     tilt = { x: 0, y: 0 };
-    applyTransform();
-    shirt3d.classList.remove('spin');
-    void shirt3d.offsetWidth;
-    shirt3d.classList.add('spin');
+    animateAngle(baseAngle, baseAngle + 360, 2200);
   });
-  shirt3d.addEventListener('animationend', function () { shirt3d.classList.remove('spin'); });
   $('viewFront').addEventListener('click', function () { setView('front'); });
   $('viewBack').addEventListener('click', function () { setView('back'); });
 
@@ -265,8 +290,39 @@
     else openPicker();
   });
 
+  // ---------------- loading state ----------------
+  function stageStatus(text, retry) {
+    var el = stage.querySelector('.stage-status');
+    stage.classList.toggle('loading', !!text);
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'stage-status'; el.setAttribute('role', 'status'); stage.appendChild(el); }
+    el.textContent = text;
+    if (retry) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Retry';
+      b.addEventListener('click', retry);
+      el.appendChild(b);
+    }
+  }
+  // The free server can take a few seconds to wake up, so try again before giving up.
+  async function fetchJSON(url, tries) {
+    var last;
+    for (var i = 0; i < (tries || 4); i++) {
+      try {
+        var res = await fetch(url, { cache: 'no-cache' });
+        if (res.status === 404) return { success: false, notFound: true };
+        if (res.ok) return await res.json();
+        last = new Error('Server busy');
+      } catch (e) { last = e; }
+      await new Promise(function (r) { setTimeout(r, 1200 * (i + 1)); });
+    }
+    throw last || new Error('Network error');
+  }
+
   // ---------------- placing a design on a side ----------------
-  function placeOnSide(side, info) {
+  function placeOnSide(side, info, attempt) {
+    attempt = attempt || 0;
+    if (info.kind === 'catalog') stageStatus('Loading design…');
     var probe = new Image();
     probe.onload = function () {
       var aspect = probe.naturalHeight / probe.naturalWidth || 1;
@@ -274,6 +330,7 @@
       p.wcm = Math.min(side === 'back' ? 26 : 20, maxWidth(p));
       p.cy = side === 'back' ? 40 : Math.max(30, hcm(p) / MAX_H * 50 + 2);
       clampPosition(p);
+      stageStatus('');
       prints[side] = p;
       state.side = side;
       drawFaces();
@@ -281,7 +338,14 @@
       if (state.view !== side) setView(side);
       $('resultMsg').hidden = true;
     };
-    probe.onerror = function () { showMsg("That image couldn't be opened. Please try another file.", false); };
+    probe.onerror = function () {
+      if (info.kind === 'catalog' && attempt < 2) {
+        setTimeout(function () { placeOnSide(side, Object.assign({}, info, { src: info.src.split('#')[0] + '#r' + (attempt + 1) }), attempt + 1); }, 1200 * (attempt + 1));
+        return;
+      }
+      if (info.kind === 'catalog') stageStatus("Design didn't load", function () { placeOnSide(side, info); });
+      else showMsg("That image couldn't be opened. Please try another file.", false);
+    };
     probe.src = info.src;
   }
 
@@ -332,12 +396,12 @@
   var catalog = null;
   function openPicker() {
     $('picker').hidden = false;
-    document.documentElement.classList.add('fg-no-scroll');
+    document.documentElement.classList.add('no-scroll');
     $('pickerTitle').textContent = 'Choose a design for the ' + state.side;
     $('pickerSearch').value = '';
     $('pickerClose').focus();
     if (!catalog) {
-      fetch('/getDesigns').then(function (r) { return r.json(); }).then(function (res) {
+      fetchJSON('/getDesigns').then(function (res) {
         catalog = (res && res.designs) || [];
         renderPicker('');
       }).catch(function () { $('pickerGrid').innerHTML = '<p class="fine-print">Could not load designs. Please try again.</p>'; });
@@ -345,7 +409,7 @@
   }
   function closePicker() {
     $('picker').hidden = true;
-    document.documentElement.classList.remove('fg-no-scroll');
+    document.documentElement.classList.remove('no-scroll');
   }
   function renderPicker(q) {
     var grid = $('pickerGrid');
@@ -436,20 +500,19 @@
       var p = prints[s];
       if (!p) return;
       each += sidePrice(p);
-      lines.push('<div><span>' + cap(s) + ' print · ' + wInt(p) + '×' + hInt(p) + ' cm</span><span>' + money(sidePrice(p)) + '</span></div>');
+      lines.push('<div class="row"><span>' + cap(s) + ' · ' + wInt(p) + '×' + hInt(p) + ' cm</span><span>' + money(sidePrice(p)) + '</span></div>');
     });
     var sub = each * state.qty, tax = Math.round(sub * GST * 100) / 100;
-    if (state.qty > 1) lines.push('<div><span>× ' + state.qty + ' T-shirts</span><span>' + money(sub) + '</span></div>');
-    lines.push('<div><span>GST (18%)</span><span>' + money(tax) + '</span></div>');
-    lines.push('<div class="total"><span>' + (hasUpload() ? 'Estimated total' : 'Total') + '</span><span>' + money(sub + tax) + '</span></div>');
-    $('priceLines').innerHTML = each ? lines.join('') : '<div class="total"><span>Total</span><span>₹0</span></div>';
+    if (state.qty > 1) lines.push('<div class="row"><span>× ' + state.qty + '</span><span>' + money(sub) + '</span></div>');
+    lines.push('<div class="row"><span>GST 18%</span><span>' + money(tax) + '</span></div>');
+    lines.push('<div class="row total"><span>Total</span><span>' + money(sub + tax) + '</span></div>');
+    $('priceLines').innerHTML = each ? lines.join('') : '<div class="row"><span>Add a design to see the price</span><span></span></div>';
+    $('barTotal').textContent = money(each ? sub + tax : 0);
     var btn = $('mainBtn');
     if (btn.dataset.busy) return;
     btn.disabled = !each;
-    btn.textContent = !each ? 'Add a design to continue' : hasUpload() ? 'Send for printing' : 'Add to cart';
-    $('codNote').textContent = hasUpload()
-      ? "💵 We'll call you to confirm the price before printing. Pay cash on delivery."
-      : '💵 Cash on delivery · Printed in Tirupur';
+    btn.textContent = !each ? 'Add a design' : 'Add to cart';
+    $('codNote').textContent = 'Cash on delivery';
   }
 
   function placementName(p) {
@@ -463,7 +526,7 @@
     var main = prints.front ? 'front' : 'back', second = OTHER[main];
     var p = prints[main], q = prints[second];
     var item = {
-      name: p.name, image: p.src, quantity: state.qty, price: sidePrice(p) + sidePrice(q),
+      name: p.kind === 'upload' ? 'Your design' : p.name, image: p.artUrl || p.src, quantity: state.qty, price: sidePrice(p) + sidePrice(q),
       design_side: cap(main), placement_position: placementName(p),
       design_width: wInt(p), design_height: hInt(p),
       gender: state.gender, tshirt_color: state.color, tshirt_size: state.size, tshirt_type: state.type,
@@ -479,17 +542,17 @@
       item[s + '_rotation'] = x.rot;
     });
     if (q) {
-      item.second_design_name = q.name;
+      item.second_design_name = q.kind === 'upload' ? 'Your design' : q.name;
       item.second_design_width = wInt(q);
       item.second_design_height = hInt(q);
-      item.second_image = q.src;
+      item.second_image = q.artUrl || q.src;
     }
     return item;
   }
 
   function showMsg(html, ok) {
     var m = $('resultMsg');
-    m.className = 'msg ' + (ok ? 'ok' : 'err');
+    m.className = 'notice ' + (ok ? 'ok' : 'bad');
     m.innerHTML = html;
     m.hidden = false;
     m.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -503,50 +566,38 @@
     else { delete b.dataset.busy; updatePrice(); }
   }
 
+  // Your own uploads are saved to your account first, so the cart and order keep the real file.
+  async function saveUploads() {
+    for (var s of ['front', 'back']) {
+      var p = prints[s];
+      if (!p || p.kind !== 'upload' || p.artUrl) continue;
+      var res = await fetch('/uploadArtwork', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ image: p.src, name: p.name }) });
+      var data = await res.json();
+      if (!data.success) throw new Error(data.message || 'Upload failed');
+      p.artUrl = data.url;
+    }
+  }
+
   async function addToCart(user) {
-    var item = buildItem(), key = 'cart_' + user.username, cart;
-    try { cart = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { cart = []; }
-    cart.push(item);
-    busy(true, 'Adding...');
+    var key = 'cart_' + user.username, cart;
+    busy(true, hasUpload() ? 'Uploading...' : 'Adding...');
     try {
+      await saveUploads();
+      var item = buildItem();
+      try { cart = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { cart = []; }
+      cart.push(item);
       var res = await fetch('/syncUserData', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                                                body: JSON.stringify({ username: user.username, cart: cart, wishlist: null }) });
       var data = await res.json();
       if (!data.success) throw new Error(data.message || 'Could not save');
       localStorage.setItem(key, JSON.stringify(cart));
       window.dispatchEvent(new StorageEvent('storage', { key: key }));
-      showMsg('✅ Added to your cart. <a href="cart.html">Go to cart</a> or design another.', true);
+      $('resultMsg').hidden = true;
+      if (window.FG) FG.toast('Added to cart', { href: 'cart.html', label: 'View cart' });
+      else showMsg('Added. <a href="cart.html">View cart</a>', true);
     } catch (e) {
       showMsg("Couldn't add to cart: " + escapeHTML(e.message) + '. Please try again.', false);
-    } finally { busy(false); }
-  }
-
-  // Catalog designs are shown from a web address; a custom request needs the picture itself.
-  async function asDataURL(src) {
-    if (!src || src.indexOf('data:') === 0) return src;
-    var blob = await (await fetch(src)).blob();
-    return new Promise(function (resolve, reject) {
-      var r = new FileReader();
-      r.onload = function () { resolve(r.result); };
-      r.onerror = reject;
-      r.readAsDataURL(blob);
-    });
-  }
-
-  async function sendCustom(user) {
-    var item = buildItem();
-    busy(true, 'Sending...');
-    try {
-      item.image = await asDataURL(item.image);
-      if (item.second_image) item.second_image = await asDataURL(item.second_image);
-      var body = Object.assign({}, item, { image: item.image, image_name: item.name, notes: item.custom_requirements });
-      var res = await fetch('/customRequest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      var data = await res.json();
-      if (!data.success) throw new Error(data.message || 'Could not send');
-      showMsg('✅ Sent! Request <strong class="code">' + escapeHTML(data.request_id) + "</strong>. We'll call or WhatsApp you to confirm the price " +
-              'before printing. Follow it in <a href="orders.html">My Orders</a>.', true);
-    } catch (e) {
-      showMsg(escapeHTML(e.message), false);
     } finally { busy(false); }
   }
 
@@ -554,11 +605,11 @@
     if (!prints.front && !prints.back) return;
     var user = currentUser();
     if (!user) {
-      showMsg('Please <a href="login.html">log in</a> or <a href="register.html">create an account</a> first. ' +
-              'Keep this page open; your design stays here.', false);
+      var next = encodeURIComponent('design.html' + location.search);
+      showMsg('<a href="login.html?next=' + next + '">Log in</a> or <a href="register.html?next=' + next + '">create an account</a> to continue. Your design stays on this page.', false);
       return;
     }
-    if (hasUpload()) sendCustom(user); else addToCart(user);
+    addToCart(user);
   });
 
   // ---------------- start ----------------
@@ -569,19 +620,52 @@
     updatePrice();
     var id = parseInt(params.get('design'), 10);
     if (!id) {
-      $('pageTitle').textContent = params.get('custom') === '1' ? 'Print your own design' : 'Design your T-shirt';
       return;
     }
+    stageStatus('Loading design…');
     try {
-      var data = await (await fetch('/getDesign/' + id)).json();
-      if (!data.success) throw new Error(data.message);
+      var data = await fetchJSON('/getDesign/' + id);
+      if (!data.success) throw new Error(data.notFound ? 'not found' : data.message);
       var d = data.design;
       $('pageTitle').textContent = d.name;
-      document.title = d.name + ' - Design Your T-Shirt - Fine Graphics';
+      $('pageSub').textContent = (d.category ? d.category + ' · ' : '') + 'Change colour, size and placement.';
+      document.title = d.name + ' T-shirt | Fine Graphics';
+      loadReviews(d.name);
       placeOnSide('front', { kind: 'catalog', id: d.id, name: d.name, src: d.image_url });
     } catch (e) {
-      $('pageSub').innerHTML = 'That design was not found. <a href="index.html#designs">See all designs</a> or upload your own below.';
+      if (/not found/i.test(e.message || '')) {
+        stageStatus('');
+        $('pageSub').innerHTML = 'Design not found. <a href="index.html#designs">See all designs</a>';
+      } else {
+        stageStatus("Couldn't load", init);
+      }
     }
   }
+  async function loadReviews(name) {
+    try {
+      var res = await (await fetch('/getReviews?design=' + encodeURIComponent(name))).json();
+      if (!res.success || !res.reviews.length) return;
+      $('reviewsAvg').textContent = '★ ' + Number(res.average).toFixed(1) + ' · ' + res.count;
+      var list = $('reviewsList');
+      res.reviews.slice(0, 10).forEach(function (r) {
+        var d = document.createElement('div');
+        d.className = 'review';
+        var stars = document.createElement('span');
+        stars.className = 'stars';
+        stars.setAttribute('aria-label', r.rating + ' out of 5');
+        stars.textContent = '★★★★★'.slice(0, r.rating) + '☆☆☆☆☆'.slice(0, 5 - r.rating);
+        var who = document.createElement('strong');
+        who.textContent = r.name || r.username || 'Customer';
+        d.appendChild(stars); d.appendChild(who);
+        if (r.comment) { var c = document.createElement('p'); c.textContent = r.comment; d.appendChild(c); }
+        if (r.photo && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(r.photo)) {
+          var img = document.createElement('img'); img.src = r.photo; img.alt = 'Customer photo'; img.loading = 'lazy'; d.appendChild(img);
+        }
+        list.appendChild(d);
+      });
+      $('reviews').hidden = false;
+    } catch (e) { /* reviews are optional */ }
+  }
+
   init();
 })();

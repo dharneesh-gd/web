@@ -2,415 +2,65 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Update Profile - Fine Graphics</title>
-    <meta name="description" content="Update your Fine Graphics profile and delivery address.">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#667eea">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Fine Graphics">
-    <meta property="og:title" content="Update Profile - Fine Graphics">
-    <meta property="og:description" content="Update your Fine Graphics profile and delivery address.">
-    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:url" content="%SITE_URL%profile.html">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Update Profile - Fine Graphics">
-    <meta name="twitter:description" content="Update your Fine Graphics profile and delivery address.">
-    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
-    <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-    <script src="/assets/site.js"></script>
-    <script src="/assets/layout.js"></script>
-  <script>
-    // Force desktop view only on mobile devices
-    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-        var viewport = document.querySelector("meta[name=viewport]");
-        if (viewport) {
-            viewport.setAttribute('content', 'width=1200, initial-scale=0.5, user-scalable=yes');
-        }
-    }
-  </script>
-  <style>
-    body { 
-      font-family: Arial, sans-serif; 
-      background: #f5f5f5; 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      min-height: 100vh; 
-      margin: 0;
-      padding: 20px;
-    }
-    .box { 
-      background: white; 
-      padding: 30px; 
-      border-radius: 10px; 
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2); 
-      width: 100%;
-      max-width: 500px; 
-    }
-    h2 { 
-      text-align: center; 
-      color: #007bff; 
-      margin-bottom: 20px;
-    }
-    .form-group {
-      margin-bottom: 15px;
-    }
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
-      color: #333;
-    }
-    input, select { 
-      width: 100%; 
-      padding: 12px; 
-      margin: 5px 0;
-      border: 1px solid #ccc; 
-      border-radius: 5px; 
-      box-sizing: border-box;
-      font-size: 14px;
-    }
-    input:read-only {
-      background-color: #f8f9fa;
-      color: #6c757d;
-      cursor: not-allowed;
-    }
-    button { 
-      width: 100%; 
-      padding: 12px; 
-      background: #007bff; 
-      border: none; 
-      color: white; 
-      border-radius: 8px; 
-      cursor: pointer; 
-      font-size: 16px;
-      margin-top: 10px;
-      transition: background 0.3s;
-    }
-    button:hover { 
-      background: #0056b3; 
-    }
-    .profile-preview {
-      display: block;
-      margin: 10px auto;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #007bff;
-    }
-    .file-input-container {
-      text-align: center;
-      margin: 15px 0;
-    }
-    .back-btn {
-      background: #6c757d;
-      margin-top: 10px;
-    }
-    .back-btn:hover {
-      background: #545b62;
-    }
-    .user-info {
-      background: #f8f9fa;
-      padding: 15px;
-      border-radius: 5px;
-      margin-bottom: 20px;
-    }
-    .user-info p {
-      margin: 5px 0;
-      font-size: 14px;
-    }
-    .field-note {
-      font-size: 12px;
-      color: #6c757d;
-      margin-top: 3px;
-    }
-    .success-message {
-      background: #d4edda;
-      color: #155724;
-      padding: 10px;
-      border-radius: 5px;
-      margin-bottom: 15px;
-      text-align: center;
-      display: none;
-    }
-  </style>
-    <link rel="stylesheet" href="/assets/ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Account | Fine Graphics</title>
+  <meta name="description" content="Your Fine Graphics account.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="%SITE_URL%profile.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fine Graphics">
+  <meta property="og:title" content="Account | Fine Graphics">
+  <meta property="og:description" content="Your Fine Graphics account.">
+  <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fine Graphics custom printed T-shirts">
+  <meta property="og:url" content="%SITE_URL%profile.html">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Account | Fine Graphics">
+  <meta name="twitter:description" content="Your Fine Graphics account.">
+  <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/fg.css">
+  <link rel="stylesheet" href="/assets/pages.css">
+  <script src="/assets/site.js"></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/account.js" defer></script>
 </head>
 <body>
-<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
-  <div class="box">
-    <h2>Update Profile</h2>
-    
-    <div class="success-message" id="successMessage"></div>
-    
-    <!-- User Information Summary -->
-    <div class="user-info">
-      <h3 style="margin-top: 0; color: #495057;">Your Profile Information</h3>
-      <p><strong>Name:</strong> <span id="displayName">Loading...</span></p>
-      <p><strong>Email:</strong> <span id="displayEmail">Loading...</span></p>
-      <p><strong>Username:</strong> <span id="displayUsername">Loading...</span></p>
-      <p><strong>Member Since:</strong> <span id="displayJoinDate">Loading...</span></p>
-    </div>
-    
-    <!-- Profile Picture Section -->
-    <div style="text-align: center;">
-      <img id="previewPic" src="/assets/placeholder.svg" alt="Profile Preview" class="profile-preview">
-      <div class="file-input-container">
-        <input type="file" id="profilePicInput" accept="image/*">
-        <div class="field-note">Click to upload profile picture (Max: 2MB)</div>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header data-fg></header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <div class="account-head"><span class="fg-avatar" id="avatar" aria-hidden="true"></span><div><h1 id="who">Account</h1><p id="whoMeta"></p></div></div>
+      </div>
+      <div class="split">
+        <form class="card" id="addressForm" novalidate aria-labelledby="addrTitle">
+          <div class="card-head"><h2 id="addrTitle">Delivery details</h2></div>
+          <div class="form-grid two">
+            <label class="field"><span>Mobile number</span><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" pattern="\+?[0-9][0-9 \-]{8,16}[0-9]" maxlength="20"></label>
+            <label class="field"><span>District / City</span><input id="district" autocomplete="address-level2" maxlength="100"></label>
+            <label class="field full"><span>Address</span><textarea id="address" autocomplete="street-address" maxlength="500" rows="3" placeholder="House, street, area, PIN code"></textarea></label>
+          </div>
+          <button type="submit" class="btn" id="saveBtn" style="margin-top:16px">Save</button>
+        </form>
+        <aside class="card">
+          <nav class="menu-list" aria-label="Account">
+            <a href="orders.html">Orders <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+            <a href="wishlist.html">Saved designs <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+            <a href="contact.html">Help <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+            <button type="button" class="danger" data-logout>Log out</button>
+          </nav>
+        </aside>
       </div>
     </div>
-    
-    <!-- Editable Profile Fields -->
-    <div class="form-group">
-      <label for="fname">First Name</label>
-      <input type="text" id="fname" placeholder="First Name" readonly>
-    </div>
-    
-    <div class="form-group">
-      <label for="lname">Last Name</label>
-      <input type="text" id="lname" placeholder="Last Name" readonly>
-    </div>
-    
-    <div class="form-group">
-      <label for="email">Email Address</label>
-      <input type="email" id="email" placeholder="Email" readonly>
-      <div class="field-note">Contact support to change your email</div>
-    </div>
-    
-    <div class="form-group">
-      <label for="username">Username</label>
-      <input type="text" id="username" placeholder="Username" readonly>
-      <div class="field-note">Username cannot be changed</div>
-    </div>
-    
-    <div class="form-group">
-      <label for="address">Address</label>
-      <input type="text" id="address" placeholder="House no., street, area, PIN" autocomplete="street-address">
-    </div>
-    
-    <div class="form-group">
-      <label for="mobile">Mobile Number</label>
-      <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10" autocomplete="tel-national" inputmode="numeric">
-    </div>
-    
-    <div class="form-group">
-      <label for="district">District</label>
-      <input type="text" id="district" list="districtList" maxlength="100" placeholder="e.g. Tiruppur" autocomplete="address-level2">
-      <datalist id="districtList"><option value="Tirupur"></option><option value="Coimbatore"></option><option value="Erode"></option><option value="Chennai"></option><option value="Bangalore"></option><option value="Madurai"></option><option value="Salem"></option><option value="Trichy"></option><option value="Other"></option></datalist>
-    </div>
-    
-    <button onclick="saveProfile()">Save Profile Changes</button>
-    <button class="back-btn" onclick="goBack()">Back to Home</button>
-  </div>
-
-  <script>
-    let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
-    let profilePicBase64 = "";
-    let originalUserData = null;
-
-    // Redirect to login if not authenticated
-    if (!currentUser) {
-      alert("Please login first!");
-      window.location.href = "login.html";
-    }
-
-    // Load current user data
-    function loadUserProfile() {
-      if (currentUser) {
-        // Store original data for comparison
-        originalUserData = {...currentUser};
-        
-        // Set form values
-        document.getElementById("fname").value = currentUser.fname || "";
-        document.getElementById("lname").value = currentUser.lname || "";
-        document.getElementById("email").value = currentUser.email || "";
-        document.getElementById("username").value = currentUser.username || "";
-        document.getElementById("address").value = currentUser.address || "";
-        document.getElementById("mobile").value = currentUser.mobile || "";
-        document.getElementById("district").value = currentUser.district || "";
-        
-        // Update summary section
-        document.getElementById("displayName").textContent = `${currentUser.fname || ''} ${currentUser.lname || ''}`.trim();
-        document.getElementById("displayEmail").textContent = currentUser.email || 'Not provided';
-        document.getElementById("displayUsername").textContent = currentUser.username || 'Not provided';
-        document.getElementById("displayJoinDate").textContent = currentUser.created_at ? 
-          new Date(currentUser.created_at).toLocaleDateString() : 'Recently';
-        
-        // Set profile picture
-        if (currentUser.profile_pic && currentUser.profile_pic !== "/assets/placeholder.svg") {
-          document.getElementById("previewPic").src = currentUser.profile_pic;
-          profilePicBase64 = currentUser.profile_pic;
-        }
-        
-        console.log("Profile loaded:", currentUser);
-      }
-    }
-
-    // Preview selected profile pic
-    document.getElementById("profilePicInput").addEventListener("change", function() {
-      let file = this.files[0];
-      if (file) {
-        // Validate file type
-        if (!file.type.startsWith('image/')) {
-          alert('Please select an image file (JPEG, PNG, etc.)');
-          this.value = '';
-          return;
-        }
-        
-        // Validate file size (max 2MB)
-        if (file.size > 2 * 1024 * 1024) {
-          alert('Image size should be less than 2MB');
-          this.value = '';
-          return;
-        }
-        
-        let reader = new FileReader();
-        reader.onload = function(e) {
-          profilePicBase64 = e.target.result;
-          document.getElementById("previewPic").src = profilePicBase64;
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    // Check if profile has changes
-    function hasProfileChanges() {
-      if (!originalUserData) return false;
-      
-      const address = document.getElementById("address").value.trim();
-      const mobile = document.getElementById("mobile").value.trim();
-      const district = document.getElementById("district").value;
-      
-      return address !== originalUserData.address || 
-             mobile !== originalUserData.mobile || 
-             district !== originalUserData.district ||
-             (profilePicBase64 && profilePicBase64 !== originalUserData.profile_pic);
-    }
-
-    // Show success message
-    function showSuccessMessage(message) {
-      const successEl = document.getElementById("successMessage");
-      successEl.textContent = message;
-      successEl.style.display = 'block';
-      setTimeout(() => {
-        successEl.style.display = 'none';
-      }, 5000);
-    }
-
-    async function saveProfile() {
-      let address = document.getElementById("address").value.trim();
-      let mobile = document.getElementById("mobile").value.trim();
-      let district = document.getElementById("district").value;
-
-      // Validation
-      if (!address) {
-        alert("Please enter your address.");
-        return;
-      }
-
-      if (!mobile) {
-        alert("Please enter your mobile number.");
-        return;
-      }
-
-      if (!/^\d{10}$/.test(mobile)) {
-        alert("Please enter a valid 10-digit mobile number.");
-        return;
-      }
-
-      if (!district) {
-        alert("Please select your district.");
-        return;
-      }
-
-      // Check if there are actual changes
-      if (!hasProfileChanges()) {
-        alert("No changes detected to save.");
-        return;
-      }
-
-      // Show loading state
-      const saveBtn = document.querySelector('button[onclick="saveProfile()"]');
-      const originalText = saveBtn.textContent;
-      saveBtn.textContent = 'Saving Changes...';
-      saveBtn.disabled = true;
-
-      try {
-        // Prepare data for backend
-        const updateData = {
-          username: currentUser.username,
-          address: address,
-          mobile: mobile,
-          district: district,
-          profilePic: profilePicBase64 || currentUser.profile_pic || ""
-        };
-
-        console.log("Sending profile update:", updateData);
-
-        const response = await fetch("/updateProfile", {
-          method: "POST",
-          headers: { 
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(updateData)
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-          // Update local storage with new data
-          const updatedUser = {
-            ...currentUser,
-            address: result.address || address,
-            mobile: result.mobile || mobile,
-            district: result.district || district,
-            profile_pic: result.profile_pic || profilePicBase64
-          };
-          
-          localStorage.setItem("currentUser", JSON.stringify(updatedUser));
-          currentUser = updatedUser;
-          
-          showSuccessMessage("✅ Profile updated successfully!");
-          loadUserProfile(); // Reload to update original data
-        } else {
-          alert("❌ Error: " + (result.error || "Failed to update profile"));
-        }
-      } catch (error) {
-        console.error("Profile update error:", error);
-        alert("⚠ Network error. Please check your connection and try again.");
-      } finally {
-        // Reset button state
-        saveBtn.textContent = originalText;
-        saveBtn.disabled = false;
-      }
-    }
-
-    function goBack() {
-      if (hasProfileChanges()) {
-        if (confirm("You have unsaved changes. Are you sure you want to leave?")) {
-          window.location.href = "index.html";
-        }
-      } else {
-        window.location.href = "index.html";
-      }
-    }
-
-    // Warn before leaving if there are unsaved changes
-    window.addEventListener('beforeunload', function(e) {
-      if (hasProfileChanges()) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
-
-    // Load profile when page loads
-    document.addEventListener('DOMContentLoaded', loadUserProfile);
-  </script>
+  </main>
+  <footer data-fg></footer>
 </body>
 </html>

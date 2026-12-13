@@ -2,155 +2,172 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Design Your T-Shirt - Fine Graphics</title>
-  <meta name="description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create your T-shirt | Fine Graphics</title>
+  <meta name="description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#667eea">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="%SITE_URL%design.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fine Graphics">
-  <meta property="og:title" content="Design Your T-Shirt - Fine Graphics">
-  <meta property="og:description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta property="og:title" content="Create your T-shirt | Fine Graphics">
+  <meta property="og:description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
   <meta property="og:image" content="%SITE_URL%assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fine Graphics custom printed T-shirts">
   <meta property="og:url" content="%SITE_URL%design.html">
+  <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Design Your T-Shirt - Fine Graphics">
-  <meta name="twitter:description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta name="twitter:title" content="Create your T-shirt | Fine Graphics">
+  <meta name="twitter:description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
   <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <script src="/assets/site.js"></script>
-    <script src="/assets/layout.js"></script>
+  <link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/fg.css">
   <link rel="stylesheet" href="/assets/studio.css">
-    <link rel="stylesheet" href="/assets/ui.css">
+  <script src="/assets/site.js"></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/shirt.js" defer></script>
+  <script src="/assets/studio.js" defer></script>
 </head>
-<body>
-  <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
+<body data-tabbar="off">
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header data-fg></header>
+  <main id="main">
+    <div class="studio wrap">
+      <section class="stage-card" aria-label="T-shirt preview">
+        <div class="stage" id="stage">
+          <div class="shirt-3d" id="shirt3d">
+            <div class="face front" id="faceFront"></div>
+            <div class="face back" id="faceBack"></div>
+          </div>
+        </div>
+        <div class="stage-bar">
+          <div class="seg" role="group" aria-label="Show side">
+            <button type="button" id="viewFront" aria-pressed="true">Front</button>
+            <button type="button" id="viewBack" aria-pressed="false">Back</button>
+          </div>
+          <button type="button" class="seg-btn" id="spinBtn" aria-label="Spin 360 degrees">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>360°
+          </button>
+        </div>
+      </section>
 
-  <main class="studio">
-    <!-- T-shirt preview -->
-    <section class="stage-card" aria-label="T-shirt preview">
-      <div class="stage-tabs">
-        <div class="seg" role="group" aria-label="Show side">
-          <button type="button" id="viewFront" aria-pressed="true">Front</button>
-          <button type="button" id="viewBack" aria-pressed="false">Back</button>
-        </div>
-        <button type="button" class="chip-btn" id="spinBtn">↻ 360°</button>
-      </div>
-      <div class="stage" id="stage">
-        <div class="shirt-3d" id="shirt3d">
-          <div class="face front" id="faceFront"></div>
-          <div class="face back" id="faceBack"></div>
-        </div>
-      </div>
-      <p class="stage-hint" id="stageHint">Drag the design to move it. Drag the corner dot to resize, the top dot to turn it.</p>
-    </section>
-
-    <!-- Controls -->
-    <section class="panel">
-      <div class="card prints-card">
-        <div class="card-head">
-          <h1 id="pageTitle">Design your T-shirt</h1>
-          <p id="pageSub">Put one design on the front and another on the back. Each side is priced by its print size.</p>
-        </div>
-        <div class="side-tabs" role="tablist" aria-label="Side to edit">
-          <button type="button" role="tab" id="tabFront" aria-selected="true"><span class="side-name">Front</span><span class="side-state" id="stateFront">Empty</span></button>
-          <button type="button" role="tab" id="tabBack" aria-selected="false"><span class="side-name">Back</span><span class="side-state" id="stateBack">Empty</span></button>
+      <section class="panel" aria-label="Options">
+        <div class="panel-head">
+          <h1 id="pageTitle">Create your T‑shirt</h1>
+          <p id="pageSub" class="muted">Upload your art or pick one of ours. Front and back.</p>
         </div>
 
-        <!-- side has no print yet -->
-        <div class="side-empty" id="sideEmpty">
-          <p class="side-empty-text" id="emptyText">Add a design to the front</p>
-          <label class="upload-btn">
-            <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
-            <span aria-hidden="true">📤</span> Upload your image
+        <div class="card">
+          <div class="side-tabs" role="tablist" aria-label="Side">
+            <button type="button" role="tab" id="tabFront" aria-selected="true"><span>Front</span><small id="stateFront">Empty</small></button>
+            <button type="button" role="tab" id="tabBack" aria-selected="false"><span>Back</span><small id="stateBack">Empty</small></button>
+          </div>
+
+          <div class="side-empty" id="sideEmpty">
+            <p class="sr-only" id="emptyText">Add a design to the front</p>
+            <label class="btn btn-block upload-btn">
+              <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload image
+            </label>
+            <button type="button" class="btn btn-light btn-block" id="pickBtn">Choose from our designs</button>
+            <p class="small muted">PNG, JPG or WEBP. Transparent PNG prints best.</p>
+          </div>
+
+          <div class="side-filled" id="sideFilled" hidden>
+            <div class="print-row">
+              <img id="printThumb" src="/assets/placeholder.svg" alt="" width="52" height="52">
+              <div class="print-meta">
+                <strong id="printName" class="mid-trunc">Design</strong>
+                <span id="printSize" class="num">20 × 20 cm</span>
+              </div>
+              <button type="button" class="chip" id="replaceBtn">Change</button>
+              <button type="button" class="icon-x" id="removeBtn" aria-label="Remove this design">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>
+              </button>
+            </div>
+            <div class="slider-row">
+              <label for="widthRange">Size</label>
+              <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
+              <output id="widthOut" class="num">20 cm</output>
+            </div>
+            <div class="slider-row">
+              <label for="rotateRange">Angle</label>
+              <input type="range" id="rotateRange" min="-180" max="180" step="1" value="0">
+              <output id="rotateOut" class="num">0°</output>
+            </div>
+            <div class="quick">
+              <button type="button" class="chip" id="centerBtn">Center</button>
+              <button type="button" class="chip" id="chestBtn">Chest</button>
+              <button type="button" class="chip" id="fullBtn">Full</button>
+              <button type="button" class="chip" id="turn90Btn">Turn 90°</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="opt-title">Colour <span id="colorName">Black</span></h2>
+          <div class="swatches" id="swatches" role="group" aria-label="T-shirt colour"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="opt-title">Size</h2>
+          <div class="chips" id="sizeChips" role="group" aria-label="Size"></div>
+          <h2 class="opt-title">Fit</h2>
+          <div class="chips" id="genderChips" role="group" aria-label="Fit"></div>
+          <h2 class="opt-title">Style</h2>
+          <div class="chips" id="typeChips" role="group" aria-label="Style"></div>
+        </div>
+
+        <div class="card">
+          <div class="qty-row">
+            <h2 class="opt-title">Quantity</h2>
+            <div class="qty">
+              <button type="button" id="qtyMinus" aria-label="One less">−</button>
+              <input id="qtyInput" class="num" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="Quantity">
+              <button type="button" id="qtyPlus" aria-label="One more">+</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Note for us (optional)</span>
+            <textarea id="notesInput" maxlength="500" rows="2"></textarea>
           </label>
-          <button type="button" class="pick-btn" id="pickBtn"><span aria-hidden="true">🖼️</span> Choose from our designs</button>
-          <p class="fine-print">PNG, JPG or WEBP up to 15 MB. A PNG with a see-through background prints best.</p>
         </div>
 
-        <!-- side has a print -->
-        <div class="side-filled" id="sideFilled" hidden>
-          <div class="print-row">
-            <img id="printThumb" src="/assets/placeholder.svg" alt="">
-            <div class="print-meta">
-              <strong id="printName">Design</strong>
-              <span id="printSize">20 × 20 cm · ₹4,000</span>
-            </div>
-            <div class="print-actions">
-              <button type="button" class="link-btn" id="replaceBtn">Change</button>
-              <button type="button" class="link-btn danger" id="removeBtn">Remove</button>
-            </div>
-          </div>
-          <div class="slider-row">
-            <label for="widthRange">Size</label>
-            <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
-            <output id="widthOut">20 cm</output>
-          </div>
-          <div class="slider-row">
-            <label for="rotateRange">Turn</label>
-            <input type="range" id="rotateRange" min="-180" max="180" step="1" value="0">
-            <output id="rotateOut">0°</output>
-          </div>
-          <div class="row-buttons">
-            <button type="button" class="chip-btn" id="centerBtn">⊕ Center</button>
-            <button type="button" class="chip-btn" id="chestBtn">♥ Small chest</button>
-            <button type="button" class="chip-btn" id="fullBtn">▣ Full size</button>
-            <button type="button" class="chip-btn" id="turn90Btn">↻ Turn 90°</button>
-          </div>
+        <div class="card price-card">
+          <div class="rows num" id="priceLines"></div>
+          <div id="resultMsg" class="notice" hidden role="status"></div>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>T-shirt colour <small id="colorName">Black</small></h2>
-        <div class="swatches" id="swatches" role="group" aria-label="T-shirt colour"></div>
-      </div>
-
-      <div class="card">
-        <h2>T-shirt</h2>
-        <p class="opt-label">Fit</p>
-        <div class="chips" id="genderChips"></div>
-        <p class="opt-label">Style</p>
-        <div class="chips" id="typeChips"></div>
-        <p class="opt-label">Size</p>
-        <div class="chips" id="sizeChips"></div>
-      </div>
-
-      <div class="card">
-        <h2>Quantity &amp; notes</h2>
-        <div class="qty">
-          <button type="button" id="qtyMinus" aria-label="One less">−</button>
-          <input id="qtyInput" type="number" min="1" max="50" value="1" aria-label="Quantity">
-          <button type="button" id="qtyPlus" aria-label="One more">+</button>
+        <div class="action-bar">
+          <div class="price"><strong class="num" id="barTotal">₹0</strong><span id="codNote">Cash on delivery</span></div>
+          <button type="button" class="btn" id="mainBtn" disabled>Add to cart</button>
         </div>
-        <textarea class="notes" id="notesInput" maxlength="500" placeholder="Anything we should know? (optional)"></textarea>
-      </div>
 
-      <div class="card price-card">
-        <div class="price-lines" id="priceLines"></div>
-        <button type="button" class="cta" id="mainBtn" disabled>Add to cart</button>
-        <p class="cod-note" id="codNote">💵 Cash on delivery · Printed in Tirupur</p>
-        <div id="resultMsg" class="msg" hidden role="status"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Design picker -->
-  <div class="picker" id="picker" hidden>
-    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
-      <div class="picker-head">
-        <h2 id="pickerTitle">Choose a design</h2>
-        <button type="button" class="picker-close" id="pickerClose" aria-label="Close">✕</button>
-      </div>
-      <input type="search" id="pickerSearch" class="picker-search" placeholder="Search designs" aria-label="Search designs">
-      <div class="picker-grid" id="pickerGrid"><p class="fine-print">Loading designs...</p></div>
+        <section class="card reviews" id="reviews" hidden aria-labelledby="reviewsTitle">
+          <div class="card-head"><h2 id="reviewsTitle">Reviews</h2><span class="badge" id="reviewsAvg"></span></div>
+          <div id="reviewsList" class="stack"></div>
+        </section>
+      </section>
     </div>
-  </div>
 
-  <footer></footer>
-  <script src="/assets/shirt.js"></script>
-  <script src="/assets/studio.js"></script>
+    <div class="sheet" id="picker" hidden>
+      <div class="sheet-panel picker-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+        <div class="sheet-head">
+          <h2 id="pickerTitle">Choose a design</h2>
+          <button type="button" class="fg-icon-btn" id="pickerClose" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <input type="search" id="pickerSearch" class="input" placeholder="Search" aria-label="Search designs">
+        <div class="picker-grid" id="pickerGrid"><p class="small muted">Loading…</p></div>
+      </div>
+    </div>
+  </main>
+  <footer data-fg></footer>
 </body>
 </html>

@@ -208,7 +208,13 @@ def init_databases():
             ("tracking_number", "TEXT DEFAULT ''"),
             ("status_updated_at", "TEXT DEFAULT ''"),
             ("second_image_url", "TEXT DEFAULT ''"),
+            ("is_custom", "INTEGER DEFAULT 0"),
         ])
+        # Customer uploads waiting in a cart. Orders keep their own copy, so old ones can go.
+        conn.execute("""CREATE TABLE IF NOT EXISTS artworks (
+            token TEXT PRIMARY KEY, username TEXT, image_type TEXT, image_data TEXT,
+            name TEXT DEFAULT '', created_at REAL)""")
+        conn.execute("DELETE FROM artworks WHERE created_at < ?", (time.time() - 30 * 86400,))
         conn.execute("""CREATE TABLE IF NOT EXISTS custom_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             request_id TEXT, username TEXT, image_data TEXT, image_name TEXT DEFAULT '',
@@ -304,6 +310,7 @@ PHONE_RE = re.compile(r"^\+?[0-9][0-9 -]{8,16}[0-9]$")
 B64_RE = re.compile(r"^[A-Za-z0-9+/=\r\n]+$")
 DATA_IMAGE_RE = re.compile(r"^data:image/(png|jpeg|jpg|gif|webp);base64,([A-Za-z0-9+/=\r\n]+)$")
 LOCAL_IMAGE_RE = re.compile(r"^/designImage/\d+(\?v=[0-9a-f]{1,16})?$")
+ARTWORK_RE = re.compile(r"^/artwork/([A-Za-z0-9_-]{20,64})$")
 HTTPS_URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+(/[^\s\"'<>`\\]*)?$")
 CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 UNSAFE_CHARS_RE = re.compile(r"[<>\"`\\]")
@@ -361,7 +368,8 @@ def clean_image_ref(value, max_len=4_000_000):
     value = value.strip()
     if len(value) > max_len:
         return ""
-    if DATA_IMAGE_RE.match(value) or HTTPS_URL_RE.match(value) or LOCAL_IMAGE_RE.match(value):
+    if (DATA_IMAGE_RE.match(value) or HTTPS_URL_RE.match(value) or LOCAL_IMAGE_RE.match(value)
+            or ARTWORK_RE.match(value)):
         return value
     return ""
 
@@ -621,6 +629,23 @@ CSP = "; ".join([
     "object-src 'none'",
 ])
 
+# Customer pages have no inline scripts, so they get a stricter policy: only our own script files can run.
+STRICT_CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "manifest-src 'self'",
+])
+LEGACY_CSP_PAGES = {"admin.html", "admin-login.html"}
+
 
 @app.after_request
 def security_headers(response):
@@ -629,7 +654,8 @@ def security_headers(response):
     h["X-Frame-Options"] = "DENY"
     h["Referrer-Policy"] = "strict-origin-when-cross-origin"
     h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
-    h["Content-Security-Policy"] = CSP
+    if "Content-Security-Policy" not in h:
+        h["Content-Security-Policy"] = CSP
     h["Cross-Origin-Opener-Policy"] = "same-origin"
     if IS_PRODUCTION:
         h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -703,10 +729,9 @@ def handle_error(err):
 PUBLIC_PAGES = {
     "index.html", "about.html", "contact.html", "login.html", "register.html",
     "cart.html", "checkout.html", "pay.html", "orders.html", "profile.html",
-    "wishlist.html", "admin-login.html", "admin.html", "customer-orders.html",
-    "customerdetails.html", "404.html", "design.html",
+    "wishlist.html", "admin-login.html", "admin.html", "404.html", "design.html",
 }
-INDEXABLE_PAGES = ["", "about.html", "contact.html"]
+INDEXABLE_PAGES = ["", "design.html", "about.html", "contact.html"]
 _page_cache = {}
 
 
@@ -728,7 +753,10 @@ def render_page(name, status=200):
             cached = (mtime, f.read())
         _page_cache[name] = cached
     html = cached[1].replace("%SITE_URL%", site_url())
-    return Response(html, status=status, mimetype="text/html")
+    resp = Response(html, status=status, mimetype="text/html")
+    if name not in LEGACY_CSP_PAGES:
+        resp.headers["Content-Security-Policy"] = STRICT_CSP
+    return resp
 
 
 @app.route("/")
@@ -738,7 +766,8 @@ def serve_index():
 
 @app.route("/assets/<path:filename>")
 def serve_asset(filename):
-    return send_from_directory(ASSETS_DIR, filename, max_age=3600)
+    # Fonts never change; other assets are re-checked hourly.
+    return send_from_directory(ASSETS_DIR, filename, max_age=31536000 if filename.startswith("fonts/") else 3600)
 
 
 @app.route("/robots.txt")
@@ -907,6 +936,9 @@ def update_profile():
         return fail("Please enter a valid mobile number.")
 
     with closing(connect(USERS_DB)) as conn:
+        if "profilePic" not in data:   # keep the current picture when it isn't being changed
+            profile_pic = (conn.execute("SELECT profile_pic FROM users WHERE username=?",
+                                        (current_username(),)).fetchone() or {"profile_pic": ""})["profile_pic"] or ""
         conn.execute("UPDATE users SET address=?, mobile=?, district=?, profile_pic=? WHERE username=?",
                      (address, mobile, district, profile_pic, current_username()))
         conn.commit()
@@ -1119,7 +1151,7 @@ def get_wishlist(username):
 ORDER_ITEM_COLUMNS = ["order_id", "username", "design_name", "price", "quantity", "image_url",
                       "order_date", "status", "subtotal", "tax", "total", "payment_method", "payment_status",
                       "shipping_name", "shipping_email", "shipping_phone", "shipping_address",
-                      "shipping_district", "shipping_country", "second_image_url"] + CART_FIELDS
+                      "shipping_district", "shipping_country", "second_image_url", "is_custom"] + CART_FIELDS
 
 
 def design_data_url(design):
@@ -1178,30 +1210,40 @@ def save_order():
         return fail("Please enter your district.")
 
     lines = []
-    with closing(connect(DESIGNS_DB)) as dconn:
+    with closing(connect(DESIGNS_DB)) as dconn, closing(connect(ORDERS_DB)) as aconn:
+        def print_for(name, image_ref, label):
+            """A side's print: the customer's own upload, or a design from the shop."""
+            art = ARTWORK_RE.match(str(image_ref or "").strip())
+            if art:
+                row = aconn.execute("SELECT * FROM artworks WHERE token=? AND username=?",
+                                    (art.group(1), user)).fetchone()
+                if not row:
+                    raise BadInput(f"Your uploaded {label} design has expired. Please upload it again.")
+                return (clean_label(name, 120) or "Your design"), f"data:{row['image_type']};base64,{row['image_data']}", True
+            design = find_design(dconn, name)
+            if not design:
+                raise BadInput(f"'{name or 'An item'}' is no longer available. Please remove it from your cart.")
+            return design["name"], design_data_url(design), False
+
         for raw in items:
             if not isinstance(raw, dict):
                 return fail("Invalid order item.")
             name = clean_label(raw.get("name"), 120)
-            design = find_design(dconn, name)
-            if not design:
-                return fail(f"'{name or 'An item'}' is no longer available. Please remove it from your cart.")
             custom = clean_customization(raw)
             if custom["design_width"] < 1 or custom["design_height"] < 1:
                 return fail(f"Please choose a design size for '{name}' before ordering.")
+            name, image, is_custom = print_for(name, raw.get("image"), "front")
             second_image = ""
             if custom["second_design_name"]:
-                second = find_design(dconn, custom["second_design_name"])
-                if not second:
-                    return fail(f"'{custom['second_design_name']}' (back design) is no longer available.")
                 if custom["second_design_width"] < 1 or custom["second_design_height"] < 1:
                     return fail("Please choose a size for the second design.")
-                custom["second_design_name"] = second["name"]
-                second_image = design_data_url(second)
+                custom["second_design_name"], second_image, second_custom = print_for(
+                    custom["second_design_name"], raw.get("second_image"), "back")
+                is_custom = is_custom or second_custom
             price = both_sides_price(custom)
-            lines.append({"design_name": design["name"], "price": price,
-                          "quantity": to_int(raw.get("quantity"), 1, 1, MAX_QTY), "image_url": design_data_url(design),
-                          "second_image_url": second_image, **custom})
+            lines.append({"design_name": name, "price": price,
+                          "quantity": to_int(raw.get("quantity"), 1, 1, MAX_QTY), "image_url": image,
+                          "second_image_url": second_image, "is_custom": 1 if is_custom else 0, **custom})
 
     subtotal = round(sum(l["price"] * l["quantity"] for l in lines), 2)
     tax = round(subtotal * GST_RATE, 2)
@@ -1237,7 +1279,7 @@ def save_order():
 def order_row_to_item(r):
     item = {"name": r["design_name"], "price": float(r["price"] or 0),
             "quantity": int(r["quantity"] or 1), "image": r["image_url"] or "",
-            "second_image": r["second_image_url"] or ""}
+            "second_image": r["second_image_url"] or "", "is_custom": bool(r["is_custom"])}
     for f in CART_FIELDS:
         item[f] = r[f]
     return item
@@ -1381,6 +1423,94 @@ def notify_owner(text):
 # ==================== CUSTOM DESIGN REQUESTS ====================
 
 CUSTOM_STATUSES = ["Received", "Approved", "Printing", "Shipped", "Delivered", "Rejected"]
+
+
+@app.route("/uploadArtwork", methods=["POST"])
+@login_required
+def upload_artwork():
+    """Keep a customer's own design so it can go in the cart like any other T-shirt."""
+    user = current_username()
+    if not limiter.hit(f"artwork:{user}", 40, 3600):
+        return too_many("You've uploaded a lot of designs in the last hour. Please wait a little.")
+    data = json_body()
+    image, image_type = clean_base64_image(data.get("image"), None, max_len=8_000_000)
+    if not image:
+        return fail("Please choose a PNG, JPG or WEBP image.")
+    token = secrets.token_urlsafe(24)
+    with closing(connect(ORDERS_DB)) as conn:
+        conn.execute("INSERT INTO artworks (token, username, image_type, image_data, name, created_at) "
+                     "VALUES (?,?,?,?,?,?)", (token, user, image_type, image, clean_label(data.get("name"), 80), time.time()))
+        conn.commit()
+    return jsonify({"success": True, "url": f"/artwork/{token}"})
+
+
+def send_image_bytes(data_url_or_b64, image_type=None, filename=None, cache="private, max-age=86400"):
+    match = DATA_IMAGE_RE.match(data_url_or_b64 or "")
+    if match:
+        image_type, data_url_or_b64 = "image/" + match.group(1), match.group(2)
+    if not data_url_or_b64 or image_type not in ALLOWED_IMAGE_TYPES:
+        abort(404)
+    try:
+        raw = base64.b64decode(data_url_or_b64)
+    except Exception:
+        abort(404)
+    resp = Response(raw, mimetype=image_type.replace("image/jpg", "image/jpeg"))
+    resp.headers["Cache-Control"] = cache
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    if filename:
+        ext = {"image/jpeg": "jpg", "image/jpg": "jpg"}.get(image_type, image_type.split("/")[1])
+        resp.headers["Content-Disposition"] = f'attachment; filename="{filename}.{ext}"'
+    return resp
+
+
+@app.route("/artwork/<token>")
+def artwork(token):
+    user, admin = current_username(), is_admin_session()
+    if not user and not admin:
+        abort(404)
+    with closing(connect(ORDERS_DB)) as conn:
+        row = conn.execute("SELECT * FROM artworks WHERE token=?", (token,)).fetchone()
+    if not row or (row["username"] != user and not admin):
+        abort(404)
+    return send_image_bytes(row["image_data"], row["image_type"])
+
+
+@app.route("/admin/print-file/<int:row_id>/<side>")
+@admin_required
+def admin_print_file(row_id, side):
+    """Download an order's print file at full quality, ready for printing."""
+    if side not in ("front", "back"):
+        abort(404)
+    with closing(connect(ORDERS_DB)) as conn:
+        r = conn.execute("SELECT order_id, design_side, image_url, second_image_url FROM orders WHERE id=?",
+                         (row_id,)).fetchone()
+    if not r:
+        abort(404)
+    main_side = (r["design_side"] or "front").lower()
+    data = r["image_url"] if side == main_side else r["second_image_url"]
+    if data and LOCAL_IMAGE_RE.match(data):
+        with closing(connect(DESIGNS_DB)) as dconn:
+            d = dconn.execute("SELECT image_data, image_type FROM designs WHERE id=?",
+                              (int(data.split("/")[2].split("?")[0]),)).fetchone()
+        data = design_data_url(d) if d else ""
+    return send_image_bytes(data, filename=f"{r['order_id']}-{side}", cache="private, no-store")
+
+
+@app.route("/admin/custom-orders")
+@admin_required
+def admin_custom_orders():
+    """Orders where the customer printed their own upload (newest first)."""
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT * FROM orders WHERE is_custom=1 ORDER BY id DESC LIMIT 300").fetchall()
+    out = []
+    for r in rows:
+        item = {k: r[k] for k in r.keys() if k not in ("image_url", "second_image_url")}
+        item["has_second"] = bool(r["second_image_url"])
+        item["image_url"] = f"/admin/print-file/{r['id']}/{(r['design_side'] or 'front').lower()}"
+        other = "back" if (r["design_side"] or "front").lower() == "front" else "front"
+        item["second_image_url"] = f"/admin/print-file/{r['id']}/{other}" if r["second_image_url"] else ""
+        out.append(item)
+    return jsonify({"success": True, "orders": out, "statuses": ORDER_STATUSES})
 
 
 @app.route("/customRequest", methods=["POST"])
@@ -1584,9 +1714,9 @@ def delete_review(review_id):
 # ==================== HOMEPAGE SETTINGS ====================
 
 SITE_SETTING_DEFAULTS = {
-    "hero_badge": "Printed in Tirupur · Cash on Delivery",
-    "hero_title": "Your design. Your T\u2011shirt.",
-    "hero_subtitle": "Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.",
+    "hero_badge": "Printed in Tirupur",
+    "hero_title": "Wear your own design",
+    "hero_subtitle": "Front and back prints. Pay cash on delivery.",
 }
 SITE_SETTING_LIMITS = {"hero_badge": 60, "hero_title": 70, "hero_subtitle": 220}
 
