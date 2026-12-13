@@ -228,3 +228,34 @@
 }
 .color-swatch input:checked ~ .swatch-name { color: #5a3f8f; }
 .color-swatch input:focus-visible + .swatch-dot { outline: 3px solid #667eea; outline-offset: 4px; }
+
+/* ---------- Category tabs ---------- */
+.category-tabs {
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+  max-width: 900px; margin: 0 auto 24px; padding: 0 16px;
+}
+.category-tab {
+  border: 1.5px solid #d9d4ec; background: #fff; color: #3d3a52;
+  border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.category-tab:hover { background: #f3f0fa; }
+.category-tab[aria-selected="true"] { background: #5a3f8f; border-color: #5a3f8f; color: #fff; }
+.category-tab:focus-visible { outline: 3px solid #667eea; outline-offset: 2px; }
+.design-rating { color: #9a6b00; font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.design-rating small { color: #6b6585; font-weight: 600; }
+
+/* ---------- Preview modal: customize button + reviews ---------- */
+.preview-customize-btn {
+  display: inline-block; margin: 6px 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #5a3f8f; color: #fff; font-size: 15px; font-weight: 700; padding: 12px 22px; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(90, 63, 143, 0.3);
+}
+.preview-reviews { text-align: left; border-top: 1px solid #ebe8f3; padding-top: 12px; }
+.preview-reviews h5 { font-size: 15px; margin: 0 0 10px; color: #3d3a52; }
+.preview-reviews .no-reviews { color: #6b6585; font-size: 14px; margin: 0; }
+.review { padding: 10px 0; border-bottom: 1px solid #f1eef7; }
+.review-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #6b6585; flex-wrap: wrap; }
+.review-stars { color: #d49a00; letter-spacing: 1px; font-size: 15px; }
+.review p { margin: 6px 0 0; font-size: 14px; color: #3d3a52; overflow-wrap: anywhere; }
+.review img { margin-top: 8px; max-width: 160px; max-height: 160px; border-radius: 10px; object-fit: cover; }

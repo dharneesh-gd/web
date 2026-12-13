@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/shirt.js"></script>
   
   <style>
     * {
@@ -1381,6 +1382,12 @@
         <li class="menu-item" data-section="analytics">
           📈 Sales Analytics
         </li>
+        <li class="menu-item" data-section="custom">
+          📤 Custom Designs
+        </li>
+        <li class="menu-item" data-section="reviews">
+          ⭐ Reviews
+        </li>
         <li class="menu-item" data-section="homepage">
           🏠 Homepage
         </li>
@@ -1508,6 +1515,25 @@
         </div>
       </section>
 
+      <!-- Custom Design Requests -->
+      <section id="custom" class="content-section">
+        <div class="section-header">
+          <h2>📤 Custom Designs</h2>
+          <button class="nav-btn" onclick="loadCustomRequests()" style="background:#17a2b8;">🔄 Refresh</button>
+        </div>
+        <p style="color:#555; margin-bottom:16px;">Designs customers uploaded themselves. Call or WhatsApp them to confirm the price, then set the final price and status.</p>
+        <div id="customRequestsContainer"></div>
+      </section>
+
+      <!-- Reviews -->
+      <section id="reviews" class="content-section">
+        <div class="section-header">
+          <h2>⭐ Customer Reviews</h2>
+          <button class="nav-btn" onclick="loadAdminReviews()" style="background:#17a2b8;">🔄 Refresh</button>
+        </div>
+        <div id="reviewsContainer"></div>
+      </section>
+
       <!-- Homepage Hero Section -->
       <section id="homepage" class="content-section">
         <div class="section-header">
@@ -1579,6 +1605,14 @@
           <div class="form-group">
             <label for="designDescription">Description *</label>
             <textarea id="designDescription" class="form-control" rows="3" placeholder="Describe the design..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="designCategory">Category</label>
+            <input type="text" id="designCategory" class="form-control" list="designCategoryList" maxlength="40"
+                   placeholder="e.g. Sports, Quotes, Anime, Local Pride">
+            <datalist id="designCategoryList"></datalist>
+            <small style="color: #666;">Customers can filter designs by category on the homepage.</small>
           </div>
           
           <!-- Single Image Upload -->
@@ -2329,6 +2363,13 @@ function updatePreviewImagesDisplay() {
 
     // Show Add Design Modal
     // Show Add Design Modal - SIMPLIFIED (No pricing)
+function fillCategoryList(designs) {
+    const list = document.getElementById('designCategoryList');
+    if (!list) return;
+    const cats = [...new Set((designs || []).map(d => (d.category || '').trim()).filter(Boolean))];
+    list.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}"></option>`).join('');
+}
+
 function showAddDesignModal() {
     currentEditingDesignId = null;
     selectedImages = [];
@@ -2346,6 +2387,7 @@ function showAddDesignModal() {
     
     // Image required for new designs
     document.getElementById('designImages').required = true;
+    fillCategoryList(window.allDesigns || []);
     
     openModal('designModal');
 }
@@ -2375,6 +2417,8 @@ async function editDesign(designId) {
                 document.getElementById('designModalTitle').textContent = '✏️ Edit Design';
                 document.getElementById('designName').value = design.name || '';
                 document.getElementById('designDescription').value = design.description || '';
+                document.getElementById('designCategory').value = design.category || '';
+                fillCategoryList(result.designs);
                 
                 // Update tags display
                 updateTagsDisplay();
@@ -2462,6 +2506,7 @@ async function saveDesign(event) {
             name: name,
             description: description,
             tags: tags,
+            category: (document.getElementById('designCategory') || {}).value || '',
             images: imagesData
         };
         
@@ -2571,6 +2616,7 @@ async function saveDesign(event) {
             name: name,
             description: description,
             tags: tags,
+            category: (document.getElementById('designCategory') || {}).value || '',
             images: imagesData
         };
         
@@ -2725,6 +2771,8 @@ async function editDesign(designId) {
                 document.getElementById('designModalTitle').textContent = '✏️ Edit Design';
                 document.getElementById('designName').value = design.name || '';
                 document.getElementById('designDescription').value = design.description || '';
+                document.getElementById('designCategory').value = design.category || '';
+                fillCategoryList(result.designs);
                 
                 // Update tags display
                 updateTagsDisplay();
@@ -2999,6 +3047,12 @@ designsHTML += `
         case 'homepage':
           await loadHeroSettings();
           break;
+        case 'custom':
+          await loadCustomRequests();
+          break;
+        case 'reviews':
+          await loadAdminReviews();
+          break;
       }
     }
 
@@ -3227,11 +3281,10 @@ async function loadOrdersData() {
           <div class="order-card" style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 4px solid #007bff;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;">
               <!-- Order Image -->
-              <div style="flex-shrink: 0;">
-                <img src="${order.image_url || '/assets/placeholder.svg'}" 
-                     alt="${order.design_name}" 
-                     style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #e9ecef; cursor: pointer;"
-                     onclick="viewFullImage('${order.image_url || '/assets/placeholder.svg'}', '${order.design_name.replace(/'/g, "\\'")}')">
+              <div style="flex-shrink: 0; display: grid; gap: 6px; justify-items: center;">
+                <div class="order-shirt-preview" data-row="${order.id}" title="How the customer placed the design"
+                     style="cursor: zoom-in;" onclick="openOrderPreview(${order.id})"></div>
+                <small style="font-size: 11px; color: #666;">Tap to enlarge</small>
               </div>
               
               <!-- Order Details -->
@@ -3268,6 +3321,14 @@ async function loadOrdersData() {
                   <div><strong>🚚 Deliver to:</strong> ${escapeHTML(order.shipping_name)} &middot; 📞 ${escapeHTML(order.shipping_phone)}</div>
                   <div>${escapeHTML(order.shipping_address)}, ${escapeHTML(order.shipping_district)}, ${escapeHTML(order.shipping_country || 'India')}</div>
                   ` : `<div style="color:#8a6d3b;">No delivery address saved with this order.</div>`}
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center;">
+                    <input id="courier-${order.id}" value="${escapeHTML(order.courier || '')}" placeholder="Courier (e.g. DTDC)" maxlength="60"
+                           style="flex:1 1 120px; min-width:0; padding:6px 8px; border:1px solid #ccc; border-radius:6px; font-size:13px;">
+                    <input id="tracking-${order.id}" value="${escapeHTML(order.tracking_number || '')}" placeholder="Tracking number" maxlength="60"
+                           style="flex:1 1 140px; min-width:0; padding:6px 8px; border:1px solid #ccc; border-radius:6px; font-size:13px;">
+                    <button type="button" onclick="saveTracking(${order.id})"
+                            style="background:#5a3f8f; color:#fff; border:0; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer; white-space:nowrap;">💾 Save tracking</button>
+                  </div>
                 </div>
 
                 <!-- CUSTOMIZATION DETAILS - ENHANCED WITH NEW FIELDS -->
@@ -3377,6 +3438,12 @@ async function loadOrdersData() {
       ordersHTML += `</div>`; // Close orders-grid
 
       container.innerHTML = ordersHTML;
+      window.adminOrdersById = {};
+      filteredOrders.forEach(o => { window.adminOrdersById[o.id] = o; });
+      container.querySelectorAll('.order-shirt-preview').forEach(box => {
+        const o = window.adminOrdersById[box.dataset.row];
+        if (o && window.FGShirt) FGShirt.mini(box, o, o.image_url, 110);
+      });
     } else {
       container.innerHTML = `
         <div class="error" style="text-align: center; padding: 40px; background: #f8d7da; color: #721c24; border-radius: 8px;">
@@ -4212,6 +4279,151 @@ function renderAnalyticsDashboard(data) {
 }
 
 // Add these helper functions to your existing JavaScript:
+
+// Larger view of how the customer placed the design
+function openOrderPreview(rowId) {
+  const o = (window.adminOrdersById || {})[rowId];
+  if (!o || !window.FGShirt) return;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(30,20,60,.65);display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px;';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;text-align:center;';
+  const title = document.createElement('h3');
+  title.textContent = `${o.design_name} · ${o.tshirt_color || ''} ${o.tshirt_size || ''} · ${o.design_width}×${o.design_height} cm`;
+  title.style.cssText = 'margin:0 0 10px;font-size:16px;';
+  card.appendChild(title);
+  const holder = document.createElement('div');
+  holder.style.cssText = 'display:flex;justify-content:center;';
+  FGShirt.mini(holder, o, o.image_url, 340);
+  card.appendChild(holder);
+  const link = document.createElement('a');
+  link.textContent = '⬇ Download print file';
+  link.href = o.image_url; link.download = (o.order_id || 'order') + '-print.png';
+  link.style.cssText = 'display:inline-block;margin-top:12px;font-weight:600;';
+  card.appendChild(link);
+  wrap.appendChild(card);
+  wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
+  document.body.appendChild(wrap);
+}
+
+async function saveTracking(rowId) {
+  try {
+    const res = await (await fetch(`/admin/orders/${rowId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courier: document.getElementById('courier-' + rowId).value,
+                             tracking_number: document.getElementById('tracking-' + rowId).value })
+    })).json();
+    showNotification(res.success ? '✅ Tracking saved. The customer can see it in My Orders.' : ('Could not save: ' + res.message),
+                     res.success ? 'success' : 'error');
+  } catch (e) {
+    showNotification('Could not save tracking. Check your connection.', 'error');
+  }
+}
+
+// ---------------- Custom design requests ----------------
+const CUSTOM_STATUS_LIST = ['Received', 'Approved', 'Printing', 'Shipped', 'Delivered', 'Rejected'];
+function waNumber(phone) {
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  return digits.length === 10 ? '91' + digits : digits;
+}
+async function loadCustomRequests() {
+  const box = document.getElementById('customRequestsContainer');
+  box.innerHTML = '<div class="loading">Loading custom requests...</div>';
+  try {
+    const res = await (await fetch('/admin/custom-requests')).json();
+    if (!res.success) throw new Error(res.message);
+    if (!res.requests.length) {
+      box.innerHTML = '<p style="color:#666; padding:30px; text-align:center;">No custom designs yet. Customers send them from "Upload Design" on the homepage.</p>';
+      return;
+    }
+    window.customById = {};
+    box.innerHTML = res.requests.map(r => {
+      window.customById[r.id] = r;
+      return `
+      <div class="order-card" style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px; display:flex; gap:16px; flex-wrap:wrap;">
+        <div class="custom-shirt" data-id="${r.id}" style="display:grid; gap:6px; justify-items:center;"></div>
+        <div style="flex:1 1 260px; min-width:0; font-size:14px; line-height:1.55;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>${escapeHTML(r.request_id)}</strong>
+            <span class="status-badge">${escapeHTML(r.status)}</span>
+          </div>
+          <div>👤 ${escapeHTML(r.shipping_name)} (${escapeHTML(r.username)}) · 📞 <a href="tel:${escapeHTML(r.shipping_phone)}">${escapeHTML(r.shipping_phone)}</a>
+            · <a href="https://wa.me/${waNumber(r.shipping_phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
+          <div>🏠 ${escapeHTML(r.shipping_address)}, ${escapeHTML(r.shipping_district)}</div>
+          <div>👕 ${Number(r.quantity)} × ${escapeHTML(r.tshirt_color)} ${escapeHTML(r.tshirt_size)} ${escapeHTML(r.tshirt_type)} (${escapeHTML(r.gender)}) ·
+               ${Number(r.design_width)}×${Number(r.design_height)} cm on ${escapeHTML(r.design_side)}</div>
+          ${r.notes ? `<div>📝 ${escapeHTML(r.notes)}</div>` : ''}
+          <div>💰 Estimate ₹${Number(r.estimated_price).toFixed(0)} · Sent ${escapeHTML(r.created_at)}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+            <select id="cstatus-${r.id}" aria-label="Status" style="padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
+              ${CUSTOM_STATUS_LIST.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <input id="cprice-${r.id}" type="number" min="0" step="1" value="${r.quoted_price == null ? '' : Number(r.quoted_price)}"
+                   placeholder="Final price ₹" aria-label="Final price" style="width:120px; padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
+            <input id="cnote-${r.id}" value="${escapeHTML(r.admin_note || '')}" placeholder="Note to customer" maxlength="500" aria-label="Note to customer"
+                   style="flex:1 1 160px; min-width:0; padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
+            <button type="button" onclick="saveCustomRequest(${r.id})" style="background:#28a745; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">💾 Save</button>
+            <button type="button" onclick="deleteCustomRequest(${r.id})" style="background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 10px; cursor:pointer;" aria-label="Delete request">🗑️</button>
+          </div>
+        </div>
+      </div>`; }).join('');
+    box.querySelectorAll('.custom-shirt').forEach(el => {
+      const r = window.customById[el.dataset.id];
+      FGShirt.mini(el, r, r.image, 130);
+      const a = document.createElement('a');
+      a.href = r.image; a.download = r.request_id + '-artwork.png'; a.textContent = '⬇ Artwork';
+      a.style.cssText = 'font-size:12px; font-weight:600;';
+      el.appendChild(a);
+    });
+  } catch (e) {
+    box.innerHTML = '<p style="color:#b4472f;">Could not load custom requests.</p>';
+  }
+}
+async function saveCustomRequest(id) {
+  const res = await (await fetch('/admin/custom-requests/' + id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: document.getElementById('cstatus-' + id).value,
+                           quoted_price: document.getElementById('cprice-' + id).value,
+                           admin_note: document.getElementById('cnote-' + id).value })
+  })).json();
+  showNotification(res.success ? '✅ Saved. The customer sees this in My Orders.' : ('Could not save: ' + res.message),
+                   res.success ? 'success' : 'error');
+  if (res.success) loadCustomRequests();
+}
+async function deleteCustomRequest(id) {
+  if (!confirm('Delete this custom request? This cannot be undone.')) return;
+  const res = await (await fetch('/admin/custom-requests/' + id, { method: 'DELETE' })).json();
+  if (res.success) loadCustomRequests();
+}
+
+// ---------------- Reviews ----------------
+async function loadAdminReviews() {
+  const box = document.getElementById('reviewsContainer');
+  box.innerHTML = '<div class="loading">Loading reviews...</div>';
+  try {
+    const res = await (await fetch('/admin/reviews')).json();
+    if (!res.reviews.length) {
+      box.innerHTML = '<p style="color:#666; padding:30px; text-align:center;">No reviews yet. Customers can review a design after its order is marked Completed.</p>';
+      return;
+    }
+    box.innerHTML = res.reviews.map(r => `
+      <div style="background:#fff; border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:12px; display:flex; gap:14px; flex-wrap:wrap;">
+        ${r.photo && r.photo.startsWith('data:image/') ? `<img src="${escapeHTML(r.photo)}" alt="Customer photo" style="width:90px; height:90px; object-fit:cover; border-radius:8px;">` : ''}
+        <div style="flex:1 1 220px; min-width:0;">
+          <strong>${'★'.repeat(Number(r.rating))}${'☆'.repeat(5 - Number(r.rating))}</strong> · ${escapeHTML(r.design_name)} · by ${escapeHTML(r.username)} · ${escapeHTML((r.created_at || '').slice(0, 10))}
+          ${r.comment ? `<p style="margin:6px 0 0;">${escapeHTML(r.comment)}</p>` : ''}
+        </div>
+        <button type="button" onclick="deleteReview(${Number(r.id)})" style="align-self:flex-start; background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">🗑️ Remove</button>
+      </div>`).join('');
+  } catch (e) {
+    box.innerHTML = '<p style="color:#b4472f;">Could not load reviews.</p>';
+  }
+}
+async function deleteReview(id) {
+  if (!confirm('Remove this review from the website?')) return;
+  const res = await (await fetch('/admin/reviews/' + id, { method: 'DELETE' })).json();
+  if (res.success) loadAdminReviews();
+}
 
 async function loadHeroSettings() {
   try {

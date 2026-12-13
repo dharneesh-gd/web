@@ -1995,6 +1995,7 @@ footer {
             <ul>
                 <li><a href="#home">Home</a></li>
                 <li><a href="#designs">Designs</a></li>
+                <li><a href="design.html?custom=1">Upload Design</a></li>
                 <li><a href="about.html">About</a></li>
                 <li><a href="contact.html">Contact</a></li>
                 <li><a href="orders.html">My Orders</a></li>
@@ -2006,6 +2007,7 @@ footer {
             <ul>
                 <li><a href="#home">Home</a></li>
                 <li><a href="#designs">Designs</a></li>
+                <li><a href="design.html?custom=1">Upload Design</a></li>
                 <li><a href="about.html">About</a></li>
                 <li><a href="contact.html">Contact</a></li>
                 <li><a href="orders.html">My Orders</a></li>
@@ -2027,8 +2029,7 @@ footer {
                 <p id="heroSubtitle">Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.</p>
                 <div class="hero-actions">
                     <a href="#designs" class="hero-btn hero-btn-primary">Shop designs</a>
-                    <a href="https://wa.me/919843765564?text=Hi%20Fine%20Graphics!%20I%20want%20a%20custom%20T-shirt%20design."
-                       class="hero-btn hero-btn-ghost" target="_blank" rel="noopener">Get a custom design</a>
+                    <a href="design.html?custom=1" class="hero-btn hero-btn-ghost">Upload your design</a>
                 </div>
                 <ul class="hero-points">
                     <li>💵 Pay cash on delivery</li>
@@ -2068,6 +2069,7 @@ footer {
                 <span class="search-icon">🔍</span>
             </div>
         </div>
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Design categories"></div>
         
         <div id="designsContainer" class="loading">
             <div class="floating">Loading designs...</div>
@@ -2253,6 +2255,7 @@ footer {
                 if (result.success) {
                     designs = result.designs || [];
                     if (window.setHeroDesign) setHeroDesign(designs);
+                    renderCategoryTabs();
                     
                     if (designs.length === 0) {
                         container.innerHTML = `
@@ -2332,6 +2335,7 @@ footer {
 
                 let cartButtonText, wishlistButtonText, cartButtonClass, wishlistButtonClass, cartOnClick, wishlistOnClick;
 
+                const designerLink = `location.href='design.html?design=${Number(design.id)}'`;
                 if (!isLoggedIn) {
                     cartButtonText = '🔒 Login for Cart';
                     wishlistButtonText = '🔒 Login for Wishlist';
@@ -2366,6 +2370,11 @@ footer {
                     wishlistOnClick = `addToWishlist('${design.name}', ${design.price}, '${imageSrc}')`;
                 }
 
+                // Every design is customised in the T-shirt designer before it goes into the cart
+                cartButtonText = '🎨 Customize & Buy';
+                cartButtonClass = '';
+                cartOnClick = designerLink;
+
                 // Create a safe design object for the preview function
                 const safeDesign = {
                     id: design.id,
@@ -2384,7 +2393,7 @@ footer {
                              onclick="openImagePreview('${encodeURIComponent(JSON.stringify(safeDesign))}')">
                         <div class="design-info">
                             <div class="design-name">${design.name}</div>
-                            <div class="design-category">${design.category || 'General'}</div>
+                            <div class="design-category">${escapeHTML(design.category || 'General')}${design.review_count ? ` <span class="design-rating" title="${design.review_count} review(s)">★ ${Number(design.rating).toFixed(1)} <small>(${Number(design.review_count)})</small></span>` : ''}</div>
                             <div class="design-description">${design.description || 'No description available.'}</div>
                             <div class="design-actions">
                                 <button class="btn-cart ${cartButtonClass}" 
@@ -3251,15 +3260,37 @@ document.addEventListener('click', function(event) {
         }
 
         // Search functionality with auto-search
+        let activeCategory = 'All';
+
+        function renderCategoryTabs() {
+            const box = document.getElementById('categoryTabs');
+            if (!box) return;
+            const cats = ['All', ...new Set(designs.map(d => (d.category || '').trim()).filter(Boolean))];
+            box.innerHTML = '';
+            if (cats.length <= 2) { box.hidden = true; return; }   // nothing to choose between yet
+            box.hidden = false;
+            cats.forEach(cat => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'category-tab';
+                b.textContent = cat;
+                b.setAttribute('role', 'tab');
+                b.setAttribute('aria-selected', cat === activeCategory);
+                b.addEventListener('click', () => { activeCategory = cat; renderCategoryTabs(); performSearch(); });
+                box.appendChild(b);
+            });
+        }
+
         function performSearch() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const inCategory = activeCategory === 'All' ? designs : designs.filter(d => (d.category || '').trim() === activeCategory);
             
             if (searchTerm === '') {
-                renderDesigns(designs);
+                renderDesigns(inCategory);
                 return;
             }
             
-            const filteredDesigns = designs.filter(design => {
+            const filteredDesigns = inCategory.filter(design => {
                 return design.name.toLowerCase().includes(searchTerm) ||
                        (design.category && design.category.toLowerCase().includes(searchTerm)) ||
                        (design.description && design.description.toLowerCase().includes(searchTerm));
@@ -3273,7 +3304,7 @@ document.addEventListener('click', function(event) {
                 container.innerHTML = `
                     <div class="error">
                         <h3>No Designs Found</h3>
-                        <p>No designs match your search for "${searchTerm}"</p>
+                        <p>No designs match your search for "${escapeHTML(searchTerm)}"</p>
                         <button class="retry-btn" onclick="clearSearch()">Show All Designs</button>
                     </div>
                 `;
@@ -3310,13 +3341,39 @@ document.addEventListener('click', function(event) {
             
             // Set basic design info
             document.getElementById('previewDesignName').textContent = design.name;
-            document.getElementById('previewDesignPrice').textContent = `₹${design.price}`;
+            document.getElementById('previewDesignPrice').textContent = 'Priced by print size';
+            document.getElementById('previewCustomizeBtn').onclick = () => { location.href = 'design.html?design=' + Number(design.id); };
+            loadReviewsForDesign(design.name);
             document.getElementById('previewDesignDescription').textContent = design.description || 'No description available.';
             
             // Load preview images for this design
             loadDesignPreviewsForCustomer(design.id);
             
             modal.style.display = 'flex';
+        }
+
+        // Customer reviews (with photos) for the design being previewed
+        async function loadReviewsForDesign(name) {
+            const box = document.getElementById('previewReviews');
+            box.innerHTML = '';
+            try {
+                const res = await (await fetch('/getReviews?design=' + encodeURIComponent(name))).json();
+                if (!res.success || !res.count) {
+                    box.innerHTML = '<p class="no-reviews">No reviews yet.</p>';
+                    return;
+                }
+                const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+                box.innerHTML = `<h5>★ ${res.average.toFixed(1)} from ${res.count} review${res.count > 1 ? 's' : ''}</h5>` +
+                    res.reviews.map(r => `
+                        <div class="review">
+                            <div class="review-top"><span class="review-stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</span>
+                                <span>${escapeHTML(r.name)} · ${escapeHTML(r.date)}</span></div>
+                            ${r.comment ? `<p>${escapeHTML(r.comment)}</p>` : ''}
+                            ${r.photo && r.photo.startsWith('data:image/') ? `<img src="${escapeHTML(r.photo)}" alt="Customer photo" loading="lazy">` : ''}
+                        </div>`).join('');
+            } catch (e) {
+                box.innerHTML = '';
+            }
         }
 
         // Load preview images for customer view
@@ -3681,6 +3738,8 @@ document.addEventListener('click', function(event) {
                     <h4 id="previewDesignName"></h4>
                     <p id="previewDesignPrice" class="price"></p>
                     <p id="previewDesignDescription" class="description"></p>
+                    <button type="button" id="previewCustomizeBtn" class="preview-customize-btn">🎨 Customize &amp; Buy</button>
+                    <div id="previewReviews" class="preview-reviews"></div>
                 </div>
             </div>
         </div>

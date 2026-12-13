@@ -22,6 +22,9 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/shirt.js"></script>
+    <link rel="stylesheet" href="/assets/orders-extra.css">
+    <script src="/assets/orders-extra.js"></script>
     <!-- Cache buster to force reload -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -646,6 +649,11 @@
         <div class="orders-list" id="ordersContainer">
             <div class="loading">Loading orders...</div>
         </div>
+
+        <div id="customRequestsBlock" hidden>
+            <h2 class="custom-title">📤 My uploaded designs</h2>
+            <div id="customRequestsList"></div>
+        </div>
     </section>
 
     <!-- Footer -->
@@ -704,7 +712,9 @@
             const result = await response.json();
             if (result.success) {
                 orders = result.orders;
+                await loadMyReviews();
                 renderOrders(orders);
+                loadCustomRequests();
                 return;
             }
         }
@@ -763,14 +773,15 @@ function renderOrders(orders) {
                         <h4>Order #${orderId}</h4>
                         <p class="order-date">${orderDate}</p>
                     </div>
-                    <div class="order-status ${statusClass}">${order.status || 'Pending'}</div>
+                    <div class="order-status ${statusClass}">${escapeHTML(order.status || 'Pending')}</div>
                 </div>
+                ${renderTracking(order)}
                 <div class="order-items">
         `;
 
         if (order.items && order.items.length > 0) {
             order.items.forEach(item => {
-                ordersHTML += renderOrderItem(item);
+                ordersHTML += renderOrderItem(item, order);
             });
         } else {
             ordersHTML += renderOrderItem(order);
@@ -793,11 +804,12 @@ function renderOrders(orders) {
     });
 
     document.getElementById('ordersContainer').innerHTML = ordersHTML;
+    hydrateShirts();
 }
 
 
 // Render individual order item - COMPACT VERSION
-function renderOrderItem(item) {
+function renderOrderItem(item, order) {
     const itemName = item.name || item.design_name || 'Unknown Design';
     const itemPrice = Number(item.price) || 0;
     const itemQuantity = Number(item.quantity) || 1;
@@ -849,7 +861,7 @@ function renderOrderItem(item) {
         
         // Line 3: Special requirements (if any)
         if (customRequirements) {
-            compactLines.push(`📝 ${customRequirements}`);
+            compactLines.push(`📝 ${escapeHTML(customRequirements)}`);
         }
         
         customizationHtml = `
@@ -861,12 +873,13 @@ function renderOrderItem(item) {
 
     return `
         <div class="order-item">
-            <img class="order-item-image" src="${itemImage}" alt="${itemName}" onerror="this.src='/assets/placeholder.svg'">
+            <div class="order-item-image shirt-slot" data-idx="${registerShirt(item, itemImage)}" aria-label="${escapeHTML(itemName)} on your T-shirt"></div>
             <div class="order-item-details">
-                <h5>${itemName}</h5>
+                <h5>${escapeHTML(itemName)}</h5>
                 <p>Price: ₹${itemPrice.toFixed(2)}</p>
                 <p>Quantity: ${itemQuantity}</p>
                 ${customizationHtml}
+                ${order && order.status === 'Completed' ? reviewButton(itemName) : ''}
             </div>
             <div class="order-item-total">₹${itemTotal.toFixed(2)}</div>
         </div>

@@ -25,6 +25,9 @@ DATA_DIR          Folder for the SQLite databases (default ./data). On Render,
                   attach a persistent disk and point this at it, e.g. /var/data.
 PRODUCTION        Set to 1 when serving over HTTPS (auto-detected on Render).
 MAX_ORDER_TOTAL   Largest Cash-on-Delivery order allowed, in rupees (default 100000).
+CALLMEBOT_PHONE   Your WhatsApp number with country code, e.g. 919843765564 (optional:
+CALLMEBOT_APIKEY  the key CallMeBot sends you). When both are set, every new order and
+                  custom request is sent to your WhatsApp.
 SITE_URL          Public address, e.g. https://finegraphics.in (used in link previews;
                   defaults to the address the request came in on).
 """
@@ -37,6 +40,8 @@ import secrets
 import sqlite3
 import threading
 import time
+import urllib.parse
+import urllib.request
 from collections import defaultdict, deque
 from contextlib import closing
 from datetime import datetime, timedelta
@@ -193,7 +198,24 @@ def init_databases():
             ("shipping_address", "TEXT DEFAULT ''"),
             ("shipping_district", "TEXT DEFAULT ''"),
             ("shipping_country", "TEXT DEFAULT 'India'"),
+            ("courier", "TEXT DEFAULT ''"),
+            ("tracking_number", "TEXT DEFAULT ''"),
+            ("status_updated_at", "TEXT DEFAULT ''"),
         ])
+        conn.execute("""CREATE TABLE IF NOT EXISTS custom_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            request_id TEXT, username TEXT, image_data TEXT, image_name TEXT DEFAULT '',
+            quantity INTEGER DEFAULT 1, notes TEXT DEFAULT '',
+            estimated_price REAL DEFAULT 0, quoted_price REAL, admin_note TEXT DEFAULT '',
+            status TEXT DEFAULT 'Received', created_at TEXT, updated_at TEXT,
+            shipping_name TEXT DEFAULT '', shipping_phone TEXT DEFAULT '',
+            shipping_address TEXT DEFAULT '', shipping_district TEXT DEFAULT '')""")
+        ensure_columns(conn, "custom_requests", CUSTOMIZATION_COLUMNS)
+        conn.execute("""CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT, design_name TEXT, rating INTEGER, comment TEXT DEFAULT '',
+            photo TEXT DEFAULT '', created_at TEXT,
+            UNIQUE(username, design_name))""")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(username)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_orders_oid ON orders(order_id)")
         conn.commit()
@@ -222,6 +244,7 @@ def init_databases():
             sort_order INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (design_id) REFERENCES designs (id) ON DELETE CASCADE)""")
+        ensure_columns(conn, "designs", [("category", "TEXT DEFAULT ''")])
         conn.commit()
 
     ensure_admin_account()
@@ -641,7 +664,7 @@ PUBLIC_PAGES = {
     "index.html", "about.html", "contact.html", "login.html", "register.html",
     "cart.html", "checkout.html", "pay.html", "orders.html", "profile.html",
     "wishlist.html", "admin-login.html", "admin.html", "customer-orders.html",
-    "customerdetails.html", "404.html",
+    "customerdetails.html", "404.html", "design.html",
 }
 INDEXABLE_PAGES = ["", "about.html", "contact.html"]
 _page_cache = {}
@@ -1145,6 +1168,9 @@ def save_order():
     limiter.hit(f"order-day:{user}", 1000, 86400)
 
     log.info("COD order %s placed by %s: %d items, total %.2f", order_id, user, len(lines), total)
+    notify_owner(f"New COD order {order_id}\n{shipping['shipping_name']} ({shipping['shipping_phone']})\n"
+                 + "\n".join(f"{l['quantity']} x {l['design_name']} ({l['tshirt_color']} {l['tshirt_size']})" for l in lines)
+                 + f"\n{shipping['shipping_district']}. Collect Rs {total:.0f}")
     return jsonify({"success": True, "message": f"Order saved with {len(lines)} items",
                     "order_id": order_id, "orderId": order_id, "saved_count": len(lines),
                     "subtotal": subtotal, "tax": tax, "total": total, "payment_method": PAYMENT_METHOD})
@@ -1179,6 +1205,8 @@ def get_orders(username):
             "payment_status": r["payment_status"] or "",
             "shipping": {"name": r["shipping_name"], "phone": r["shipping_phone"],
                          "address": r["shipping_address"], "district": r["shipping_district"]},
+            "courier": r["courier"] or "", "tracking_number": r["tracking_number"] or "",
+            "status_updated_at": r["status_updated_at"] or "",
         })
         item = order_row_to_item(r)
         g["items"].append(item)
@@ -1200,11 +1228,26 @@ def get_orders(username):
 @app.route("/getDesigns")
 def get_designs():
     with closing(connect(DESIGNS_DB)) as conn:
-        rows = conn.execute("SELECT id, name, tags, description, image_data, image_type "
+        rows = conn.execute("SELECT id, name, tags, description, image_data, image_type, category "
                             "FROM designs ORDER BY created_at DESC, id DESC").fetchall()
+    summary = review_summary()
     return jsonify({"success": True, "designs": [{
         "id": r["id"], "name": r["name"], "tags": r["tags"] or "", "description": r["description"] or "",
-        "image_data": r["image_data"], "image_type": r["image_type"]} for r in rows]})
+        "category": r["category"] or "", "image_data": r["image_data"], "image_type": r["image_type"],
+        "rating": summary.get(r["name"], {}).get("avg", 0), "review_count": summary.get(r["name"], {}).get("count", 0),
+    } for r in rows]})
+
+
+@app.route("/getDesign/<int:design_id>")
+def get_design(design_id):
+    with closing(connect(DESIGNS_DB)) as conn:
+        r = conn.execute("SELECT id, name, description, image_data, image_type, category FROM designs WHERE id=?",
+                         (design_id,)).fetchone()
+    if not r:
+        return fail("Design not found.", 404)
+    return jsonify({"success": True, "design": {
+        "id": r["id"], "name": r["name"], "description": r["description"] or "", "category": r["category"] or "",
+        "image_data": r["image_data"], "image_type": r["image_type"]}})
 
 
 @app.route("/admin/designs/<int:design_id>/previews", methods=["GET"])
@@ -1214,6 +1257,221 @@ def get_design_previews(design_id):
         rows = conn.execute("SELECT id, preview_data, preview_type, sort_order FROM design_previews "
                             "WHERE design_id=? ORDER BY sort_order", (design_id,)).fetchall()
     return jsonify({"success": True, "previews": [dict(r) for r in rows]})
+
+
+# ==================== WHATSAPP ALERTS (CallMeBot) ====================
+
+def notify_owner(text):
+    """Send a WhatsApp message to the shop owner in the background. Never blocks or breaks an order."""
+    phone, apikey = os.environ.get("CALLMEBOT_PHONE"), os.environ.get("CALLMEBOT_APIKEY")
+    if not phone or not apikey:
+        return
+
+    def send():
+        url = "https://api.callmebot.com/whatsapp.php?" + urllib.parse.urlencode(
+            {"phone": phone, "text": text[:900], "apikey": apikey})
+        try:
+            with urllib.request.urlopen(url, timeout=15) as resp:
+                resp.read(200)
+        except Exception as exc:  # network trouble must not affect the customer
+            log.warning("WhatsApp alert failed: %s", exc)
+
+    threading.Thread(target=send, daemon=True).start()
+
+
+# ==================== CUSTOM DESIGN REQUESTS ====================
+
+CUSTOM_STATUSES = ["Received", "Approved", "Printing", "Shipped", "Delivered", "Rejected"]
+
+
+@app.route("/customRequest", methods=["POST"])
+@login_required
+def create_custom_request():
+    data = json_body()
+    user = current_username()
+    if not limiter.hit(f"custom:{user}", 5, 3600):
+        return too_many("You've sent several custom designs in the last hour. Please wait a little.")
+    image = clean_image_ref(data.get("image"), max_len=8_000_000)
+    if not image.startswith("data:image/"):
+        return fail("Please upload your design as a PNG, JPG or WEBP image (max about 5 MB).")
+    custom = clean_customization(data)
+    if custom["design_width"] < 1 or custom["design_height"] < 1:
+        return fail("Please place your design on the T-shirt first.")
+    qty = to_int(data.get("quantity"), 1, 1, MAX_QTY)
+    with closing(connect(USERS_DB)) as conn:
+        profile = conn.execute("SELECT * FROM users WHERE username=?", (user,)).fetchone()
+    phone = clean_text(data.get("phone") or profile["mobile"], 20)
+    address = clean_text(data.get("address") or profile["address"], 500, allow_newlines=True)
+    district = clean_text(data.get("district") or profile["district"], 100)
+    if not PHONE_RE.match(phone or ""):
+        return fail("Please add a valid mobile number in your profile so we can call you about this design.")
+    if len(address) < 8:
+        return fail("Please add your delivery address in your profile first.")
+    estimate = item_price(custom["design_width"], custom["design_height"]) * qty
+    request_id = "FGC" + datetime.now().strftime("%y%m%d") + secrets.token_hex(2).upper()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    row = {"request_id": request_id, "username": user, "image_data": image,
+           "image_name": clean_text(data.get("image_name"), 120), "quantity": qty,
+           "notes": clean_text(data.get("notes"), 800, allow_newlines=True),
+           "estimated_price": round(estimate * (1 + GST_RATE), 2), "status": "Received",
+           "created_at": now, "updated_at": now,
+           "shipping_name": clean_label(f"{profile['fname']} {profile['lname']}", 100), "shipping_phone": phone,
+           "shipping_address": address, "shipping_district": district, **custom}
+    cols = list(row.keys())
+    with closing(connect(ORDERS_DB)) as conn:
+        conn.execute(f"INSERT INTO custom_requests ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+                     [row[c] for c in cols])
+        conn.commit()
+    notify_owner(f"New CUSTOM design request {request_id}\n{row['shipping_name']} ({phone})\n"
+                 f"{qty} x {custom['tshirt_color']} {custom['tshirt_size']} {custom['tshirt_type']}, "
+                 f"{custom['design_width']}x{custom['design_height']} cm on {custom['design_side']}\n"
+                 f"{district}. Estimate Rs {row['estimated_price']:.0f}")
+    log.info("Custom request %s from %s", request_id, user)
+    return jsonify({"success": True, "request_id": request_id, "estimated_price": row["estimated_price"]})
+
+
+def custom_row(r, with_image=True):
+    out = {k: r[k] for k in r.keys() if k != "image_data"}
+    if with_image:
+        out["image"] = r["image_data"]
+    return out
+
+
+@app.route("/getCustomRequests/<username>")
+@login_required
+def get_custom_requests(username):
+    denied = check_owner(username)
+    if denied:
+        return denied
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT * FROM custom_requests WHERE username=? ORDER BY id DESC", (username,)).fetchall()
+    return jsonify({"success": True, "requests": [custom_row(r) for r in rows]})
+
+
+@app.route("/admin/custom-requests")
+@admin_required
+def admin_custom_requests():
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT * FROM custom_requests ORDER BY id DESC").fetchall()
+    return jsonify({"success": True, "requests": [custom_row(r) for r in rows], "statuses": CUSTOM_STATUSES})
+
+
+@app.route("/admin/custom-requests/<int:req_id>", methods=["PUT"])
+@admin_required
+def update_custom_request(req_id):
+    data = json_body()
+    sets, values = ["updated_at=?"], [datetime.now().strftime("%Y-%m-%d %H:%M:%S")]
+    if "status" in data:
+        if data["status"] not in CUSTOM_STATUSES:
+            return fail("Invalid status.")
+        sets.append("status=?")
+        values.append(data["status"])
+    if "quoted_price" in data:
+        try:
+            price = round(float(data["quoted_price"]), 2) if str(data["quoted_price"]).strip() != "" else None
+        except (TypeError, ValueError):
+            return fail("Price must be a number.")
+        if price is not None and not (0 <= price <= MAX_ORDER_TOTAL):
+            return fail("Price is out of range.")
+        sets.append("quoted_price=?")
+        values.append(price)
+    if "admin_note" in data:
+        sets.append("admin_note=?")
+        values.append(clean_text(data["admin_note"], 500, allow_newlines=True))
+    with closing(connect(ORDERS_DB)) as conn:
+        cur = conn.execute(f"UPDATE custom_requests SET {', '.join(sets)} WHERE id=?", values + [req_id])
+        conn.commit()
+    if cur.rowcount == 0:
+        return fail("Request not found.", 404)
+    return jsonify({"success": True})
+
+
+@app.route("/admin/custom-requests/<int:req_id>", methods=["DELETE"])
+@admin_required
+def delete_custom_request(req_id):
+    with closing(connect(ORDERS_DB)) as conn:
+        cur = conn.execute("DELETE FROM custom_requests WHERE id=?", (req_id,))
+        conn.commit()
+    if cur.rowcount == 0:
+        return fail("Request not found.", 404)
+    return jsonify({"success": True})
+
+
+# ==================== REVIEWS ====================
+
+def review_summary():
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT design_name, AVG(rating) AS a, COUNT(*) AS c FROM reviews GROUP BY design_name").fetchall()
+    return {r["design_name"]: {"avg": round(r["a"], 1), "count": r["c"]} for r in rows}
+
+
+@app.route("/getReviews")
+def get_reviews():
+    design = clean_label(request.args.get("design", ""), 120)
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT id, username, rating, comment, photo, created_at FROM reviews "
+                            "WHERE design_name=? ORDER BY id DESC LIMIT 50", (design,)).fetchall()
+    reviews = [{"id": r["id"], "name": r["username"][:1].upper() + r["username"][1:3] + "***",
+                "rating": r["rating"], "comment": r["comment"], "photo": r["photo"], "date": (r["created_at"] or "")[:10]}
+               for r in rows]
+    avg = round(sum(r["rating"] for r in reviews) / len(reviews), 1) if reviews else 0
+    return jsonify({"success": True, "reviews": reviews, "average": avg, "count": len(reviews)})
+
+
+@app.route("/addReview", methods=["POST"])
+@login_required
+def add_review():
+    data = json_body()
+    user = current_username()
+    if not limiter.hit(f"review:{user}", 10, 3600):
+        return too_many()
+    design = clean_label(data.get("design_name"), 120)
+    rating = to_int(data.get("rating"), 0)
+    if rating < 1 or rating > 5:
+        return fail("Please choose 1 to 5 stars.")
+    photo_in = data.get("photo") or ""
+    photo = clean_image_ref(photo_in, max_len=3_000_000)
+    if photo_in and not photo.startswith("data:image/"):
+        return fail("Photo must be a PNG, JPG or WEBP image under 2 MB.")
+    with closing(connect(ORDERS_DB)) as conn:
+        bought = conn.execute("SELECT 1 FROM orders WHERE username=? AND design_name=? AND status='Completed' LIMIT 1",
+                              (user, design)).fetchone()
+        if not bought:
+            return fail("You can review a design after your order of it has been delivered.", 403)
+        conn.execute("INSERT INTO reviews (username, design_name, rating, comment, photo, created_at) VALUES (?,?,?,?,?,?) "
+                     "ON CONFLICT(username, design_name) DO UPDATE SET rating=excluded.rating, comment=excluded.comment, "
+                     "photo=excluded.photo, created_at=excluded.created_at",
+                     (user, design, rating, clean_text(data.get("comment"), 600, allow_newlines=True), photo,
+                      datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+        conn.commit()
+    return jsonify({"success": True, "message": "Thanks for your review!"})
+
+
+@app.route("/myReviews")
+@login_required
+def my_reviews():
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT design_name, rating FROM reviews WHERE username=?", (current_username(),)).fetchall()
+    return jsonify({"success": True, "reviews": {r["design_name"]: r["rating"] for r in rows}})
+
+
+@app.route("/admin/reviews")
+@admin_required
+def admin_reviews():
+    with closing(connect(ORDERS_DB)) as conn:
+        rows = conn.execute("SELECT * FROM reviews ORDER BY id DESC").fetchall()
+    return jsonify({"success": True, "reviews": [dict(r) for r in rows]})
+
+
+@app.route("/admin/reviews/<int:review_id>", methods=["DELETE"])
+@admin_required
+def delete_review(review_id):
+    with closing(connect(ORDERS_DB)) as conn:
+        cur = conn.execute("DELETE FROM reviews WHERE id=?", (review_id,))
+        conn.commit()
+    if cur.rowcount == 0:
+        return fail("Review not found.", 404)
+    return jsonify({"success": True})
 
 
 # ==================== HOMEPAGE SETTINGS ====================
@@ -1301,6 +1559,7 @@ def save_design():
     name = clean_label(data.get("name"), 120)
     description = clean_text(data.get("description"), 1000, allow_newlines=True)
     tags = clean_text(data.get("tags", ""), 300)
+    category = clean_label(data.get("category", ""), 40)
     if not name or not description:
         return fail("Name and description are required.")
     images = data.get("images") or []
@@ -1314,17 +1573,18 @@ def save_design():
             if not conn.execute("SELECT 1 FROM designs WHERE id=?", (design_id,)).fetchone():
                 return fail("Design not found.", 404)
             if image_data:
-                conn.execute("UPDATE designs SET name=?, tags=?, description=?, image_data=?, image_type=? WHERE id=?",
-                             (name, tags, description, image_data, image_type, design_id))
+                conn.execute("UPDATE designs SET name=?, tags=?, description=?, category=?, image_data=?, image_type=? "
+                             "WHERE id=?", (name, tags, description, category, image_data, image_type, design_id))
             else:
-                conn.execute("UPDATE designs SET name=?, tags=?, description=? WHERE id=?",
-                             (name, tags, description, design_id))
+                conn.execute("UPDATE designs SET name=?, tags=?, description=?, category=? WHERE id=?",
+                             (name, tags, description, category, design_id))
             if data.get("delete_all_previews"):
                 conn.execute("DELETE FROM design_previews WHERE design_id=?", (design_id,))
             message = "Design updated successfully"
         else:
-            cur = conn.execute("INSERT INTO designs (name, price, width, height, tags, description, image_data, image_type) "
-                               "VALUES (?,?,?,?,?,?,?,?)", (name, 0, 0, 0, tags, description, image_data, image_type))
+            cur = conn.execute("INSERT INTO designs (name, price, width, height, tags, description, category, image_data, "
+                               "image_type) VALUES (?,?,?,?,?,?,?,?,?)",
+                               (name, 0, 0, 0, tags, description, category, image_data, image_type))
             design_id = cur.lastrowid
             message = "Design saved successfully"
         conn.commit()
@@ -1335,12 +1595,13 @@ def save_design():
 @admin_required
 def admin_designs():
     with closing(connect(DESIGNS_DB)) as conn:
-        rows = conn.execute("""SELECT d.id, d.name, d.tags, d.description, d.image_data, d.image_type,
+        rows = conn.execute("""SELECT d.id, d.name, d.tags, d.description, d.image_data, d.image_type, d.category,
                                       COUNT(dp.id) AS preview_count
                                FROM designs d LEFT JOIN design_previews dp ON d.id = dp.design_id
                                GROUP BY d.id ORDER BY d.created_at DESC, d.id DESC""").fetchall()
     return jsonify({"success": True, "designs": [{
         "id": r["id"], "name": r["name"], "tags": r["tags"] or "", "description": r["description"] or "",
+        "category": r["category"] or "",
         "images": [{"data": r["image_data"], "type": r["image_type"] or "image/jpeg", "is_primary": True}]
         if r["image_data"] else [],
         "preview_count": r["preview_count"]} for r in rows]})
@@ -1424,21 +1685,37 @@ def admin_orders():
 @app.route("/admin/orders/<int:row_id>", methods=["PUT"])
 @admin_required
 def update_order_status(row_id):
+    """Update status and/or courier tracking. Applies to every item of the same order."""
     data = json_body()
-    status = str(data.get("status") or "")
-    if status not in ORDER_STATUSES:
-        return fail("Invalid status.")
-    payment_status = {"Completed": "Collected", "Cancelled": "Not collected"}.get(status)
     with closing(connect(ORDERS_DB)) as conn:
-        if payment_status:
-            cur = conn.execute("UPDATE orders SET status=?, payment_status=? WHERE id=?", (status, payment_status, row_id))
-        else:
-            cur = conn.execute("UPDATE orders SET status=? WHERE id=?", (status, row_id))
+        row = conn.execute("SELECT id, order_id, status FROM orders WHERE id=?", (row_id,)).fetchone()
+        if not row:
+            return fail("Order not found.", 404)
+        where, key = ("order_id=?", row["order_id"]) if row["order_id"] else ("id=?", row_id)
+        sets, values = [], []
+        if "status" in data:
+            status = str(data.get("status") or "")
+            if status not in ORDER_STATUSES:
+                return fail("Invalid status.")
+            sets += ["status=?", "status_updated_at=?"]
+            values += [status, datetime.now().strftime("%Y-%m-%d %H:%M:%S")]
+            payment_status = {"Completed": "Collected", "Cancelled": "Not collected"}.get(status)
+            if payment_status:
+                sets.append("payment_status=?")
+                values.append(payment_status)
+        if "courier" in data:
+            sets.append("courier=?")
+            values.append(clean_text(data.get("courier"), 60))
+        if "tracking_number" in data:
+            sets.append("tracking_number=?")
+            values.append(clean_text(data.get("tracking_number"), 60))
+        if not sets:
+            return fail("Nothing to update.")
+        conn.execute(f"UPDATE orders SET {', '.join(sets)} WHERE {where}", values + [key])
         conn.commit()
-    if cur.rowcount == 0:
-        return fail("Order not found.", 404)
-    log.info("Admin %s set order row %s to %s", session.get("admin_username"), row_id, status)
-    return jsonify({"success": True, "message": "Order status updated"})
+    log.info("Admin %s updated order %s: %s", session.get("admin_username"), row["order_id"] or row_id,
+             {k: data.get(k) for k in ("status", "courier", "tracking_number") if k in data})
+    return jsonify({"success": True, "message": "Order updated"})
 
 
 @app.route("/admin/orders/<int:row_id>", methods=["DELETE"])

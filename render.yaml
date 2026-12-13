@@ -20,6 +20,10 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false   # you type this in the Render dashboard (min 12 characters)
+      - key: CALLMEBOT_PHONE
+        sync: false   # optional: WhatsApp alerts, see README
+      - key: CALLMEBOT_APIKEY
+        sync: false
     disk:
       name: fine-graphics-data
       mountPath: /var/data

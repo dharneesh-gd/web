@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Your T-Shirt - Fine Graphics</title>
+  <meta name="description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#667eea">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fine Graphics">
+  <meta property="og:title" content="Design Your T-Shirt - Fine Graphics">
+  <meta property="og:description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="%SITE_URL%design.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Design Your T-Shirt - Fine Graphics">
+  <meta name="twitter:description" content="Choose your T-shirt colour, place the design exactly where you want it, size it, and order with cash on delivery.">
+  <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <script src="/assets/site.js"></script>
+  <link rel="stylesheet" href="/assets/studio.css">
+</head>
+<body>
+  <header class="studio-top">
+    <a href="index.html#designs">← Designs</a>
+    <a href="index.html" class="studio-logo">Fine<span>Graphics</span></a>
+    <a href="cart.html">🛒 Cart</a>
+  </header>
+
+  <main class="studio">
+    <!-- T-shirt preview -->
+    <section class="stage-card" aria-label="T-shirt preview">
+      <div class="stage-tabs">
+        <div class="seg" role="group" aria-label="View side">
+          <button type="button" id="viewFront" aria-pressed="true">Front</button>
+          <button type="button" id="viewBack" aria-pressed="false">Back</button>
+        </div>
+        <button type="button" class="chip-btn" id="spinBtn">↻ 360° view</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="shirt-3d" id="shirt3d">
+          <div class="face front" id="faceFront"></div>
+          <div class="face back" id="faceBack"></div>
+        </div>
+      </div>
+      <p class="stage-hint" id="stageHint">Drag the design to move it. Drag the corner dot to resize, the top dot to turn it.</p>
+    </section>
+
+    <!-- Controls -->
+    <section class="panel">
+      <div class="card" id="designCard">
+        <div class="design-head">
+          <img id="designThumb" src="/assets/placeholder.svg" alt="">
+          <div>
+            <h1 id="designTitle">Loading design...</h1>
+            <p id="designSub">Price: width × height (cm) × ₹10, plus 18% GST</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="uploadCard" hidden>
+        <h2>Your design</h2>
+        <label class="upload-zone">
+          <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
+          <strong>📤 Upload your artwork</strong>
+          <span>PNG, JPG or WEBP up to 5 MB. A PNG with a transparent background prints best.</span>
+        </label>
+        <p class="stage-hint" id="uploadName"></p>
+      </div>
+
+      <div class="card">
+        <h2>T-shirt colour <small id="colorName">Black</small></h2>
+        <div class="swatches" id="swatches" role="group" aria-label="T-shirt colour"></div>
+      </div>
+
+      <div class="card">
+        <h2>Print <small id="sizeLabel"></small></h2>
+        <div class="slider-row" style="margin-bottom:14px;">
+          <label>Side</label>
+          <div class="seg" role="group" aria-label="Print side">
+            <button type="button" id="sideFront" aria-pressed="true">Front</button>
+            <button type="button" id="sideBack" aria-pressed="false">Back</button>
+          </div>
+          <span></span>
+        </div>
+        <div class="slider-row">
+          <label for="widthRange">Width</label>
+          <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
+          <output id="widthOut">20 cm</output>
+        </div>
+        <div class="slider-row">
+          <label for="rotateRange">Turn</label>
+          <input type="range" id="rotateRange" min="-45" max="45" step="1" value="0">
+          <output id="rotateOut">0°</output>
+        </div>
+        <div class="row-buttons">
+          <button type="button" class="chip-btn" id="centerBtn">⊕ Center</button>
+          <button type="button" class="chip-btn" id="chestBtn">♥ Left chest</button>
+          <button type="button" class="chip-btn" id="fullBtn">▣ Full size</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>T-shirt</h2>
+        <p style="margin:0 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Fit</p>
+        <div class="chips" id="genderChips"></div>
+        <p style="margin:14px 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Style</p>
+        <div class="chips" id="typeChips"></div>
+        <p style="margin:14px 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Size</p>
+        <div class="chips" id="sizeChips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Quantity &amp; notes</h2>
+        <div class="qty" style="margin-bottom:12px;">
+          <button type="button" id="qtyMinus" aria-label="One less">−</button>
+          <input id="qtyInput" type="number" min="1" max="50" value="1" aria-label="Quantity">
+          <button type="button" id="qtyPlus" aria-label="One more">+</button>
+        </div>
+        <textarea class="notes" id="notesInput" maxlength="500" placeholder="Anything we should know? (optional)"></textarea>
+      </div>
+
+      <div class="card price-card">
+        <div class="price-lines">
+          <div><span id="priceEach">Print</span><span id="priceSub">₹0</span></div>
+          <div><span>GST (18%)</span><span id="priceTax">₹0</span></div>
+          <div class="total"><span>Total</span><span id="priceTotal">₹0</span></div>
+        </div>
+        <button type="button" class="cta" id="mainBtn">Add to cart</button>
+        <p class="cod-note" id="codNote">💵 Cash on delivery · Printed in Tirupur</p>
+        <div id="resultMsg" class="msg" hidden role="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/shirt.js"></script>
+  <script src="/assets/studio.js"></script>
+</body>
+</html>
