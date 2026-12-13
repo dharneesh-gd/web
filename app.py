@@ -35,6 +35,7 @@ SITE_URL          Public address, e.g. https://finegraphics.in (used in link pre
 import base64
 import gzip
 import hashlib
+import json
 import logging
 import os
 import re
@@ -72,6 +73,23 @@ USERS_DB = os.path.join(DATA_DIR, "users.db")
 ORDERS_DB = os.path.join(DATA_DIR, "orders.db")
 ADMIN_DB = os.path.join(DATA_DIR, "admin.db")
 DESIGNS_DB = os.path.join(DATA_DIR, "designs.db")
+
+# Permanent storage: mirror the databases to Supabase (see cloudsync.py). Off unless configured.
+import cloudsync  # noqa: E402
+CLOUD = cloudsync.from_env({"users": USERS_DB, "orders": ORDERS_DB, "admin": ADMIN_DB, "designs": DESIGNS_DB})
+_PAUSE_FILE = os.path.join(DATA_DIR, ".cloud-paused")
+if CLOUD:
+    if os.path.exists(_PAUSE_FILE):
+        # An earlier start in this same container couldn't restore: keep uploads off so the
+        # empty local files never replace the saved copy.
+        log_restore = "PAUSED (restore failed earlier); uploads stay off until the next restart"
+    else:
+        try:
+            _restored = CLOUD.restore()
+            log_restore = ", ".join(_restored) or "nothing new"
+        except Exception as _exc:   # keep serving, but don't upload over the saved copy
+            open(_PAUSE_FILE, "w").close()
+            log_restore = f"FAILED ({_exc}); uploads paused until the next restart"
 
 GST_RATE = 0.18
 PRICE_PER_SQ_CM = 10
@@ -220,6 +238,15 @@ def init_databases():
             token TEXT PRIMARY KEY, username TEXT, image_type TEXT, image_data TEXT,
             name TEXT DEFAULT '', created_at REAL)""")
         conn.execute("DELETE FROM artworks WHERE created_at < ?", (time.time() - 30 * 86400,))
+        # Designs customers share with a link
+        conn.execute("""CREATE TABLE IF NOT EXISTS shares (
+            token TEXT PRIMARY KEY, username TEXT, state_json TEXT, created_at REAL)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS share_images (
+            token TEXT, idx INTEGER, image_type TEXT, image_data TEXT, PRIMARY KEY (token, idx))""")
+        old = [r[0] for r in conn.execute("SELECT token FROM shares WHERE created_at < ?", (time.time() - 180 * 86400,))]
+        for t in old:
+            conn.execute("DELETE FROM share_images WHERE token=?", (t,))
+            conn.execute("DELETE FROM shares WHERE token=?", (t,))
         conn.execute("""CREATE TABLE IF NOT EXISTS custom_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             request_id TEXT, username TEXT, image_data TEXT, image_name TEXT DEFAULT '',
@@ -441,8 +468,22 @@ def clean_customization(item):
     }
 
 
+_rate_cache = {"at": 0, "rate": float(PRICE_PER_SQ_CM)}
+
+
+def price_rate():
+    """Rupees per square cm of print, set by the admin (re-read every few seconds)."""
+    if time.time() - _rate_cache["at"] > 5:
+        try:
+            _rate_cache["rate"] = float(read_site_settings()["price_per_sq_cm"])
+        except (sqlite3.Error, ValueError, KeyError):
+            pass
+        _rate_cache["at"] = time.time()
+    return _rate_cache["rate"]
+
+
 def item_price(width, height):
-    return float(width * height * PRICE_PER_SQ_CM)
+    return round(float(width * height * price_rate()), 2)
 
 
 def both_sides_price(custom):
@@ -610,7 +651,14 @@ def public_user(row):
 
 # ==================== REQUEST HOOKS ====================
 
-GLOBAL_LIMIT_SKIP = ("/assets/", "/designImage/", "/artwork/", "/favicon.ico", "/health")
+GLOBAL_LIMIT_SKIP = ("/assets/", "/designImage/", "/artwork/", "/shareImage/", "/favicon.ico", "/health")
+
+
+@app.before_request
+def start_cloud_sync():
+    # Started by the process that actually serves requests (not by a parent that hands over to gunicorn).
+    if CLOUD and not CLOUD.started:
+        CLOUD.start()
 
 
 @app.before_request
@@ -863,7 +911,8 @@ def serve_static(filename):
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "OK"})
+    storage = "local only" if not CLOUD else ("saved to Supabase" if CLOUD.ready else "Supabase paused")
+    return jsonify({"status": "OK", "storage": storage})
 
 
 # ==================== ACCOUNT ROUTES ====================
@@ -1081,6 +1130,8 @@ def read_cart(conn, username):
                 "quantity": r["quantity"] or 1, "image": r["image_url"] or "", "second_image": r["second_image"] or ""}
         for f in CART_FIELDS:
             item[f] = r[f]
+        if item["design_width"] and item["design_height"]:
+            item["price"] = both_sides_price(item)   # today's rate, even if it changed since adding
         out.append(item)
     return out
 
@@ -1577,6 +1628,112 @@ def admin_custom_orders():
     return jsonify({"success": True, "orders": out, "statuses": ORDER_STATUSES})
 
 
+SHARE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,40}$")
+HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+TEXT_STYLES = {"straight", "arcUp", "arcDown", "circle", "badge"}
+TEXT_FONTS = {"inter", "anton", "archivo", "montserrat", "bitter", "crimson", "lora", "comic"}
+
+
+def _num(value, lo, hi, default):
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return default
+    return max(lo, min(hi, v)) if v == v else default
+
+
+def clean_shared_layer(raw, image_count):
+    """Keep only known fields with safe values from a shared design layer."""
+    if not isinstance(raw, dict):
+        return None
+    kind = raw.get("kind")
+    layer = {"kind": kind, "cx": _num(raw.get("cx"), 0, 100, 50), "cy": _num(raw.get("cy"), 0, 100, 40),
+             "wcm": _num(raw.get("wcm"), 1, MAX_DESIGN_CM, 10), "rot": int(_num(raw.get("rot"), -180, 180, 0))}
+    if kind == "text":
+        t = raw.get("text") if isinstance(raw.get("text"), dict) else {}
+        color = str(t.get("color") or "")
+        outline_color = str(t.get("outlineColor") or "")
+        layer["text"] = {
+            "text": clean_text(t.get("text"), 40) or "TEXT", "center": clean_text(t.get("center"), 8),
+            "style": t.get("style") if t.get("style") in TEXT_STYLES else "straight",
+            "font": t.get("font") if t.get("font") in TEXT_FONTS else "inter",
+            "color": color if HEX_COLOR_RE.match(color) else "#ffffff",
+            "outlineColor": outline_color if HEX_COLOR_RE.match(outline_color) else "#1c1730",
+            "outline": int(_num(t.get("outline"), 0, 2, 0)), "shadow": bool(t.get("shadow")), "ring": bool(t.get("ring")),
+            "spacing": _num(t.get("spacing"), -5, 40, 4), "bend": _num(t.get("bend"), 10, 100, 50)}
+    elif kind == "catalog":
+        src = str(raw.get("src") or "")
+        if not LOCAL_IMAGE_RE.match(src):
+            return None
+        layer.update({"id": to_int(raw.get("id"), 0, 0), "name": clean_label(raw.get("name"), 120), "src": src})
+    elif kind == "upload":
+        idx = to_int(raw.get("img"), -1)
+        if not (0 <= idx < image_count):
+            return None
+        layer.update({"name": clean_label(raw.get("name"), 60) or "Image", "img": idx})
+    else:
+        return None
+    return layer
+
+
+@app.route("/shareDesign", methods=["POST"])
+@login_required
+def share_design():
+    user = current_username()
+    if not limiter.hit(f"share:{user}", 20, 3600):
+        return too_many("You've shared a lot of designs in the last hour. Please wait a little.")
+    data = json_body()
+    raw_state = data.get("state") if isinstance(data.get("state"), dict) else {}
+    images = data.get("images") if isinstance(data.get("images"), list) else []
+    if len(images) > 6:
+        return fail("A shared design can include at most 6 uploaded images.")
+    cleaned_images = [clean_base64_image(img, None, max_len=5_000_000) for img in images]
+    if any(not img for img, _ in cleaned_images):
+        return fail("One of the images could not be read.")
+    state = {"color": raw_state.get("color") if raw_state.get("color") in COLORS else "black",
+             "type": raw_state.get("type") if raw_state.get("type") in TSHIRT_TYPES else "round-neck"}
+    for side in ("front", "back"):
+        layers = raw_state.get(side) if isinstance(raw_state.get(side), list) else []
+        state[side] = [x for x in (clean_shared_layer(r, len(images)) for r in layers[:6]) if x]
+    if not state["front"] and not state["back"]:
+        return fail("Add a design or text before sharing.")
+    token = secrets.token_urlsafe(18)
+    with closing(connect(ORDERS_DB)) as conn:
+        conn.execute("INSERT INTO shares (token, username, state_json, created_at) VALUES (?,?,?,?)",
+                     (token, user, json.dumps(state), time.time()))
+        for i, (img, img_type) in enumerate(cleaned_images):
+            conn.execute("INSERT INTO share_images (token, idx, image_type, image_data) VALUES (?,?,?,?)", (token, i, img_type, img))
+        conn.commit()
+    return jsonify({"success": True, "token": token})
+
+
+@app.route("/getShare/<token>")
+def get_share(token):
+    if not SHARE_TOKEN_RE.match(token):
+        return fail("Design not found.", 404)
+    with closing(connect(ORDERS_DB)) as conn:
+        row = conn.execute("SELECT state_json FROM shares WHERE token=?", (token,)).fetchone()
+    if not row:
+        return fail("Design not found.", 404)
+    state = json.loads(row["state_json"])
+    for side in ("front", "back"):
+        for layer in state.get(side, []):
+            if layer.get("kind") == "upload":
+                layer["src"] = f"/shareImage/{token}/{int(layer.pop('img'))}"
+    return jsonify({"success": True, "state": state})
+
+
+@app.route("/shareImage/<token>/<int:idx>")
+def share_image(token, idx):
+    if not SHARE_TOKEN_RE.match(token):
+        abort(404)
+    with closing(connect(ORDERS_DB)) as conn:
+        row = conn.execute("SELECT image_type, image_data FROM share_images WHERE token=? AND idx=?", (token, idx)).fetchone()
+    if not row:
+        abort(404)
+    return send_image_bytes(row["image_data"], row["image_type"], cache="public, max-age=86400")
+
+
 @app.route("/customRequest", methods=["POST"])
 @login_required
 def create_custom_request():
@@ -1781,8 +1938,13 @@ SITE_SETTING_DEFAULTS = {
     "hero_badge": "Printed in Tirupur",
     "hero_title": "Wear your own design",
     "hero_subtitle": "Front and back prints. Pay cash on delivery.",
+    "price_per_sq_cm": "10",
+    "delivery_min_days": "4",
+    "delivery_max_days": "7",
 }
 SITE_SETTING_LIMITS = {"hero_badge": 60, "hero_title": 70, "hero_subtitle": 220}
+# Number settings: (lowest, highest, decimals allowed)
+SITE_NUMBER_SETTINGS = {"price_per_sq_cm": (0.5, 1000, True), "delivery_min_days": (1, 60, False), "delivery_max_days": (1, 90, False)}
 
 
 def read_site_settings():
@@ -1802,7 +1964,26 @@ def get_site_settings():
 @admin_required
 def update_site_settings():
     data = json_body()
+    numbers = {}
+    for key, (lo, hi, decimals) in SITE_NUMBER_SETTINGS.items():
+        if key in data and str(data.get(key)).strip() != "":
+            try:
+                value = float(data.get(key))
+            except (TypeError, ValueError):
+                return fail("Please enter a number.")
+            if not (lo <= value <= hi) or (not decimals and value != int(value)):
+                return fail(f"{key.replace('_', ' ').capitalize()} must be between {lo:g} and {hi:g}.")
+            numbers[key] = f"{value:g}"
+    lo_days = float(numbers.get("delivery_min_days", read_site_settings()["delivery_min_days"]))
+    hi_days = float(numbers.get("delivery_max_days", read_site_settings()["delivery_max_days"]))
+    if lo_days > hi_days:
+        return fail("Fastest delivery can't be more days than slowest delivery.")
     with closing(connect(ADMIN_DB)) as conn:
+        for key, value in numbers.items():
+            conn.execute("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) "
+                         "ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value", (key, value))
+            if key == "price_per_sq_cm":
+                log.info("Print rate changed to Rs %s per sq cm", value)
         for key, limit in SITE_SETTING_LIMITS.items():
             if key in data:
                 value = clean_text(data.get(key), limit)
@@ -1813,6 +1994,7 @@ def update_site_settings():
                                  "ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value",
                                  (key, value))
         conn.commit()
+    _rate_cache["at"] = 0
     return jsonify({"success": True, "settings": read_site_settings()})
 
 
@@ -2179,6 +2361,10 @@ def admin_analytics_export():
 # ==================== STARTUP ====================
 
 init_databases()
+if CLOUD:
+    log.info("Permanent storage on Supabase: restored %s", log_restore)
+    import atexit
+    atexit.register(CLOUD.shutdown)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
@@ -2186,11 +2372,13 @@ if __name__ == "__main__":
     if IS_PRODUCTION and os.environ.get("USE_DEV_SERVER") != "1" and importlib.util.find_spec("gunicorn"):
         # Never serve the live shop with the development server: hand over to gunicorn.
         os.chdir(BASE_DIR)
-        args = [sys.executable, "-m", "gunicorn", "app:app", "--workers", "1", "--threads", "8",
-                "--timeout", "60", "--bind", f"0.0.0.0:{port}", "--access-logfile", "-"]
+        args = [sys.executable, "-m", "gunicorn", "app:app", "-c", "gunicorn_conf.py", "--workers", "1", "--threads", "8",
+                "--timeout", "60", "--graceful-timeout", "25", "--bind", f"0.0.0.0:{port}", "--access-logfile", "-"]
         try:
             os.execv(sys.executable, args)
         except OSError as exc:
             log.error("Could not start gunicorn (%s); falling back to the built-in server.", exc)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))   # run the final save on "stop"
     log.info("Fine Graphics server on http://localhost:%d (data folder: %s)", port, DATA_DIR)
     app.run(host="0.0.0.0", port=port, debug=False)

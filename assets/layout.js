@@ -83,7 +83,20 @@
   }
   function isUpload(it) { return /^\/artwork\//.test(it.image || '') || /^\/artwork\//.test(it.second_image || ''); }
 
-  window.FG = { itemMeta: itemMeta, isUpload: isUpload, user: user, cart: cart, wishlist: wishlist, money: money, esc: esc, sync: sync, pull: pull,
+  // "Thu 18 Dec – Sun 21 Dec" from a start date and the shop's delivery days
+  var settingsPromise = null;
+  function settings() {
+    if (!settingsPromise) settingsPromise = fetch('/getSiteSettings').then(function (r) { return r.json(); })
+      .then(function (d) { return (d && d.settings) || {}; }).catch(function () { return {}; });
+    return settingsPromise;
+  }
+  function deliveryRange(from, s) {
+    var lo = parseInt(s.delivery_min_days, 10) || 4, hi = parseInt(s.delivery_max_days, 10) || 7;
+    function add(d) { var x = new Date(from.getTime()); x.setDate(x.getDate() + d); return x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); }
+    return lo === hi ? add(lo) : add(lo) + ' – ' + add(hi);
+  }
+
+  window.FG = { settings: settings, deliveryRange: deliveryRange, itemMeta: itemMeta, isUpload: isUpload, user: user, cart: cart, wishlist: wishlist, money: money, esc: esc, sync: sync, pull: pull,
                 toast: toast, busy: busy, requireLogin: requireLogin, page: page };
 
   var I = {

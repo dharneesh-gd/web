@@ -1,7 +1,7 @@
 /*
  * Fine Graphics - T-shirt drawing shared by the designer, the orders page and the admin panel.
  * The shirt is drawn as SVG (viewBox 400 x 440) so it stays sharp on every screen.
- * Print area: 30 cm wide x 40 cm tall, at x=120..280, y=105..318.3 in shirt units.
+ * Print area: 30 cm wide x 40 cm tall, at x=128..272, y=100..292 in shirt units.
  */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
     { value: 'maroon', name: 'Maroon', hex: '#7b1e2b' },
     { value: 'navy', name: 'Navy', hex: '#1b2a5a' }
   ];
-  var PRINT = { xPct: 30, yPct: 23.86, wPct: 40, hPct: 48.48, wCm: 30, hCm: 40 };
+  var PRINT = { xPct: 32, yPct: 22.73, wPct: 36, hPct: 43.64, wCm: 30, hCm: 40 };
   var uid = 0;
 
   function colorHex(value) {
@@ -25,30 +25,28 @@
   }
   function isLight(value) { return value === 'white' || value === 'yellow'; }
 
+  // One regular fit with real T-shirt proportions (chest about 52 cm, length about 72 cm).
+  var NL = 160, NR = 240, NY = 44;   // neck corners
   function neckPath(fit, neck, side) {
-    var l = fit === 'female' ? 156 : 150, r = 400 - l;
-    if (side === 'back') return 'C ' + (r - 12) + ' 42 220 48 200 48 C 180 48 ' + (l + 12) + ' 42 ' + l + ' 30';
-    if (neck === 'v-neck') return 'C ' + (r - 6) + ' 50 214 80 200 104 C 186 80 ' + (l + 6) + ' 50 ' + l + ' 30';
-    return 'C ' + (r - 10) + ' 62 222 78 200 78 C 178 78 ' + (l + 10) + ' 62 ' + l + ' 30';
+    if (side === 'back') return 'C 230 54 214 58 200 58 C 186 58 170 54 ' + NL + ' ' + NY;
+    if (neck === 'v-neck') return 'C 234 60 214 86 200 106 C 186 86 166 60 ' + NL + ' ' + NY;
+    return 'C 234 70 218 80 200 80 C 182 80 166 70 ' + NL + ' ' + NY;
   }
 
   function bodyPath(fit, neck, side) {
-    var n = neckPath(fit, neck, side);
-    if (fit === 'female') {
-      return 'M 156 30 L 108 46 L 34 104 L 68 180 L 112 162 C 104 220 102 260 110 300 C 114 340 110 380 108 420 ' +
-             'L 292 420 C 290 380 286 340 290 300 C 298 260 296 220 288 162 L 332 180 L 366 104 L 292 46 L 244 30 ' + n + ' Z';
-    }
-    return 'M 150 30 L 98 46 L 20 104 L 58 186 L 104 164 L 104 420 L 296 420 L 296 164 L 342 186 L 380 104 L 302 46 L 250 30 ' + n + ' Z';
+    return 'M ' + NL + ' ' + NY + ' L 98 62 C 70 74 40 92 16 118 L 46 196 L 82 182 ' +
+           'C 80 250 80 330 84 394 C 160 400 240 400 316 394 C 320 330 320 250 318 182 ' +
+           'L 354 196 L 384 118 C 360 92 330 74 302 62 L ' + NR + ' ' + NY + ' ' + neckPath(fit, neck, side) + ' Z';
   }
 
   function collarShapes(type, side) {
     if (side === 'back' || (type !== 'polo' && type !== 'collar')) return '';
-    var flaps = '<path d="M 150 30 C 160 58 176 72 198 80 L 170 106 C 156 86 146 60 150 30 Z" style="fill:var(--shirt)" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>' +
-                '<path d="M 250 30 C 240 58 224 72 202 80 L 230 106 C 244 86 254 60 250 30 Z" style="fill:var(--shirt)" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>';
+    var flaps = '<path d="M 160 44 C 168 66 182 78 198 82 L 174 108 C 160 90 152 66 160 44 Z" style="fill:var(--shirt)" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>' +
+                '<path d="M 240 44 C 232 66 218 78 202 82 L 226 108 C 240 90 248 66 240 44 Z" style="fill:var(--shirt)" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>';
     var placket = type === 'polo'
-      ? '<rect x="192" y="80" width="16" height="74" rx="2" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.18)"/>' +
+      ? '<rect x="192" y="82" width="16" height="66" rx="2" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.18)"/>' +
         '<circle cx="200" cy="98" r="3" fill="rgba(255,255,255,0.75)" stroke="rgba(0,0,0,0.3)"/>' +
-        '<circle cx="200" cy="126" r="3" fill="rgba(255,255,255,0.75)" stroke="rgba(0,0,0,0.3)"/>'
+        '<circle cx="200" cy="124" r="3" fill="rgba(255,255,255,0.75)" stroke="rgba(0,0,0,0.3)"/>'
       : '';
     return placket + flaps;
   }
@@ -56,10 +54,9 @@
   /* Base layer: the coloured shirt. */
   function baseSVG(opts) {
     var d = bodyPath(opts.fit, opts.type, opts.side);
-    var l = opts.fit === 'female' ? 156 : 150, r = 400 - l;
     // Inside of the back of the shirt, seen through the front neck opening
     var inner = opts.side === 'back' ? '' :
-      'M ' + l + ' 30 C ' + (l + 12) + ' 40 180 46 200 46 C 220 46 ' + (r - 12) + ' 40 ' + r + ' 30 ' +
+      'M ' + NL + ' ' + NY + ' C 170 54 186 58 200 58 C 214 58 230 54 ' + NR + ' ' + NY + ' ' +
       neckPath(opts.fit, opts.type, 'front') + ' Z';
     return '<svg class="shirt-base" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       (inner ? '<path class="shirt-body" d="' + inner + '"/><path d="' + inner + '" fill="#000" fill-opacity="0.38"/>' : '') +
@@ -71,8 +68,7 @@
   function shadeSVG(opts) {
     var id = 'fg' + (++uid);
     var d = bodyPath(opts.fit, opts.type, opts.side);
-    var l = opts.fit === 'female' ? 156 : 150, r = 400 - l;
-    var neckLine = 'M ' + r + ' 30 ' + neckPath(opts.fit, opts.type, opts.side);
+    var neckLine = 'M ' + NR + ' ' + NY + ' ' + neckPath(opts.fit, opts.type, opts.side);
     return '<svg class="shirt-shade" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<defs>' +
         '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath>' +
@@ -94,14 +90,15 @@
         '<rect width="400" height="440" fill="url(#' + id + 'h)" style="mix-blend-mode:screen"/>' +
         '<rect width="400" height="440" filter="url(#' + id + 'n)"/>' +
         '<g filter="url(#' + id + 'b)" stroke="#000" stroke-opacity="0.16" fill="none" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply">' +
-          '<path d="M 116 190 C 150 236 164 300 150 390"/><path d="M 284 190 C 250 236 236 300 250 390"/>' +
-          '<path d="M 170 400 C 190 380 214 382 232 404"/><path d="M 60 120 C 80 140 92 160 98 178"/><path d="M 340 120 C 320 140 308 160 302 178"/>' +
+          '<path d="M 100 196 C 128 240 138 300 128 380"/><path d="M 300 196 C 272 240 262 300 272 380"/>' +
+          '<path d="M 172 396 C 190 378 214 380 230 398"/><path d="M 50 126 C 64 146 74 164 82 180"/><path d="M 350 126 C 336 146 326 164 318 180"/>' +
         '</g>' +
         '<g stroke="#fff" stroke-opacity="0.12" fill="none" stroke-width="5" stroke-linecap="round" filter="url(#' + id + 'b)">' +
-          '<path d="M 136 210 C 168 250 178 310 168 380"/><path d="M 264 210 C 232 250 222 310 232 380"/>' +
+          '<path d="M 122 210 C 152 252 162 310 152 376"/><path d="M 278 210 C 248 252 238 310 248 376"/>' +
         '</g>' +
         '<path d="' + neckLine + '" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="9"/>' +
-        '<path d="M 104 410 L 296 410" stroke="#000" stroke-opacity="0.14" stroke-width="2" fill="none"/>' +
+        '<path d="M 84 384 C 160 390 240 390 316 384" stroke="#000" stroke-opacity="0.14" stroke-width="2" fill="none"/>' +
+        '<path d="M 42 184 L 80 170 M 358 184 L 320 170" stroke="#000" stroke-opacity="0.12" stroke-width="2" fill="none"/>' +
       '</g>' +
       collarShapes(opts.type, opts.side) +
       '</svg>';
@@ -120,7 +117,7 @@
     var cy = item[p + 'position_y'] != null ? Number(item[p + 'position_y']) : 35;
     var rot = Number(item[p + 'rotation']) || 0;
     var color = String(item.tshirt_color || 'black').toLowerCase();
-    var opts = { fit: item.gender === 'female' ? 'female' : 'male', type: item.tshirt_type || 'round-neck', side: side };
+    var opts = { fit: 'male', type: item.tshirt_type || 'round-neck', side: side };
 
     var box = document.createElement('div');
     box.style.cssText = 'position:relative;width:' + width + 'px;aspect-ratio:400/440;flex:0 0 auto;';

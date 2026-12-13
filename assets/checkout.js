@@ -79,5 +79,8 @@
     }
   });
 
+  FG.settings().then(function (st) { $('etaDates').textContent = FG.deliveryRange(new Date(), st); $('eta').hidden = false; });
+  // Prices follow the shop's current rate: refresh the cart from the server first.
   render();
+  FG.pull().then(render);
 })();

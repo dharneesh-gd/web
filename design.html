@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Create your T-shirt | Fine Graphics</title>
-  <meta name="description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
+  <meta name="description" content="Upload your art, pick a design or add curved and circle text. Front and back, any colour and size. Cash on delivery.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="%SITE_URL%design.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fine Graphics">
   <meta property="og:title" content="Create your T-shirt | Fine Graphics">
-  <meta property="og:description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
+  <meta property="og:description" content="Upload your art, pick a design or add curved and circle text. Front and back, any colour and size. Cash on delivery.">
   <meta property="og:image" content="%SITE_URL%assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <meta property="og:locale" content="en_IN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Create your T-shirt | Fine Graphics">
-  <meta name="twitter:description" content="Upload your own art or pick a design, place it on the front and back, choose colour and size. Cash on delivery.">
+  <meta name="twitter:description" content="Upload your art, pick a design or add curved and circle text. Front and back, any colour and size. Cash on delivery.">
   <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -31,6 +31,7 @@
   <script src="/assets/site.js"></script>
   <script src="/assets/layout.js" defer></script>
   <script src="/assets/shirt.js" defer></script>
+  <script src="/assets/textart.js" defer></script>
   <script src="/assets/studio.js" defer></script>
 </head>
 <body data-tabbar="off">
@@ -53,53 +54,61 @@
           <button type="button" class="seg-btn" id="spinBtn" aria-label="Spin 360 degrees">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>360°
           </button>
+          <button type="button" class="seg-btn" id="shareBtn" aria-label="Share this design"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
         </div>
       </section>
 
       <section class="panel" aria-label="Options">
         <div class="panel-head">
           <h1 id="pageTitle">Create your T‑shirt</h1>
-          <p id="pageSub" class="muted">Upload your art or pick one of ours. Front and back.</p>
+          <p id="pageSub" class="muted">Add your image, our designs or text. Front and back.</p>
         </div>
 
         <div class="card">
           <div class="side-tabs" role="tablist" aria-label="Side">
             <button type="button" role="tab" id="tabFront" aria-selected="true"><span>Front</span><small id="stateFront">Empty</small></button>
-            <button type="button" role="tab" id="tabBack" aria-selected="false"><span>Back</span><small id="stateBack">Empty</small></button>
+            <button type="button" role="tab" id="tabBack" aria-selected="false"><span>Back</span><small id="stateBack">Optional</small></button>
           </div>
 
-          <div class="side-empty" id="sideEmpty">
-            <p class="sr-only" id="emptyText">Add a design to the front</p>
-            <label class="btn btn-block upload-btn">
-              <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload image
-            </label>
-            <button type="button" class="btn btn-light btn-block" id="pickBtn">Choose from our designs</button>
-            <p class="small muted">PNG, JPG or WEBP. Transparent PNG prints best.</p>
+          <div class="add-row">
+            <label class="add-btn upload-btn"><input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span>Upload</span></label>
+            <button type="button" class="add-btn" id="pickBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Designs</span></button>
+            <button type="button" class="add-btn" id="addTextBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Text</span></button>
+          </div>
+          <p class="small muted" id="addHint">PNG, JPG or WEBP. Transparent PNG prints best.</p>
+
+          <div id="templates" class="templates">
+            <p class="opt-label">Or start from a template</p>
+            <div class="chips scroll" id="templateChips"></div>
           </div>
 
-          <div class="side-filled" id="sideFilled" hidden>
-            <div class="print-row">
-              <img id="printThumb" src="/assets/placeholder.svg" alt="" width="52" height="52">
-              <div class="print-meta">
-                <strong id="printName" class="mid-trunc">Design</strong>
-                <span id="printSize" class="num">20 × 20 cm</span>
+          <div class="layer-list" id="layerList" hidden></div>
+
+          <div id="layerEditor" hidden>
+            <div id="textEditor" class="text-editor" hidden>
+              <label class="field"><span>Text</span><input id="txtInput" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+              <p class="opt-label">Style</p>
+              <div class="chips" id="txtStyles" role="group" aria-label="Text style"></div>
+              <label class="field" id="centerRow" hidden><span>Middle text (number or word)</span><input id="txtCenter" maxlength="8" autocomplete="off"></label>
+              <div class="slider-row" id="bendRow" hidden><label for="txtBend">Curve</label><input type="range" id="txtBend" min="10" max="100" step="1"><span></span></div>
+              <label class="check-row" id="ringRow" hidden><input type="checkbox" id="txtRing"> Ring around the text</label>
+              <p class="opt-label">Font</p>
+              <div class="chips" id="txtFonts" role="group" aria-label="Font"></div>
+              <p class="opt-label">Colour</p>
+              <div class="text-colors">
+                <div class="swatches sm" id="txtColors" role="group" aria-label="Text colour"></div>
+                <label class="color-pick" title="Any colour"><input type="color" id="txtColorCustom" aria-label="Pick any text colour"></label>
               </div>
-              <button type="button" class="chip" id="replaceBtn">Change</button>
-              <button type="button" class="icon-x" id="removeBtn" aria-label="Remove this design">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>
-              </button>
+              <p class="opt-label">Outline</p>
+              <div class="outline-row">
+                <div class="chips" id="txtOutline" role="group" aria-label="Outline"></div>
+                <label class="color-pick" id="outlineColorWrap" title="Outline colour" hidden><input type="color" id="txtOutlineColor" aria-label="Outline colour"></label>
+              </div>
+              <div class="slider-row"><label for="txtSpacing">Spacing</label><input type="range" id="txtSpacing" min="-5" max="40" step="1"><span></span></div>
+              <label class="check-row"><input type="checkbox" id="txtShadow"> Shadow</label>
             </div>
-            <div class="slider-row">
-              <label for="widthRange">Size</label>
-              <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
-              <output id="widthOut" class="num">20 cm</output>
-            </div>
-            <div class="slider-row">
-              <label for="rotateRange">Angle</label>
-              <input type="range" id="rotateRange" min="-180" max="180" step="1" value="0">
-              <output id="rotateOut" class="num">0°</output>
-            </div>
+            <div class="slider-row"><label for="widthRange">Size</label><input type="range" id="widthRange" min="3" max="30" step="0.5" value="20"><output id="widthOut" class="num">20 cm</output></div>
+            <div class="slider-row"><label for="rotateRange">Angle</label><input type="range" id="rotateRange" min="-180" max="180" step="1" value="0"><output id="rotateOut" class="num">0°</output></div>
             <div class="quick">
               <button type="button" class="chip" id="centerBtn">Center</button>
               <button type="button" class="chip" id="chestBtn">Chest</button>
@@ -115,10 +124,8 @@
         </div>
 
         <div class="card">
-          <h2 class="opt-title">Size</h2>
+          <div class="opt-head"><h2 class="opt-title">Size</h2><button type="button" class="link-btn" id="sizeChartBtn">Size chart</button></div>
           <div class="chips" id="sizeChips" role="group" aria-label="Size"></div>
-          <h2 class="opt-title">Fit</h2>
-          <div class="chips" id="genderChips" role="group" aria-label="Fit"></div>
           <h2 class="opt-title">Style</h2>
           <div class="chips" id="typeChips" role="group" aria-label="Style"></div>
         </div>
@@ -140,6 +147,7 @@
 
         <div class="card price-card">
           <div class="rows num" id="priceLines"></div>
+          <p class="small muted delivery-note" id="deliveryNote">Delivered in 4–7 days</p>
           <div id="resultMsg" class="notice" hidden role="status"></div>
         </div>
 
@@ -159,12 +167,24 @@
       <div class="sheet-panel picker-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
         <div class="sheet-head">
           <h2 id="pickerTitle">Choose a design</h2>
-          <button type="button" class="fg-icon-btn" id="pickerClose" aria-label="Close">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
+          <button type="button" class="fg-icon-btn" id="pickerClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <input type="search" id="pickerSearch" class="input" placeholder="Search" aria-label="Search designs">
         <div class="picker-grid" id="pickerGrid"><p class="small muted">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sizeSheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sizeTitle">
+        <div class="sheet-head">
+          <h2 id="sizeTitle">Size chart</h2>
+          <button type="button" class="fg-icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <table class="size-table num">
+          <thead><tr><th scope="col">Size</th><th scope="col">Chest (round)</th><th scope="col">Length</th></tr></thead>
+          <tbody><tr><th scope="row">S</th><td>96 cm <span class="muted">/ 38″</span></td><td>66 cm <span class="muted">/ 26″</span></td></tr><tr><th scope="row">M</th><td>101 cm <span class="muted">/ 40″</span></td><td>69 cm <span class="muted">/ 27″</span></td></tr><tr><th scope="row">L</th><td>106 cm <span class="muted">/ 42″</span></td><td>72 cm <span class="muted">/ 28″</span></td></tr><tr><th scope="row">XL</th><td>112 cm <span class="muted">/ 44″</span></td><td>74 cm <span class="muted">/ 29″</span></td></tr><tr><th scope="row">2XL</th><td>117 cm <span class="muted">/ 46″</span></td><td>76 cm <span class="muted">/ 30″</span></td></tr><tr><th scope="row">3XL</th><td>122 cm <span class="muted">/ 48″</span></td><td>78 cm <span class="muted">/ 31″</span></td></tr></tbody>
+        </table>
+        <p class="small muted" style="margin-top:12px">Measure a T‑shirt that fits you well, lying flat. Chest is all the way round; length is from the shoulder to the hem.</p>
       </div>
     </div>
   </main>

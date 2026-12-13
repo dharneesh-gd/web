@@ -1,5 +1,13 @@
 /* Fine Graphics - T-shirt designer (builds on fg.css) */
-.studio { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr); align-items: start; padding-top: 28px; }
+@font-face { font-family: 'FG Inter'; font-weight: 800; font-style: normal; font-display: swap; src: url('/assets/fonts/t-inter-x.woff') format('woff'); }
+@font-face { font-family: 'FG Anton'; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/fonts/t-anton.woff') format('woff'); }
+@font-face { font-family: 'FG Archivo'; font-weight: 400; font-style: normal; font-display: swap; src: url('/assets/fonts/t-archivo.woff') format('woff'); }
+@font-face { font-family: 'FG Montserrat'; font-weight: 800; font-style: normal; font-display: swap; src: url('/assets/fonts/t-montserrat.woff') format('woff'); }
+@font-face { font-family: 'FG Bitter'; font-weight: 700; font-style: normal; font-display: swap; src: url('/assets/fonts/t-bitter.woff') format('woff'); }
+@font-face { font-family: 'FG Crimson'; font-weight: 700; font-style: normal; font-display: swap; src: url('/assets/fonts/t-crimson.woff') format('woff'); }
+@font-face { font-family: 'FG Lora'; font-weight: 600; font-style: italic; font-display: swap; src: url('/assets/fonts/t-lora.woff') format('woff'); }
+@font-face { font-family: 'FG Comic'; font-weight: 700; font-style: normal; font-display: swap; src: url('/assets/fonts/t-comic.woff') format('woff'); }
+.studio { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; padding-top: 28px; }
 .fg-page-design .fg-footer { margin-top: 32px; }
 
 /* ---------- stage ---------- */
@@ -8,7 +16,7 @@
 .shirt-3d { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.25s ease-out; will-change: transform; z-index: 1; }
 .shirt-3d.animating { transition: none; }
 .stage::before {
-  content: ''; position: absolute; left: 16%; right: 16%; bottom: 0.5%; height: 7%; pointer-events: none;
+  content: ''; position: absolute; left: 18%; right: 18%; bottom: 6%; height: 7%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(43, 30, 80, 0.24), rgba(43, 30, 80, 0.17) 30%, rgba(43, 30, 80, 0.09) 60%, rgba(43, 30, 80, 0.03) 85%, rgba(43, 30, 80, 0));
 }
 .stage.loading .shirt-3d { opacity: 0.55; }
@@ -32,20 +40,21 @@
 .seg-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* print on the shirt */
-.print-area { position: absolute; left: 30%; top: 23.86%; width: 40%; height: 48.48%; z-index: 2; }
+.print-area { position: absolute; left: 32%; top: 22.73%; width: 36%; height: 43.64%; z-index: 2; }
 .print-area .guide { position: absolute; inset: 0; border: 1.5px dashed rgba(255, 255, 255, 0.55); border-radius: 4px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
 .light-shirt .print-area .guide { border-color: rgba(90, 63, 143, 0.5); }
 .stage.editing .print-area .guide, .stage:hover .print-area .guide { opacity: 1; }
 .print { position: absolute; transform: translate(-50%, -50%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .print.dragging { cursor: grabbing; }
-.print img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.print .print-vis { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.print:not(.selected) .handle, .print:not(.selected) .size-tag { display: none; }
 .print .handle { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--brand); box-shadow: 0 2px 6px rgba(64, 38, 122, 0.35); opacity: 0; transition: opacity 0.2s ease; touch-action: none; }
 .print .handle.resize { right: -12px; bottom: -12px; cursor: nwse-resize; }
 .print .handle.rotate { left: 50%; top: -36px; margin-left: -12px; cursor: grab; }
 .print .handle.rotate::after { content: ''; position: absolute; left: 50%; top: 22px; width: 2px; height: 14px; margin-left: -1px; background: var(--brand); }
 .print .outline { position: absolute; inset: -2px; border: 2px solid var(--brand); border-radius: 3px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
 .stage.editing .print .handle, .stage.editing .print .outline, .print:hover .handle, .print:hover .outline, .print:focus-visible .outline { opacity: 1; }
-@media (hover: none) { .print .handle, .print .outline { opacity: 0.9; } }
+@media (hover: none) { .print.selected .handle, .print.selected .outline { opacity: 0.9; } }
 .size-tag { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); background: rgba(28, 23, 48, 0.88); color: #fff; font-size: var(--fs-s); font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
 .stage.editing .size-tag { opacity: 1; }
 .empty-print { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 8px; font-weight: 700; font-size: var(--fs-s); color: rgba(255, 255, 255, 0.8); pointer-events: none; }
@@ -118,7 +127,7 @@ input[type=range] { width: 100%; accent-color: var(--brand); height: 32px; }
 
 /* ---------- phones ---------- */
 @media (max-width: 899px) {
-  .studio { grid-template-columns: 1fr; gap: 14px; padding-top: 0; }
+  .studio { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 0; }
   .stage-card { position: sticky; top: 60px; z-index: 20; margin: 0 calc(-1 * var(--gutter)); border-radius: 0 0 var(--r-l) var(--r-l); padding: 10px 16px 10px; box-shadow: 0 10px 20px rgba(64, 38, 122, 0.1); }
   .stage { max-width: min(520px, calc(34svh * 400 / 440)); }
   .stage-bar { margin-top: 6px; }
@@ -128,3 +137,50 @@ input[type=range] { width: 100%; accent-color: var(--brand); height: 32px; }
 }
 @media (max-width: 360px) { .quick { grid-template-columns: repeat(2, 1fr); } .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .shirt-3d { transition: none; } }
+
+/* add buttons, layers, text editor */
+.add-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.add-btn { position: relative; display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: var(--r-m);
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; font-size: var(--fs-s); cursor: pointer; white-space: nowrap; }
+.add-btn:hover { border-color: var(--brand); background: var(--brand-tint); }
+.add-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.add-btn.upload-btn { background: var(--brand); border-color: var(--brand); color: #fff; }
+.add-btn.upload-btn svg { stroke: #fff; }
+.add-btn.upload-btn:hover { background: var(--brand-dark); }
+#addHint { margin-top: 8px; }
+.templates { margin-top: 14px; }
+.templates .opt-label, .text-editor .opt-label { margin: 12px 0 8px; font-size: var(--fs-s); font-weight: 700; color: var(--ink-2); }
+.templates .opt-label { margin-top: 0; }
+.layer-list { display: grid; gap: 6px; margin-top: 14px; }
+.layer-row { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: var(--r-s); padding: 4px 4px 4px 6px; }
+.layer-row.on { border-color: var(--brand); background: var(--brand-tint); }
+.layer-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 2px; cursor: pointer; text-align: left; font-weight: 600; color: var(--ink); }
+.layer-thumb { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 8px; background: var(--surface); display: grid; place-items: center; overflow: hidden; }
+.layer-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.layer-thumb.is-text { font-weight: 800; color: var(--brand); font-size: var(--fs-l); }
+.layer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer-row .icon-x { width: 36px; height: 36px; }
+#layerEditor { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.text-editor { margin-bottom: 12px; }
+.text-editor .chips button { min-height: 38px; }
+.font-chip { font-size: var(--fs-m) !important; }
+.swatches.sm { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.swatches.sm .swatch { max-width: 32px; }
+.text-colors, .outline-row { display: flex; align-items: center; gap: 10px; }
+.text-colors .swatches { flex: 1; }
+.color-pick { position: relative; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; cursor: pointer;
+  background: conic-gradient(#e23d5c, #ffd24a, #2e7d32, #1fb5a8, #3d5afe, #8e44ad, #e23d5c); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px var(--line-2); }
+.color-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.check-row { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--fs-s); margin: 10px 0 4px; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; accent-color: var(--brand); }
+.opt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.opt-head .opt-title { margin: 0; }
+.link-btn { border: 0; background: none; color: var(--brand); font-weight: 700; font-size: var(--fs-s); cursor: pointer; padding: 6px 0; white-space: nowrap; }
+.delivery-note { margin-top: 10px; }
+.size-table { width: 100%; border-collapse: collapse; }
+.size-table th, .size-table td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+.size-table thead th { color: var(--ink-2); font-weight: 600; }
+.size-table tbody th { font-weight: 800; }
+
+.templates .chips.scroll { margin: 0 -18px; padding: 2px 18px; }
+.panel > * { min-width: 0; }

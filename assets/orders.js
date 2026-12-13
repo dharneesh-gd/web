@@ -66,6 +66,10 @@
       c.appendChild(el('p', 'notice bad', 'This order was cancelled. Call or WhatsApp us if this is a mistake.'));
     } else {
       c.appendChild(track(o.status));
+      if (o.status !== 'Completed' && shopSettings) {
+        var start = new Date(String(o.date || '').replace(' ', 'T'));
+        if (!isNaN(start)) c.appendChild(el('p', 'ship-line', 'Expected ' + FG.deliveryRange(start, shopSettings)));
+      }
       if (o.courier || o.tracking_number) {
         var s = el('p', 'ship-line');
         s.appendChild(document.createTextNode((o.courier || 'Courier') + ' · '));
@@ -148,9 +152,11 @@
     } finally { FG.busy(btn, false); }
   });
 
+  var shopSettings = null;
   async function load() {
     var list = $('orders');
     try {
+      shopSettings = await FG.settings();
       var reviews = fetch('/myReviews').then(function (r) { return r.json(); }).catch(function () { return {}; });
       var data = window.fgFetchJSON ? await fgFetchJSON('/getOrders/' + encodeURIComponent(user.username))
                                     : await (await fetch('/getOrders/' + encodeURIComponent(user.username))).json();
