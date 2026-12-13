@@ -35,8 +35,28 @@ On another host, run `gunicorn app:app --workers 1 --threads 8 --bind 0.0.0.0:$P
 | `DATA_DIR` | Folder for the databases. It must survive restarts |
 | `SITE_URL` | Your public address, used in link previews |
 | `MAX_ORDER_TOTAL` | Largest cash-on-delivery order in ₹ (default 100000) |
+| `CALLMEBOT_PHONE` / `CALLMEBOT_APIKEY` | Optional. Sends every new order and custom design to your WhatsApp (see below) |
 
 Use **one** worker process. The login and order rate limits are kept in memory, and SQLite works best with a single writer.
+
+## WhatsApp alerts for new orders (optional, free)
+
+1. Save the CallMeBot number **+34 621 34 34 03** in your phone contacts. Check https://www.callmebot.com/blog/free-api-whatsapp-messages/ in case the number has changed.
+2. Send it this WhatsApp message: `I allow callmebot to send me messages`
+3. It replies with your API key. In Render, go to your service's **Environment** page and add:
+   - `CALLMEBOT_PHONE` = your number with country code, e.g. `919843765564`
+   - `CALLMEBOT_APIKEY` = the key it sent you
+4. Save. Each new order and each uploaded custom design now arrives as a WhatsApp message.
+
+CallMeBot is a free service for personal use. If it is ever down, orders still go through normally.
+
+## Customer features
+
+- **T-shirt designer** (`design.html`): choose colour, fit, style and size; drag, resize and turn the print on the front or back; tilt and 360° view. The price updates as the print size changes.
+- **Upload your own design** (`design.html?custom=1`): customers upload artwork and place it on the shirt. It arrives in **Admin → Custom Designs**, where you call them, set the final price and update the status.
+- **Order tracking**: customers see Ordered → Printing → Shipped → Delivered, plus the courier and tracking number you enter in the admin panel.
+- **Categories**: give each design a category in the admin panel, and the homepage shows category tabs.
+- **Reviews with photos**: once an order is marked **Completed**, the customer can rate it and add a photo. You can remove reviews in **Admin → Reviews**.
 
 ## How payment works
 

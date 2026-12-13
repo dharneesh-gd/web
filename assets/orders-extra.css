@@ -1,0 +1,58 @@
+/* Fine Graphics - My Orders additions */
+.order-item-image.shirt-slot, .order-item-image.custom-slot {
+  width: 96px; height: auto; background: none; border: 0; object-fit: initial; flex: 0 0 auto;
+}
+.track {
+  list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 4px; margin: 14px 0 6px; padding: 0; position: relative;
+}
+.track li { display: grid; justify-items: center; gap: 6px; text-align: center; position: relative; min-width: 0; }
+.track li::before {
+  content: ""; position: absolute; top: 14px; left: -50%; width: 100%; height: 3px; background: #e3dfee; z-index: 0;
+}
+.track li:first-child::before { display: none; }
+.track li.done::before, .track li.current::before { background: #5a3f8f; }
+.track .dot {
+  position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: #fff; border: 2px solid #d6d0e8; color: #7a7495;
+}
+.track li.done .dot { background: #5a3f8f; border-color: #5a3f8f; color: #fff; }
+.track li.current .dot { border-color: #5a3f8f; color: #5a3f8f; box-shadow: 0 0 0 4px rgba(90, 63, 143, 0.15); }
+.track .lbl { font-size: 13px; font-weight: 600; color: #6b6585; overflow-wrap: anywhere; }
+.track li.done .lbl, .track li.current .lbl { color: #2b2540; }
+.track .lbl em { font-style: normal; color: #5a3f8f; }
+.track.cancelled { display: block; background: #f7ecea; color: #7a2e2e; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.track-info { margin: 6px 0 0; font-size: 14px; color: #3d3a52; overflow-wrap: anywhere; }
+.code { font-family: "Inter", -apple-system, sans-serif; font-variant-numeric: slashed-zero tabular-nums; font-feature-settings: "zero" 1; letter-spacing: 0.02em; }
+
+.review-btn {
+  margin-top: 8px; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap;
+  background: #fff4d6; color: #7a5600; font-weight: 700; font-size: 13px;
+}
+.review-btn:focus-visible, .rv-card button:focus-visible { outline: 3px solid #667eea; outline-offset: 2px; }
+
+.custom-title { margin: 36px 0 14px; font-size: 22px; color: #2b2540; }
+.custom-card { margin-bottom: 16px; }
+
+.rv-overlay {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(30, 20, 60, 0.6);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.rv-card {
+  background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px;
+  display: grid; gap: 12px; max-height: 92svh; overflow-y: auto;
+}
+.rv-card h3 { margin: 0; font-size: 18px; color: #2b2540; overflow-wrap: anywhere; }
+.rv-stars { display: flex; gap: 4px; }
+.rv-stars button { border: 0; background: none; font-size: 34px; line-height: 1; color: #d9d4ec; cursor: pointer; padding: 2px; }
+.rv-stars button.on { color: #f0a500; }
+.rv-card textarea { min-height: 80px; border: 1.5px solid #e3dfee; border-radius: 10px; padding: 10px; font: inherit; resize: vertical; }
+.rv-photo { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: #3d3a52; }
+.rv-preview { max-width: 140px; border-radius: 10px; }
+.rv-msg { margin: 0; color: #7a2e2e; font-size: 14px; font-weight: 600; min-height: 1em; }
+.rv-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.rv-actions button { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rv-cancel { background: #efecf7; color: #3d3a52; }
+.rv-send { background: #5a3f8f; color: #fff; }
+.rv-send:disabled { opacity: 0.6; }
