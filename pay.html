@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payment - Fine Graphics</title>
+  <title>Confirm Order - Fine Graphics</title>
+    <meta name="description" content="Confirm your Fine Graphics order and pay cash on delivery.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Confirm Order - Fine Graphics">
+    <meta property="og:description" content="Confirm your Fine Graphics order and pay cash on delivery.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%pay.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Confirm Order - Fine Graphics">
+    <meta name="twitter:description" content="Confirm your Fine Graphics order and pay cash on delivery.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
   
   <style>
     * {
@@ -243,6 +261,7 @@
 
     .btn {
       display: block;
+      white-space: nowrap;
       width: 100%;
       padding: 16px;
       margin-top: 20px;
@@ -511,7 +530,7 @@
     <div class="bg-bubble"></div>
   </div>
 
-  <header>Confirm Payment</header>
+  <header>Confirm Your Order</header>
 
   <div class="container" id="orderContainer">
     <div class="loading">Loading your order...</div>
@@ -539,20 +558,17 @@
       </div>
     </div>
     
-    <div class="upi-details">
-      <h3>💳 Payment Information</h3>
-      <p><strong>UPI ID:</strong> dharneeshdragons@okhdfcbank</p>
-      <p><strong>Payee Name:</strong> Fine Graphics</p>
-      <p><strong>Note:</strong> Scan QR code or use UPI ID to pay. Order will be confirmed after payment.</p>
+    <div class="upi-details cod-details">
+      <h3>💵 Payment: Cash on Delivery</h3>
+      <p>You pay in cash when your order is delivered. No online payment is needed.</p>
+      <p id="deliverTo"></p>
+      <p><small>Please keep the amount ready at delivery. You can cancel by calling us before the order ships.</small></p>
     </div>
-    
-    <button id="payBtn" class="btn">Generate QR Code & Pay</button>
-    <div id="qrcode"></div>
-    <button id="paidBtn" class="btn btn-secondary" style="display:none;">✅ CASH ON DELIVERY</button>
-    <div id="successBox">✅ Payment Successful! Order Saved. Redirecting...</div>
+
+    <button id="placeOrderBtn" class="btn">Place Order (Cash on Delivery)</button>
+    <div id="successBox"></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
   <script>
     // Global variables
     let currentUser = null;
@@ -623,15 +639,16 @@
 
     // Setup event listeners
     function setupEventListeners() {
-      const payBtn = document.getElementById("payBtn");
-      const paidBtn = document.getElementById("paidBtn");
-
-      if (payBtn) {
-        payBtn.addEventListener("click", handlePayment);
+      const placeOrderBtn = document.getElementById("placeOrderBtn");
+      if (placeOrderBtn) {
+        placeOrderBtn.addEventListener("click", handleOrderSave);
       }
-
-      if (paidBtn) {
-        paidBtn.addEventListener("click", handleOrderSave);
+      const ship = checkout.shipping || {};
+      const deliverTo = document.getElementById("deliverTo");
+      if (deliverTo && (ship.address || currentUser.address)) {
+        deliverTo.innerHTML = `<strong>Delivering to:</strong> ${escapeHTML(ship.fullName || '')}, ` +
+          `${escapeHTML(ship.address || currentUser.address || '')}, ${escapeHTML(ship.district || currentUser.district || '')}` +
+          ` &middot; 📞 ${escapeHTML(ship.phone || currentUser.mobile || '')}`;
       }
     }
 
@@ -680,7 +697,7 @@
 
         if (!checkout || !checkout.items || checkout.items.length === 0) {
             orderContainer.innerHTML = "<div class='error'>No items found for payment.</div>";
-            document.getElementById("payBtn").disabled = true;
+            document.getElementById("placeOrderBtn").disabled = true;
             return;
         }
 
@@ -701,9 +718,9 @@
             
             orderHTML += `
                 <div class="order-item">
-                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/120?text=Image+Not+Found'">
+                    <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" onerror="this.src='/assets/placeholder.svg'">
                     <div class="details">
-                        <h2>${item.name}</h2>
+                        <h2>${escapeHTML(item.name)}</h2>
                         <p><strong>Price:</strong> ₹${item.price}</p>
                         <p><strong>Quantity:</strong> ${item.quantity}</p>
                         
@@ -727,7 +744,7 @@
                             ${item.custom_requirements ? `
                                 <div class="customization-section">
                                     <h4>📝 Custom Requirements</h4>
-                                    <p>${item.custom_requirements}</p>
+                                    <p>${escapeHTML(item.custom_requirements)}</p>
                                 </div>
                             ` : ''}
                         </div>
@@ -739,56 +756,6 @@
         });
 
         orderContainer.innerHTML = orderHTML;
-    }
-
-    // Handle payment process
-    function handlePayment() {
-      if (!checkout || !currentUser) return;
-
-      console.log("💳 Starting payment process...");
-
-      const upiID = "dharneeshdragons@okhdfcbank";
-      const payeeName = "Fine Graphics";
-      const upiLink = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(payeeName)}&am=${total}&cu=INR`;
-
-      // Generate and display QR code
-      const qrContainer = document.getElementById("qrcode");
-      qrContainer.innerHTML = "<div class='loading'>Generating QR Code...</div>";
-
-      QRCode.toDataURL(upiLink, { 
-        width: 220,
-        margin: 2,
-        color: {
-          dark: '#000000',
-          light: '#FFFFFF'
-        }
-      }, function (err, url) {
-        if (err) {
-          qrContainer.innerHTML = "<div class='error'>Failed to generate QR code</div>";
-          console.error("QR Code Error:", err);
-          return;
-        }
-
-        qrContainer.innerHTML = `
-          <h3>📱 Scan QR Code to Pay</h3>
-          <img src="${url}" alt="UPI Payment QR Code">
-          <p><strong>Amount:</strong> ₹${total.toFixed(2)}</p>
-          <p><strong>Includes 18% GST:</strong> ₹${tax.toFixed(2)}</p>
-          <p><em>After payment, click "I Have Paid" below</em></p>
-        `;
-
-        console.log("✅ QR Code generated successfully");
-      });
-
-      // Show "I Have Paid" button
-      document.getElementById("paidBtn").style.display = "block";
-      document.getElementById("payBtn").style.display = "none";
-      
-      // Try to open UPI app (mobile devices)
-      setTimeout(() => {
-        console.log("📱 Attempting to open UPI app...");
-        window.location.href = upiLink;
-      }, 1000);
     }
 
     // Handle order confirmation
@@ -803,11 +770,11 @@
             }
 
             const username = currentUser.username || currentUser.email;
-            const paidBtn = document.getElementById("paidBtn");
+            const placeOrderBtn = document.getElementById("placeOrderBtn");
             const successBox = document.getElementById("successBox");
 
-            paidBtn.disabled = true;
-            paidBtn.textContent = "💾 Saving Order...";
+            placeOrderBtn.disabled = true;
+            placeOrderBtn.textContent = "Placing your order...";
 
             // Build the order data with all customization details
             const orderData = {
@@ -843,14 +810,10 @@
                 tax: tax,
                 total: total,
                 shipping: checkout.shipping || {},
-                orderDate: new Date().toISOString(),
-                status: "confirmed"
+                payment_method: "Cash on Delivery"
             };
 
             console.log("📦 Sending order to backend:", orderData);
-
-            // Remove purchased items from cart FIRST
-            await removePurchasedItemsFromCart();
 
             const response = await fetch("/saveOrder", {
                 method: "POST",
@@ -865,15 +828,18 @@
             if (result.success) {
                 console.log("✅ Order saved successfully. Showing success message...");
 
-                // Show success box
+                // Only now that the order exists, take the items out of the cart
+                await removePurchasedItemsFromCart();
+
+                placeOrderBtn.style.display = "none";
                 successBox.style.display = "block";
                 successBox.classList.add("success-animation");
                 successBox.innerHTML = `
                     <div class="success-animation">
-                        ✅ <strong>Payment Successful!</strong><br>
-                        📦 Order ID: ${result.orderId || 'N/A'}<br>
-                        🛒 Items removed from cart<br>
-                        🔄 Redirecting to orders page...
+                        ✅ <strong>Order placed!</strong><br>
+                        📦 Order ID: ${escapeHTML(result.orderId || result.order_id || 'N/A')}<br>
+                        💵 Pay ₹${Number(result.total || total).toFixed(2)} in cash on delivery<br>
+                        🔄 Taking you to your orders...
                     </div>
                 `;
 
@@ -884,20 +850,20 @@
                 setTimeout(() => {
                     console.log("➡️ Redirecting to orders page...");
                     window.location.href = "orders.html";
-                }, 2000);
+                }, 3500);
             } else {
                 console.error("❌ Backend returned error:", result.message);
-                showError("Failed to save order: " + (result.message || "Unknown error"));
-                paidBtn.disabled = false;
-                paidBtn.textContent = "✅ CASH ON DELIVERY";
+                showError("Couldn't place your order: " + escapeHTML(result.message || "Unknown error"));
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.textContent = "Place Order (Cash on Delivery)";
             }
 
         } catch (error) {
             console.error("💥 Error during handleOrderSave:", error);
-            showError("Error saving order: " + error.message);
-            const paidBtn = document.getElementById("paidBtn");
-            paidBtn.disabled = false;
-            paidBtn.textContent = "✅ CASH ON DELIVERY";
+            showError("Couldn't place your order. Please check your internet connection and try again.");
+            const placeOrderBtn = document.getElementById("placeOrderBtn");
+            placeOrderBtn.disabled = false;
+            placeOrderBtn.textContent = "Place Order (Cash on Delivery)";
         }
     }
 
@@ -1007,7 +973,7 @@
 
     // Add some console styling for better debugging
     console.log('%c🎨 Fine Graphics Payment System', 'color: #007bff; font-size: 16px; font-weight: bold;');
-    console.log('%c✅ Payment processing active', 'color: #28a745;');
+    console.log('%c✅ Cash on Delivery checkout', 'color: #28a745;');
   </script>
 </body>
 </html><script>

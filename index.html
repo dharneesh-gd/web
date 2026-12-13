@@ -3,7 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fine Graphics - Premium Design Services</title>
+    <title>Fine Graphics - Custom Printed T-Shirts in Tirupur</title>
+    <meta name="description" content="Pick a design, choose your T-shirt colour, size and print placement, and pay cash on delivery. Custom T-shirt printing by Fine Graphics, Tirupur.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Fine Graphics - Custom Printed T-Shirts in Tirupur">
+    <meta property="og:description" content="Pick a design, choose your T-shirt colour, size and print placement, and pay cash on delivery. Custom T-shirt printing by Fine Graphics, Tirupur.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Fine Graphics - Custom Printed T-Shirts in Tirupur">
+    <meta name="twitter:description" content="Pick a design, choose your T-shirt colour, size and print placement, and pay cash on delivery. Custom T-shirt printing by Fine Graphics, Tirupur.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="canonical" href="%SITE_URL%">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
 
     <style>
         /* fix the ui suitable for mobile*/
@@ -2103,7 +2122,7 @@ footer {
             } else {
                 profilePicBase64 = "";
                 // Reset to current user's profile pic or default
-                preview.src = currentUser?.profile_pic || 'https://via.placeholder.com/150?text=No+Image';
+                preview.src = currentUser?.profile_pic || '/assets/placeholder.svg';
                 hideRemoveProfilePicButton();
             }
         }
@@ -2138,7 +2157,7 @@ footer {
             profilePicBase64 = "";
             
             // Set to default avatar
-            preview.src = 'https://via.placeholder.com/150?text=No+Image';
+            preview.src = '/assets/placeholder.svg';
             
             hideRemoveProfilePicButton();
             showNotification('Profile picture removed', 'remove');
@@ -2279,7 +2298,7 @@ footer {
             designsArray.forEach(design => {
                 const imageSrc = design.image_data ? 
                     `data:${design.image_type};base64,${design.image_data}` : 
-                    'https://via.placeholder.com/300x200?text=No+Image';
+                    '/assets/placeholder.svg';
                 
                 const isInCart = cart.some(item => item.name === design.name);
                 const isInWishlist = wishlist.some(item => item.name === design.name);
@@ -3039,7 +3058,7 @@ document.addEventListener('click', function(event) {
                             <a href="javascript:void(0);" onclick="toggleProfileMenu()" style="color: white; text-decoration: none;">👤 Profile</a>
                             <div class="profile-dropdown-menu" id="profileDropdownMenu">
                                 <div class="profile-header">
-                                    <img src="${currentUser.profile_pic || 'https://via.placeholder.com/80'}" alt="Profile" class="profile-avatar">
+                                    <img src="${currentUser.profile_pic || '/assets/placeholder.svg'}" alt="Profile" class="profile-avatar">
                                     <h4 class="profile-username">${currentUser.username}</h4>
                                     <p class="profile-email">${currentUser.email || 'No email'}</p>
                                 </div>
@@ -3291,7 +3310,7 @@ document.addEventListener('click', function(event) {
                 // Get main image from currentPreviewDesign
                 const mainImageSrc = currentPreviewDesign.image_data ? 
                     `data:${currentPreviewDesign.image_type};base64,${currentPreviewDesign.image_data}` : 
-                    'https://via.placeholder.com/600x400?text=No+Image';
+                    '/assets/placeholder.svg';
                 
                 // Set main image
                 mainImageElem.src = mainImageSrc;
@@ -3325,7 +3344,7 @@ document.addEventListener('click', function(event) {
                 // Fallback to just the main image
                 const mainImageSrc = currentPreviewDesign.image_data ? 
                     `data:${currentPreviewDesign.image_type};base64,${currentPreviewDesign.image_data}` : 
-                    'https://via.placeholder.com/600x400?text=No+Image';
+                    '/assets/placeholder.svg';
                 document.getElementById('previewImage').src = mainImageSrc;
             }
         }

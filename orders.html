@@ -4,6 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Orders - Fine Graphics</title>
+    <meta name="description" content="Track your Fine Graphics orders.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="My Orders - Fine Graphics">
+    <meta property="og:description" content="Track your Fine Graphics orders.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%orders.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="My Orders - Fine Graphics">
+    <meta name="twitter:description" content="Track your Fine Graphics orders.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
     <!-- Cache buster to force reload -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -765,6 +783,7 @@ function renderOrders(orders) {
                         <div style="margin-bottom:0.5rem; font-size:0.9rem; color:#666;">
                             <div>Subtotal: ₹${orderSubtotal.toFixed(2)}</div>
                             <div>GST (18%): ₹${orderTax.toFixed(2)}</div>
+                            <div>💵 ${escapeHTML(order.payment_method || 'Cash on Delivery')}${order.payment_status ? ' &middot; ' + escapeHTML(order.payment_status) : ''}</div>
                         </div>
                         <div class="order-total">Total: ₹${orderTotal.toFixed(2)}</div>
                     </div>
@@ -782,7 +801,7 @@ function renderOrderItem(item) {
     const itemName = item.name || item.design_name || 'Unknown Design';
     const itemPrice = Number(item.price) || 0;
     const itemQuantity = Number(item.quantity) || 1;
-    const itemImage = item.image || item.image_url || 'https://via.placeholder.com/80?text=No+Image';
+    const itemImage = item.image || item.image_url || '/assets/placeholder.svg';
     const itemTotal = +(itemPrice * itemQuantity);
 
     // All customization fields
@@ -842,7 +861,7 @@ function renderOrderItem(item) {
 
     return `
         <div class="order-item">
-            <img class="order-item-image" src="${itemImage}" alt="${itemName}" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
+            <img class="order-item-image" src="${itemImage}" alt="${itemName}" onerror="this.src='/assets/placeholder.svg'">
             <div class="order-item-details">
                 <h5>${itemName}</h5>
                 <p>Price: ₹${itemPrice.toFixed(2)}</p>
@@ -926,53 +945,6 @@ function showNoOrders() {
                 `;
             } catch (error) {
                 alert('Debug failed: ' + error.message);
-            }
-        }
-
-        // Test order creation
-        async function testOrderCreation() {
-            try {
-                if (!currentUser) {
-                    alert('Please login first');
-                    return;
-                }
-
-                const testOrder = {
-                    username: currentUser.username,
-                    items: [
-                        {
-                            name: "Test Design",
-                            price: 100.00,
-                            quantity: 1,
-                            image: "https://via.placeholder.com/80",
-                            placement_position: "MIDDLE",
-                            design_side: "front",
-                            design_width: 10,
-                            design_height: 10,
-                            custom_requirements: "Test order for debugging"
-                        }
-                    ]
-                };
-
-                const response = await fetch("/saveOrder", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(testOrder)
-                });
-
-                const result = await response.json();
-                
-                if (result.success) {
-                    alert(`Test order created successfully!\nOrder ID: ${result.order_id}`);
-                    // Reload orders
-                    await loadOrders();
-                } else {
-                    alert(`Failed to create test order: ${result.message}`);
-                }
-            } catch (error) {
-                alert('Test order creation failed: ' + error.message);
             }
         }
 

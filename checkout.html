@@ -4,6 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - Fine Graphics</title>
+    <meta name="description" content="Checkout - delivery details for your Fine Graphics order.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Checkout - Fine Graphics">
+    <meta property="og:description" content="Checkout - delivery details for your Fine Graphics order.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%checkout.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Checkout - Fine Graphics">
+    <meta name="twitter:description" content="Checkout - delivery details for your Fine Graphics order.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
     
     <style>
         * {
@@ -510,6 +528,7 @@
 
         .place-order-btn {
             width: 100%;
+            white-space: nowrap;
             background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
             color: white;
             border: none;
@@ -845,31 +864,32 @@
                         <div class="form-group">
                             <label for="fullName">Full Name *</label>
                             <input type="text" id="fullName" class="form-control" required 
-                                   value="${currentUser.fname} ${currentUser.lname}">
+                                   value="${escapeHTML(currentUser.fname + ' ' + currentUser.lname)}">
                         </div>
                         
                         <div class="form-group">
                             <label for="email">Email Address *</label>
                             <input type="email" id="email" class="form-control" required 
-                                   value="${currentUser.email}">
+                                   value="${escapeHTML(currentUser.email)}">
                         </div>
                         
                         <div class="form-group">
                             <label for="phone">Phone Number *</label>
-                            <input type="tel" id="phone" class="form-control" required 
-                                   value="${currentUser.mobile || ''}">
+                            <input type="tel" id="phone" class="form-control" required
+                                   pattern="^\\+?[0-9][0-9 \\-]{8,16}[0-9]$" title="Enter a valid mobile number"
+                                   value="${escapeHTML(currentUser.mobile || '')}">
                         </div>
                         
                         <div class="form-group">
                             <label for="address">Shipping Address *</label>
-                            <textarea id="address" class="form-control" rows="3" required>${currentUser.address || ''}</textarea>
+                            <textarea id="address" class="form-control" rows="3" required minlength="8">${escapeHTML(currentUser.address || '')}</textarea>
                         </div>
                         
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="district">District *</label>
                                 <input type="text" id="district" class="form-control" required 
-                                       value="${currentUser.district || ''}">
+                                       value="${escapeHTML(currentUser.district || '')}">
                             </div>
                             
                             <div class="form-group">
@@ -894,9 +914,9 @@
                                 <div class="order-item">
                                     <div class="item-info">
                                         <img src="${item.image}" alt="${item.name}" class="item-image" 
-                                             onerror="this.src='https://via.placeholder.com/60?text=No+Image'">
+                                             onerror="this.src='/assets/placeholder.svg'">
                                         <div class="item-details">
-                                            <h4>${item.name}</h4>
+                                            <h4>${escapeHTML(item.name)}</h4>
                                             <div class="item-price">₹${item.price.toFixed(2)}</div>
                                             <div class="item-quantity">Qty: ${item.quantity}</div>
                                             <div class="customization-details">
@@ -907,7 +927,7 @@
                                                 ${item.design_side ? `<small><strong>Design Side:</strong> ${item.design_side}</small>` : ''}
                                                 ${item.placement_position ? `<small><strong>Position:</strong> ${item.placement_position}</small>` : ''}
                                                 ${item.design_width > 0 ? `<small><strong>Design Size:</strong> ${item.design_width}cm × ${item.design_height}cm</small>` : ''}
-                                                ${item.custom_requirements ? `<small><strong>Requirements:</strong> ${item.custom_requirements}</small>` : ''}
+                                                ${item.custom_requirements ? `<small><strong>Requirements:</strong> ${escapeHTML(item.custom_requirements)}</small>` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -938,9 +958,14 @@
                         <span>Total:</span>
                         <span>₹${total.toFixed(2)}</span>
                     </div>
+
+                    <div class="summary-line">
+                        <span>Payment:</span>
+                        <span>💵 Cash on Delivery</span>
+                    </div>
                     
                     <button class="place-order-btn" onclick="placeOrder()">
-                        Place Order - ₹${total.toFixed(2)}
+                        Continue - ₹${total.toFixed(2)}
                     </button>
                 </div>
             `;
@@ -1045,7 +1070,7 @@
             if (currentUser) {
                 authButtons.innerHTML = `
                     <div class="user-info">
-                        <img src="${currentUser.profile_pic || 'https://via.placeholder.com/40'}" 
+                        <img src="${currentUser.profile_pic || '/assets/placeholder.svg'}" 
                              alt="Profile" class="user-avatar">
                         <span class="user-name">${currentUser.username}</span>
                         <button class="btn btn-login" onclick="logout()">Logout</button>

@@ -1,8 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
+    <title>Create Account - Fine Graphics</title>
+    <meta name="description" content="Create a Fine Graphics account to order custom printed T-shirts.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Create Account - Fine Graphics">
+    <meta property="og:description" content="Create a Fine Graphics account to order custom printed T-shirts.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%register.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Create Account - Fine Graphics">
+    <meta name="twitter:description" content="Create a Fine Graphics account to order custom printed T-shirts.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -209,8 +228,8 @@
         <input type="text" id="fname" placeholder="First Name" required>
         <input type="text" id="lname" placeholder="Last Name" required>
         <input type="email" id="email" placeholder="Email" required>
-        <input type="text" id="username" placeholder="Username" required>
-        <input type="password" id="password" placeholder="Password" required>
+        <input type="text" id="username" placeholder="Username (letters, numbers, . _ -)" autocomplete="username" required>
+        <input type="password" id="password" placeholder="Password (min 8 characters)" minlength="8" autocomplete="new-password" required>
         <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
         <button onclick="register()">Register</button>
         <p>Already have an account? <a href="login.html">Login here</a></p>
@@ -228,6 +247,11 @@
             // Basic validation
             if (!fname || !lname || !email || !username || !password) {
                 alert("All fields are required!");
+                return;
+            }
+
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters.');
                 return;
             }
 
@@ -261,7 +285,7 @@
                 }
             } catch (error) {
                 console.error("Registration error:", error);
-                alert("Error connecting to server. Make sure the Flask server is running.");
+                alert("Couldn't reach the server. Please check your internet connection and try again.");
             }
         }
     </script>

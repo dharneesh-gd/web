@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Update Profile - Fine Graphics</title>
+    <meta name="description" content="Update your Fine Graphics profile and delivery address.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Update Profile - Fine Graphics">
+    <meta property="og:description" content="Update your Fine Graphics profile and delivery address.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%profile.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Update Profile - Fine Graphics">
+    <meta name="twitter:description" content="Update your Fine Graphics profile and delivery address.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
   <script>
     // Force desktop view only on mobile devices
     if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
@@ -138,7 +156,7 @@
     
     <!-- Profile Picture Section -->
     <div style="text-align: center;">
-      <img id="previewPic" src="https://via.placeholder.com/120" alt="Profile Preview" class="profile-preview">
+      <img id="previewPic" src="/assets/placeholder.svg" alt="Profile Preview" class="profile-preview">
       <div class="file-input-container">
         <input type="file" id="profilePicInput" accept="image/*">
         <div class="field-note">Click to upload profile picture (Max: 2MB)</div>
@@ -232,7 +250,7 @@
           new Date(currentUser.created_at).toLocaleDateString() : 'Recently';
         
         // Set profile picture
-        if (currentUser.profile_pic && currentUser.profile_pic !== "https://via.placeholder.com/80") {
+        if (currentUser.profile_pic && currentUser.profile_pic !== "/assets/placeholder.svg") {
           document.getElementById("previewPic").src = currentUser.profile_pic;
           profilePicBase64 = currentUser.profile_pic;
         }

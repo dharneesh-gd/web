@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel - Fine Graphics</title>
+    <meta name="description" content="Fine Graphics admin panel.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fine Graphics">
+    <meta property="og:title" content="Admin Panel - Fine Graphics">
+    <meta property="og:description" content="Fine Graphics admin panel.">
+    <meta property="og:image" content="%SITE_URL%assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="%SITE_URL%admin.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Admin Panel - Fine Graphics">
+    <meta name="twitter:description" content="Fine Graphics admin panel.">
+    <meta name="twitter:image" content="%SITE_URL%assets/og-image.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script src="/assets/site.js"></script>
   
   <style>
     * {
@@ -711,6 +729,8 @@
 .status-pending { background: #fff3cd; color: #856404; }
 .status-processing { background: #cce7ff; color: #004085; }
 .status-completed { background: #d4edda; color: #155724; }
+.status-shipped { background: #e0dcff; color: #3d2a8a; }
+.status-cancelled { background: #f1e4e4; color: #7a2e2e; }
 
     /* Tables */
     .data-table {
@@ -1412,6 +1432,8 @@
               <option value="Processing">🔄 Processing</option>
               <option value="Completed">✅ Completed</option>
               <option value="Ordered">📥 Ordered</option>
+              <option value="Shipped">🚚 Shipped</option>
+              <option value="Cancelled">✖ Cancelled</option>
             </select>
             <button class="nav-btn" onclick="loadOrdersData()" style="background: #17a2b8;">🔄 Refresh</button>
           </div>
@@ -1629,7 +1651,7 @@
       const adminUser = JSON.parse(localStorage.getItem("adminUser") || "{}");
       console.log("🔍 Checking admin access:", adminUser);
       
-      if (!adminUser.username || adminUser.username !== "admin") {
+      if (!adminUser.username || !adminUser.is_admin) {
         console.log("❌ Admin access denied");
         // Show login required message and hide content
         document.getElementById('loginRequired').style.display = 'block';
@@ -2824,7 +2846,7 @@ function renderDesignsGrid(designs) {
     designs.forEach(design => {
         const mainImage = design.images && design.images.length > 0 ? 
             `data:${design.images[0].type};base64,${design.images[0].data}` : 
-            'https://via.placeholder.com/300x200?text=No+Image';
+            '/assets/placeholder.svg';
         
         // Generate tags HTML
         let tagsHTML = '';
@@ -3061,7 +3083,7 @@ async function loadRecentOrders() {
             <td>${order.username || 'Unknown User'}</td>
             <td>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <img src="${order.image_url || 'https://via.placeholder.com/40'}" 
+                <img src="${order.image_url || '/assets/placeholder.svg'}" 
                      alt="${order.design_name}" 
                      style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
                 <div>
@@ -3196,10 +3218,10 @@ async function loadOrdersData() {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;">
               <!-- Order Image -->
               <div style="flex-shrink: 0;">
-                <img src="${order.image_url || 'https://via.placeholder.com/80'}" 
+                <img src="${order.image_url || '/assets/placeholder.svg'}" 
                      alt="${order.design_name}" 
                      style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #e9ecef; cursor: pointer;"
-                     onclick="viewFullImage('${order.image_url || 'https://via.placeholder.com/80'}', '${order.design_name.replace(/'/g, "\\'")}')">
+                     onclick="viewFullImage('${order.image_url || '/assets/placeholder.svg'}', '${order.design_name.replace(/'/g, "\\'")}')">
               </div>
               
               <!-- Order Details -->
@@ -3226,6 +3248,18 @@ async function loadOrdersData() {
                   </div>
                 </div>
                 
+                <!-- DELIVERY & CASH ON DELIVERY DETAILS -->
+                <div style="margin: 10px 0; padding: 10px 12px; background: #f6f4ff; border-radius: 8px; font-size: 13px; color: #3d3a52; line-height: 1.5;">
+                  <div><strong>🧾 Order:</strong> ${escapeHTML(order.order_id || '#' + order.id)} &middot;
+                       <strong>💵 ${escapeHTML(order.payment_method || 'Cash on Delivery')}</strong>
+                       ${order.payment_status ? `(${escapeHTML(order.payment_status)})` : ''}
+                       ${order.total ? `&middot; Order total ₹${Number(order.total).toFixed(2)}` : ''}</div>
+                  ${order.shipping_address ? `
+                  <div><strong>🚚 Deliver to:</strong> ${escapeHTML(order.shipping_name)} &middot; 📞 ${escapeHTML(order.shipping_phone)}</div>
+                  <div>${escapeHTML(order.shipping_address)}, ${escapeHTML(order.shipping_district)}, ${escapeHTML(order.shipping_country || 'India')}</div>
+                  ` : `<div style="color:#8a6d3b;">No delivery address saved with this order.</div>`}
+                </div>
+
                 <!-- CUSTOMIZATION DETAILS - ENHANCED WITH NEW FIELDS -->
                 <div class="customization-info" style="margin: 15px 0;">
                   <div style="font-size: 12px; font-weight: bold; color: #495057; margin-bottom: 8px; text-align: center;">
@@ -3284,7 +3318,7 @@ async function loadOrdersData() {
                   ${order.custom_requirements ? `
                     <div style="text-align: center;">
                       <div style="font-size: 11px; color: #666; background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin-top: 8px; display: inline-block;">
-                        <strong>📝 Requirements:</strong> ${order.custom_requirements}
+                        <strong>📝 Requirements:</strong> ${escapeHTML(order.custom_requirements)}
                       </div>
                     </div>
                   ` : `
@@ -3304,7 +3338,9 @@ async function loadOrdersData() {
                       <option value="Ordered" ${order.status === 'Ordered' ? 'selected' : ''}>📥 Ordered</option>
                       <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
                       <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>🔄 Processing</option>
-                      <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>✅ Completed</option>
+                      <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>🚚 Shipped</option>
+                      <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>✅ Completed (cash collected)</option>
+                      <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>✖ Cancelled</option>
                     </select>
                     <span class="status-badge ${statusClass}" style="font-size: 11px;">
                       ${order.status || 'Pending'}
@@ -3649,12 +3685,6 @@ async function viewCustomerDetails(username) {
           <div>${userData.username || 'N/A'}</div>
         </div>
         <div class="detail-item">
-          <label>Password</label>
-          <div style="font-family: monospace; background: #f8f9fa; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
-            ${userData.password || 'N/A'}
-          </div>
-        </div>
-        <div class="detail-item">
           <label>Mobile Number</label>
           <div>${userData.mobile || 'N/A'}</div>
         </div>
@@ -3792,10 +3822,10 @@ async function viewCustomerOrders(username) {
                         
                         ordersHTML += `
                             <div class="order-item" style="display: flex; align-items: flex-start; padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
-                                <img src="${item.image || 'https://via.placeholder.com/80'}" 
+                                <img src="${item.image || '/assets/placeholder.svg'}" 
                                      alt="${item.name}" 
                                      style="width: 80px; height: 80px; object-fit: cover; border-radius: 6px; margin-right: 15px; cursor: pointer;"
-                                     onclick="viewFullImage('${item.image || 'https://via.placeholder.com/80'}', '${item.name.replace(/'/g, "\\'")}')">
+                                     onclick="viewFullImage('${item.image || '/assets/placeholder.svg'}', '${item.name.replace(/'/g, "\\'")}')">
                                 <div style="flex: 1;">
                                     <h5 style="margin: 0 0 8px 0; color: #343a40; font-size: 16px;">${item.name}</h5>
                                     <div style="display: grid; grid-template-columns: auto auto; gap: 10px; margin-bottom: 10px;">
