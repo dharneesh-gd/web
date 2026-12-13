@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
   <style>
     body { font-family: Arial; background: #f9f9f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
     .form-box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); width: 350px; }
@@ -80,20 +81,25 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
   </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
+<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
   <div class="form-box">
     <h2>Login</h2>
     <div class="alert">Welcome back! Please login to continue.</div>
     
-    <input type="text" id="username" placeholder="Username" required>
-    <input type="password" id="password" placeholder="Password" required>
+    <input type="text" id="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go" required>
     
     <button onclick="login()">Login</button>
     <p>Don't have an account? <a href="register.html">Register</a></p>
   </div>
 
   <script>
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing && (e.target.id === 'username' || e.target.id === 'password')) login();
+  });
   async function login() {
     let username = document.getElementById("username").value.trim();
     let password = document.getElementById("password").value;

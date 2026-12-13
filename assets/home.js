@@ -28,57 +28,59 @@
     }).catch(function () { /* keep the built-in text */ });
   }
 
-  // ---------------- Hero shirt mock-up ----------------
-  var heroIndex = 0;
-  var heroTimer = null;
-  var userPicked = false;
-
-  function setHeroColor(index) {
-    heroIndex = index;
-    var c = SHIRT_COLORS[index];
-    var visual = document.getElementById('heroShirt');
-    if (visual) visual.style.setProperty('--shirt-color', c.hex);
-    document.querySelectorAll('.hero-swatch').forEach(function (b, i) {
-      b.setAttribute('aria-pressed', i === index ? 'true' : 'false');
-    });
-    // Light shirts need a dark fallback logo
-    var fb = document.querySelector('.hero-print-fallback');
-    if (fb) fb.style.color = (c.value === 'white' || c.value === 'yellow') ? '#4b2f8f' : '#ffd700';
+  // ---------------- Best sellers, moving ----------------
+  function bsCard(d) {
+    var a = document.createElement('a');
+    a.className = 'bs-card';
+    a.href = 'design.html?design=' + Number(d.id);
+    var tile = document.createElement('span');
+    tile.className = 'bs-tile';
+    var img = document.createElement('img');
+    img.alt = d.name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = d.image_url;
+    tile.appendChild(img);
+    var name = document.createElement('span');
+    name.className = 'bs-name';
+    name.textContent = d.name;
+    var meta = document.createElement('span');
+    meta.className = 'bs-meta';
+    meta.textContent = d.rating ? '★ ' + Number(d.rating).toFixed(1) : (d.category || 'Customize it');
+    a.appendChild(tile); a.appendChild(name); a.appendChild(meta);
+    return a;
   }
 
-  function buildHeroSwatches() {
-    var box = document.getElementById('heroSwatches');
-    if (!box) return;
-    SHIRT_COLORS.forEach(function (c, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'hero-swatch';
-      b.style.setProperty('--swatch', c.hex);
-      b.setAttribute('aria-label', 'Show ' + c.name + ' T-shirt');
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () { userPicked = true; stopCycle(); setHeroColor(i); });
-      box.appendChild(b);
-    });
-    setHeroColor(0);
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) heroTimer = setInterval(function () {
-      if (!userPicked && !document.hidden) setHeroColor((heroIndex + 1) % SHIRT_COLORS.length);
-    }, 2600);
+  function buildLane(items, dir) {
+    var lane = document.createElement('div');
+    lane.className = 'bs-lane bs-' + dir;
+    var track = document.createElement('div');
+    track.className = 'bs-track';
+    // two copies back to back so the loop never shows a gap
+    for (var copy = 0; copy < 2; copy++) {
+      items.forEach(function (d) {
+        var c = bsCard(d);
+        if (copy) { c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; }
+        track.appendChild(c);
+      });
+    }
+    track.style.setProperty('--bs-duration', Math.max(18, items.length * 5) + 's');
+    lane.appendChild(track);
+    return lane;
   }
-  function stopCycle() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
 
-  // Show the newest design on the hero shirt. The image is loaded off-screen
-  // first and only swapped in once ready, so nothing flashes.
-  window.setHeroDesign = function (designs) {
-    var img = document.getElementById('heroPrint');
-    if (!img || !designs || !designs.length) return;
-    var d = designs.find(function (x) { return x.image_data && x.image_type; });
-    if (!d) return;
-    var src = 'data:' + d.image_type + ';base64,' + d.image_data;
-    var pre = new Image();
-    pre.onload = function () { img.src = src; img.alt = ''; img.classList.add('is-ready'); };
-    pre.src = src;
-  };
+  function loadBestSellers() {
+    var lanes = document.getElementById('bsLanes');
+    if (!lanes) return;
+    fetch('/getBestSellers').then(function (r) { return r.json(); }).then(function (res) {
+      var items = (res && res.designs) || [];
+      if (!items.length) { document.getElementById('bestsellers').hidden = true; return; }
+      while (items.length < 6) items = items.concat(items);   // enough cards to fill the lane
+      var half = Math.ceil(items.length / 2);
+      lanes.appendChild(buildLane(items.slice(0, half), 'a'));
+      lanes.appendChild(buildLane(items.slice(half).concat(items.slice(0, 1)), 'b'));
+    }).catch(function () { document.getElementById('bestsellers').hidden = true; });
+  }
 
   // ---------------- Colour swatches in the customize form ----------------
   window.setTshirtColor = function (value) {
@@ -119,7 +121,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     loadHeroSettings();
-    buildHeroSwatches();
+    loadBestSellers();
     buildColorSwatches();
   });
 })();

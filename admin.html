@@ -3383,6 +3383,11 @@ async function loadOrdersData() {
                         <strong>📐 Size:</strong> ${order.design_width}cm × ${order.design_height}cm
                       </div>
                     ` : ''}
+                    ${order.second_design_name ? `
+                      <div style="font-size: 11px; color: #666; background: #fff0f6; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #b3365b;">
+                        <strong>🔁 Other side:</strong> ${escapeHTML(order.second_design_name)} · ${Number(order.second_design_width)}cm × ${Number(order.second_design_height)}cm
+                      </div>
+                    ` : ''}
                   </div>
                   
                   <!-- Custom Requirements -->
@@ -3442,7 +3447,7 @@ async function loadOrdersData() {
       filteredOrders.forEach(o => { window.adminOrdersById[o.id] = o; });
       container.querySelectorAll('.order-shirt-preview').forEach(box => {
         const o = window.adminOrdersById[box.dataset.row];
-        if (o && window.FGShirt) FGShirt.mini(box, o, o.image_url, 110);
+        if (o && window.FGShirt) FGShirt.minis(box, o, o.image_url, o.second_image_url, 110);
       });
     } else {
       container.innerHTML = `
@@ -4294,13 +4299,20 @@ function openOrderPreview(rowId) {
   card.appendChild(title);
   const holder = document.createElement('div');
   holder.style.cssText = 'display:flex;justify-content:center;';
-  FGShirt.mini(holder, o, o.image_url, 340);
+  FGShirt.minis(holder, o, o.image_url, o.second_image_url, 340);
   card.appendChild(holder);
   const link = document.createElement('a');
   link.textContent = '⬇ Download print file';
   link.href = o.image_url; link.download = (o.order_id || 'order') + '-print.png';
   link.style.cssText = 'display:inline-block;margin-top:12px;font-weight:600;';
   card.appendChild(link);
+  if (o.second_image_url) {
+    const l2 = document.createElement('a');
+    l2.textContent = '⬇ Download other side';
+    l2.href = o.second_image_url; l2.download = (o.order_id || 'order') + '-print-side2.png';
+    l2.style.cssText = 'display:inline-block;margin:12px 0 0 14px;font-weight:600;';
+    card.appendChild(l2);
+  }
   wrap.appendChild(card);
   wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
   document.body.appendChild(wrap);
@@ -4351,7 +4363,8 @@ async function loadCustomRequests() {
             · <a href="https://wa.me/${waNumber(r.shipping_phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
           <div>🏠 ${escapeHTML(r.shipping_address)}, ${escapeHTML(r.shipping_district)}</div>
           <div>👕 ${Number(r.quantity)} × ${escapeHTML(r.tshirt_color)} ${escapeHTML(r.tshirt_size)} ${escapeHTML(r.tshirt_type)} (${escapeHTML(r.gender)}) ·
-               ${Number(r.design_width)}×${Number(r.design_height)} cm on ${escapeHTML(r.design_side)}</div>
+               ${Number(r.design_width)}×${Number(r.design_height)} cm on ${escapeHTML(r.design_side)}
+               ${r.second_design_name ? ` + ${Number(r.second_design_width)}×${Number(r.second_design_height)} cm on the other side` : ''}</div>
           ${r.notes ? `<div>📝 ${escapeHTML(r.notes)}</div>` : ''}
           <div>💰 Estimate ₹${Number(r.estimated_price).toFixed(0)} · Sent ${escapeHTML(r.created_at)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center;">
@@ -4369,11 +4382,17 @@ async function loadCustomRequests() {
       </div>`; }).join('');
     box.querySelectorAll('.custom-shirt').forEach(el => {
       const r = window.customById[el.dataset.id];
-      FGShirt.mini(el, r, r.image, 130);
+      FGShirt.minis(el, r, r.image, r.second_image, 130);
       const a = document.createElement('a');
       a.href = r.image; a.download = r.request_id + '-artwork.png'; a.textContent = '⬇ Artwork';
       a.style.cssText = 'font-size:12px; font-weight:600;';
       el.appendChild(a);
+      if (r.second_image) {
+        const b2 = document.createElement('a');
+        b2.href = r.second_image; b2.download = r.request_id + '-artwork-side2.png'; b2.textContent = '⬇ Other side';
+        b2.style.cssText = 'font-size:12px; font-weight:600;';
+        el.appendChild(b2);
+      }
     });
   } catch (e) {
     box.innerHTML = '<p style="color:#b4472f;">Could not load custom requests.</p>';

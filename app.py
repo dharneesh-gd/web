@@ -33,6 +33,8 @@ SITE_URL          Public address, e.g. https://finegraphics.in (used in link pre
 """
 
 import base64
+import gzip
+import hashlib
 import logging
 import os
 import re
@@ -150,6 +152,10 @@ CUSTOMIZATION_COLUMNS = [
     ("back_position_x", "INTEGER DEFAULT 50"),
     ("back_position_y", "INTEGER DEFAULT 50"),
     ("back_rotation", "INTEGER DEFAULT 0"),
+    # A different design on the other side of the same T-shirt
+    ("second_design_name", "TEXT DEFAULT ''"),
+    ("second_design_width", "INTEGER DEFAULT 0"),
+    ("second_design_height", "INTEGER DEFAULT 0"),
 ]
 
 
@@ -167,7 +173,7 @@ def init_databases():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT, design_name TEXT, price REAL, quantity INTEGER, image_url TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
-        ensure_columns(conn, "user_cart", CUSTOMIZATION_COLUMNS)
+        ensure_columns(conn, "user_cart", CUSTOMIZATION_COLUMNS + [("second_image", "TEXT DEFAULT ''")])
         conn.execute("""CREATE TABLE IF NOT EXISTS user_wishlist (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT, design_name TEXT, price REAL, image_url TEXT,
@@ -201,6 +207,7 @@ def init_databases():
             ("courier", "TEXT DEFAULT ''"),
             ("tracking_number", "TEXT DEFAULT ''"),
             ("status_updated_at", "TEXT DEFAULT ''"),
+            ("second_image_url", "TEXT DEFAULT ''"),
         ])
         conn.execute("""CREATE TABLE IF NOT EXISTS custom_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -210,7 +217,7 @@ def init_databases():
             status TEXT DEFAULT 'Received', created_at TEXT, updated_at TEXT,
             shipping_name TEXT DEFAULT '', shipping_phone TEXT DEFAULT '',
             shipping_address TEXT DEFAULT '', shipping_district TEXT DEFAULT '')""")
-        ensure_columns(conn, "custom_requests", CUSTOMIZATION_COLUMNS)
+        ensure_columns(conn, "custom_requests", CUSTOMIZATION_COLUMNS + [("second_image_data", "TEXT DEFAULT ''")])
         conn.execute("""CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT, design_name TEXT, rating INTEGER, comment TEXT DEFAULT '',
@@ -296,6 +303,7 @@ EMAIL_RE = re.compile(r"^[^@\s<>\"'`]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}
 PHONE_RE = re.compile(r"^\+?[0-9][0-9 -]{8,16}[0-9]$")
 B64_RE = re.compile(r"^[A-Za-z0-9+/=\r\n]+$")
 DATA_IMAGE_RE = re.compile(r"^data:image/(png|jpeg|jpg|gif|webp);base64,([A-Za-z0-9+/=\r\n]+)$")
+LOCAL_IMAGE_RE = re.compile(r"^/designImage/\d+(\?v=[0-9a-f]{1,16})?$")
 HTTPS_URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+(/[^\s\"'<>`\\]*)?$")
 CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 UNSAFE_CHARS_RE = re.compile(r"[<>\"`\\]")
@@ -353,7 +361,7 @@ def clean_image_ref(value, max_len=4_000_000):
     value = value.strip()
     if len(value) > max_len:
         return ""
-    if DATA_IMAGE_RE.match(value) or HTTPS_URL_RE.match(value):
+    if DATA_IMAGE_RE.match(value) or HTTPS_URL_RE.match(value) or LOCAL_IMAGE_RE.match(value):
         return value
     return ""
 
@@ -414,11 +422,22 @@ def clean_customization(item):
         "back_position_x": to_int(item.get("back_position_x"), 50, 0, 100),
         "back_position_y": to_int(item.get("back_position_y"), 50, 0, 100),
         "back_rotation": to_int(item.get("back_rotation"), 0, -360, 360),
+        "second_design_name": clean_label(item.get("second_design_name", ""), 120),
+        "second_design_width": to_int(item.get("second_design_width"), 0, 0, MAX_DESIGN_CM),
+        "second_design_height": to_int(item.get("second_design_height"), 0, 0, MAX_DESIGN_CM),
     }
 
 
 def item_price(width, height):
     return float(width * height * PRICE_PER_SQ_CM)
+
+
+def both_sides_price(custom):
+    """Front and back are each priced by their own print size."""
+    price = item_price(custom["design_width"], custom["design_height"])
+    if custom.get("second_design_name") and custom["second_design_width"] and custom["second_design_height"]:
+        price += item_price(custom["second_design_width"], custom["second_design_height"])
+    return price
 
 
 # ==================== RATE LIMITING ====================
@@ -619,6 +638,27 @@ def security_headers(response):
     elif response.mimetype == "text/html":
         h["Cache-Control"] = "no-cache"
     h.pop("Server", None)
+    return compress(response)
+
+
+COMPRESSIBLE = {"text/html", "text/css", "text/plain", "application/json", "application/javascript",
+                "text/javascript", "image/svg+xml", "application/xml"}
+
+
+def compress(response):
+    """Gzip text responses: pages, scripts and data load several times faster on mobile data."""
+    if (response.status_code != 200 or response.mimetype not in COMPRESSIBLE
+            or "gzip" not in request.headers.get("Accept-Encoding", "").lower()
+            or "Content-Encoding" in response.headers):
+        return response
+    response.direct_passthrough = False
+    data = response.get_data()
+    if len(data) < 1024:
+        return response
+    response.set_data(gzip.compress(data, compresslevel=6))
+    response.headers["Content-Encoding"] = "gzip"
+    response.headers["Content-Length"] = str(len(response.get_data()))
+    response.vary.add("Accept-Encoding")
     return response
 
 
@@ -882,12 +922,13 @@ def clean_cart_item(item):
     if not isinstance(item, dict):
         raise BadInput("Invalid cart item.")
     custom = clean_customization(item)
-    price = item_price(custom["design_width"], custom["design_height"]) if custom["design_width"] and custom["design_height"] else 0.0
+    price = both_sides_price(custom) if custom["design_width"] and custom["design_height"] else 0.0
     return {
         "name": clean_label(item.get("name"), 120),
         "price": price,
         "quantity": to_int(item.get("quantity"), 1, 1, MAX_QTY),
         "image": clean_image_ref(item.get("image")),
+        "second_image": clean_image_ref(item.get("second_image")) if custom["second_design_name"] else "",
         **custom,
     }
 
@@ -905,7 +946,8 @@ def clean_wish_item(item):
 CART_FIELDS = ["placement_position", "design_side", "design_width", "design_height", "custom_requirements",
                "gender", "tshirt_color", "tshirt_size", "tshirt_type",
                "front_width", "front_height", "front_position_x", "front_position_y", "front_rotation",
-               "back_width", "back_height", "back_position_x", "back_position_y", "back_rotation"]
+               "back_width", "back_height", "back_position_x", "back_position_y", "back_rotation",
+               "second_design_name", "second_design_width", "second_design_height"]
 
 
 def write_cart(conn, username, items):
@@ -913,12 +955,13 @@ def write_cart(conn, username, items):
         raise BadInput(f"Cart can hold at most {MAX_CART_ITEMS} items.")
     cleaned = [clean_cart_item(i) for i in items]
     conn.execute("DELETE FROM user_cart WHERE username=?", (username,))
-    cols = ["username", "design_name", "price", "quantity", "image_url"] + CART_FIELDS
+    cols = ["username", "design_name", "price", "quantity", "image_url", "second_image"] + CART_FIELDS
     sql = f"INSERT INTO user_cart ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})"
     for c in cleaned:
         if not c["name"]:
             continue
-        conn.execute(sql, [username, c["name"], c["price"], c["quantity"], c["image"]] + [c[f] for f in CART_FIELDS])
+        conn.execute(sql, [username, c["name"], c["price"], c["quantity"], c["image"], c["second_image"]] +
+                     [c[f] for f in CART_FIELDS])
     return len(cleaned)
 
 
@@ -939,7 +982,7 @@ def read_cart(conn, username):
     out = []
     for r in rows:
         item = {"name": r["design_name"], "price": float(r["price"] or 0),
-                "quantity": r["quantity"] or 1, "image": r["image_url"] or ""}
+                "quantity": r["quantity"] or 1, "image": r["image_url"] or "", "second_image": r["second_image"] or ""}
         for f in CART_FIELDS:
             item[f] = r[f]
         out.append(item)
@@ -1076,7 +1119,13 @@ def get_wishlist(username):
 ORDER_ITEM_COLUMNS = ["order_id", "username", "design_name", "price", "quantity", "image_url",
                       "order_date", "status", "subtotal", "tax", "total", "payment_method", "payment_status",
                       "shipping_name", "shipping_email", "shipping_phone", "shipping_address",
-                      "shipping_district", "shipping_country"] + CART_FIELDS
+                      "shipping_district", "shipping_country", "second_image_url"] + CART_FIELDS
+
+
+def design_data_url(design):
+    if design["image_data"] and design["image_type"] in ALLOWED_IMAGE_TYPES:
+        return f"data:{design['image_type']};base64,{design['image_data']}"
+    return ""
 
 
 def find_design(conn, name):
@@ -1140,11 +1189,19 @@ def save_order():
             custom = clean_customization(raw)
             if custom["design_width"] < 1 or custom["design_height"] < 1:
                 return fail(f"Please choose a design size for '{name}' before ordering.")
-            price = item_price(custom["design_width"], custom["design_height"])
-            image = (f"data:{design['image_type']};base64,{design['image_data']}"
-                     if design["image_data"] and design["image_type"] in ALLOWED_IMAGE_TYPES else "")
+            second_image = ""
+            if custom["second_design_name"]:
+                second = find_design(dconn, custom["second_design_name"])
+                if not second:
+                    return fail(f"'{custom['second_design_name']}' (back design) is no longer available.")
+                if custom["second_design_width"] < 1 or custom["second_design_height"] < 1:
+                    return fail("Please choose a size for the second design.")
+                custom["second_design_name"] = second["name"]
+                second_image = design_data_url(second)
+            price = both_sides_price(custom)
             lines.append({"design_name": design["name"], "price": price,
-                          "quantity": to_int(raw.get("quantity"), 1, 1, MAX_QTY), "image_url": image, **custom})
+                          "quantity": to_int(raw.get("quantity"), 1, 1, MAX_QTY), "image_url": design_data_url(design),
+                          "second_image_url": second_image, **custom})
 
     subtotal = round(sum(l["price"] * l["quantity"] for l in lines), 2)
     tax = round(subtotal * GST_RATE, 2)
@@ -1169,7 +1226,8 @@ def save_order():
 
     log.info("COD order %s placed by %s: %d items, total %.2f", order_id, user, len(lines), total)
     notify_owner(f"New COD order {order_id}\n{shipping['shipping_name']} ({shipping['shipping_phone']})\n"
-                 + "\n".join(f"{l['quantity']} x {l['design_name']} ({l['tshirt_color']} {l['tshirt_size']})" for l in lines)
+                 + "\n".join(f"{l['quantity']} x {l['design_name']}" + (f" + {l['second_design_name']} on back"
+                              if l['second_design_name'] else "") + f" ({l['tshirt_color']} {l['tshirt_size']})" for l in lines)
                  + f"\n{shipping['shipping_district']}. Collect Rs {total:.0f}")
     return jsonify({"success": True, "message": f"Order saved with {len(lines)} items",
                     "order_id": order_id, "orderId": order_id, "saved_count": len(lines),
@@ -1178,7 +1236,8 @@ def save_order():
 
 def order_row_to_item(r):
     item = {"name": r["design_name"], "price": float(r["price"] or 0),
-            "quantity": int(r["quantity"] or 1), "image": r["image_url"] or ""}
+            "quantity": int(r["quantity"] or 1), "image": r["image_url"] or "",
+            "second_image": r["second_image_url"] or ""}
     for f in CART_FIELDS:
         item[f] = r[f]
     return item
@@ -1233,9 +1292,49 @@ def get_designs():
     summary = review_summary()
     return jsonify({"success": True, "designs": [{
         "id": r["id"], "name": r["name"], "tags": r["tags"] or "", "description": r["description"] or "",
-        "category": r["category"] or "", "image_data": r["image_data"], "image_type": r["image_type"],
+        "category": r["category"] or "", "image_url": design_image_url(r) if r["image_data"] else "",
         "rating": summary.get(r["name"], {}).get("avg", 0), "review_count": summary.get(r["name"], {}).get("count", 0),
     } for r in rows]})
+
+
+def design_image_url(row):
+    digest = hashlib.md5((row["image_data"] or "").encode()).hexdigest()[:10]
+    return f"/designImage/{row['id']}?v={digest}"
+
+
+@app.route("/designImage/<int:design_id>")
+def design_image(design_id):
+    """Each design image as a real, cacheable picture (much lighter than text-encoded images)."""
+    with closing(connect(DESIGNS_DB)) as conn:
+        r = conn.execute("SELECT image_data, image_type FROM designs WHERE id=?", (design_id,)).fetchone()
+    if not r or not r["image_data"] or r["image_type"] not in ALLOWED_IMAGE_TYPES:
+        abort(404)
+    try:
+        raw = base64.b64decode(r["image_data"])
+    except Exception:
+        abort(404)
+    resp = Response(raw, mimetype=r["image_type"].replace("image/jpg", "image/jpeg"))
+    resp.set_etag(hashlib.md5(raw).hexdigest())
+    resp.headers["Cache-Control"] = "public, max-age=604800" if request.args.get("v") else "public, max-age=300"
+    return resp.make_conditional(request)
+
+
+@app.route("/getBestSellers")
+def get_best_sellers():
+    """Designs ordered by how many have been ordered (not cancelled), then rating, then newest."""
+    with closing(connect(ORDERS_DB)) as conn:
+        sold = {r["design_name"]: r["qty"] for r in conn.execute(
+            "SELECT design_name, SUM(quantity) AS qty FROM orders WHERE status!='Cancelled' GROUP BY design_name")}
+    summary = review_summary()
+    with closing(connect(DESIGNS_DB)) as conn:
+        rows = conn.execute("SELECT id, name, category, image_data, image_type FROM designs "
+                            "WHERE image_data IS NOT NULL ORDER BY created_at DESC, id DESC").fetchall()
+    ranked = sorted(rows, key=lambda r: (-(sold.get(r["name"]) or 0),
+                                         -summary.get(r["name"], {}).get("avg", 0)))
+    return jsonify({"success": True, "designs": [{
+        "id": r["id"], "name": r["name"], "category": r["category"] or "",
+        "image_url": design_image_url(r), "sold": sold.get(r["name"]) or 0,
+        "rating": summary.get(r["name"], {}).get("avg", 0)} for r in ranked[:12]]})
 
 
 @app.route("/getDesign/<int:design_id>")
@@ -1247,7 +1346,7 @@ def get_design(design_id):
         return fail("Design not found.", 404)
     return jsonify({"success": True, "design": {
         "id": r["id"], "name": r["name"], "description": r["description"] or "", "category": r["category"] or "",
-        "image_data": r["image_data"], "image_type": r["image_type"]}})
+        "image_url": design_image_url(r) if r["image_data"] else ""}})
 
 
 @app.route("/admin/designs/<int:design_id>/previews", methods=["GET"])
@@ -1307,7 +1406,12 @@ def create_custom_request():
         return fail("Please add a valid mobile number in your profile so we can call you about this design.")
     if len(address) < 8:
         return fail("Please add your delivery address in your profile first.")
-    estimate = item_price(custom["design_width"], custom["design_height"]) * qty
+    second_image = ""
+    if custom["second_design_name"]:
+        second_image = clean_image_ref(data.get("second_image"), max_len=8_000_000)
+        if not second_image.startswith("data:image/") or custom["second_design_width"] < 1 or custom["second_design_height"] < 1:
+            return fail("The design for the other side could not be read. Please add it again.")
+    estimate = both_sides_price(custom) * qty
     request_id = "FGC" + datetime.now().strftime("%y%m%d") + secrets.token_hex(2).upper()
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     row = {"request_id": request_id, "username": user, "image_data": image,
@@ -1316,7 +1420,7 @@ def create_custom_request():
            "estimated_price": round(estimate * (1 + GST_RATE), 2), "status": "Received",
            "created_at": now, "updated_at": now,
            "shipping_name": clean_label(f"{profile['fname']} {profile['lname']}", 100), "shipping_phone": phone,
-           "shipping_address": address, "shipping_district": district, **custom}
+           "shipping_address": address, "shipping_district": district, "second_image_data": second_image, **custom}
     cols = list(row.keys())
     with closing(connect(ORDERS_DB)) as conn:
         conn.execute(f"INSERT INTO custom_requests ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
@@ -1324,16 +1428,19 @@ def create_custom_request():
         conn.commit()
     notify_owner(f"New CUSTOM design request {request_id}\n{row['shipping_name']} ({phone})\n"
                  f"{qty} x {custom['tshirt_color']} {custom['tshirt_size']} {custom['tshirt_type']}, "
-                 f"{custom['design_width']}x{custom['design_height']} cm on {custom['design_side']}\n"
+                 f"{custom['design_width']}x{custom['design_height']} cm on {custom['design_side']}"
+                 + (f" + {custom['second_design_width']}x{custom['second_design_height']} cm on the other side"
+                    if custom['second_design_name'] else "") + "\n"
                  f"{district}. Estimate Rs {row['estimated_price']:.0f}")
     log.info("Custom request %s from %s", request_id, user)
     return jsonify({"success": True, "request_id": request_id, "estimated_price": row["estimated_price"]})
 
 
 def custom_row(r, with_image=True):
-    out = {k: r[k] for k in r.keys() if k != "image_data"}
+    out = {k: r[k] for k in r.keys() if k not in ("image_data", "second_image_data")}
     if with_image:
         out["image"] = r["image_data"]
+        out["second_image"] = r["second_image_data"] or ""
     return out
 
 
@@ -1478,7 +1585,7 @@ def delete_review(review_id):
 
 SITE_SETTING_DEFAULTS = {
     "hero_badge": "Printed in Tirupur · Cash on Delivery",
-    "hero_title": "Your design. Your T-shirt.",
+    "hero_title": "Your design. Your T\u2011shirt.",
     "hero_subtitle": "Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.",
 }
 SITE_SETTING_LIMITS = {"hero_badge": 60, "hero_title": 70, "hero_subtitle": 220}

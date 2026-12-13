@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
     <script src="/assets/shirt.js"></script>
     <link rel="stylesheet" href="/assets/orders-extra.css">
     <script src="/assets/orders-extra.js"></script>
@@ -621,26 +622,11 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
     </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
     <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">Fine<span>Graphics</span></div>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-            <nav id="mobileNav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="index.html#designs">Designs</a></li>
-                    <li><a href="cart.html">Cart</a></li>
-                    <li><a href="wishlist.html">Wishlist</a></li>
-                </ul>
-            </nav>
-            <div class="auth-buttons" id="authButtons">
-                <!-- Will be populated by JavaScript -->
-            </div>
-        </div>
-    </header>
+    <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
     <!-- Orders Section -->
     <section class="orders-section">
@@ -657,10 +643,7 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Fine Graphics. All rights reserved.</p>
-        <p>Professional Graphic Design Services</p>
-    </footer>
+    <footer></footer>
 
     <script>
         // Cache buster - force reload

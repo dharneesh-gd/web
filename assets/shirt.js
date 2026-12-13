@@ -108,12 +108,14 @@
   }
 
   /* Small static preview for order lists and the admin panel. */
-  function mini(container, item, imgSrc, width) {
+  function mini(container, item, imgSrc, width, forceSide) {
     width = width || 120;
-    var side = String(item.design_side || 'front').toLowerCase() === 'back' ? 'back' : 'front';
+    var mainSide = String(item.design_side || 'front').toLowerCase() === 'back' ? 'back' : 'front';
+    var side = forceSide || mainSide;
     var p = side + '_';
-    var wMm = Number(item[p + 'width']) || (Number(item.design_width) || 0) * 10;
-    var hMm = Number(item[p + 'height']) || (Number(item.design_height) || 0) * 10;
+    var isSecond = side !== mainSide;
+    var wMm = Number(item[p + 'width']) || (Number(isSecond ? item.second_design_width : item.design_width) || 0) * 10;
+    var hMm = Number(item[p + 'height']) || (Number(isSecond ? item.second_design_height : item.design_height) || 0) * 10;
     var cx = item[p + 'position_x'] != null ? Number(item[p + 'position_x']) : 50;
     var cy = item[p + 'position_y'] != null ? Number(item[p + 'position_y']) : 35;
     var rot = Number(item[p + 'rotation']) || 0;
@@ -145,6 +147,19 @@
     return box;
   }
 
+  /* Front and back side by side when the shirt has a design on both. */
+  function minis(container, item, mainSrc, secondSrc, width) {
+    var mainSide = String(item.design_side || 'front').toLowerCase() === 'back' ? 'back' : 'front';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:6px;align-items:flex-start;';
+    container.appendChild(wrap);
+    var both = item.second_design_name && secondSrc;
+    var w = both ? Math.round((width || 120) * 0.62) : width;
+    mini(wrap, item, mainSrc, w, mainSide);
+    if (both) mini(wrap, item, secondSrc, w, mainSide === 'front' ? 'back' : 'front');
+    return wrap;
+  }
+
   window.FGShirt = { COLORS: COLORS, PRINT: PRINT, colorHex: colorHex, isLight: isLight,
-                     baseSVG: baseSVG, shadeSVG: shadeSVG, mini: mini };
+                     baseSVG: baseSVG, shadeSVG: shadeSVG, mini: mini, minis: minis };
 })();
