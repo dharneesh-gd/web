@@ -91,7 +91,9 @@
     create: '<path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c0 2-2 3-4 3S8 5 8 3z"/>',
     cart: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
     orders: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
-    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>'
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + I[name] + '</svg>';
@@ -126,7 +128,9 @@
              '<div class="fg-menu" hidden><p>' + esc(u.fname || u.username) + '</p><a href="profile.html">Account</a><a href="orders.html">Orders</a>' +
              '<a href="wishlist.html">Saved designs</a><button type="button" data-logout>Log out</button></div></div>'
            : '<a class="btn btn-sm fg-desktop-only" href="login.html">Log in</a>') +
+        '<button type="button" class="fg-icon-btn fg-phone-only" id="fgMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="fgMenu">' + icon('menu') + '</button>' +
       '</div></div>';
+    buildMenu(header, u);
 
     var avatar = header.querySelector('.fg-avatar'), menu = header.querySelector('.fg-menu');
     if (avatar) {
@@ -136,6 +140,30 @@
       document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; avatar.setAttribute('aria-expanded', 'false'); } });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; avatar.focus(); } });
     }
+  }
+
+  // Phone menu: every page in one place, opened from the header.
+  function buildMenu(header, u) {
+    var links = [['index.html', 'Shop'], ['design.html', 'Create your own'], ['orders.html', 'Orders'], ['wishlist.html', 'Saved designs'],
+                 ['cart.html', 'Cart'], ['about.html', 'About'], ['contact.html', 'Contact']];
+    var sheet = document.createElement('div');
+    sheet.className = 'fg-sheet'; sheet.id = 'fgMenu'; sheet.hidden = true;
+    sheet.innerHTML = '<div class="fg-sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="fg-sheet-head">' + (u ? '<div class="fg-sheet-user"><span class="fg-avatar" aria-hidden="true">' + esc((u.fname || u.username || '?').charAt(0).toUpperCase()) +
+        '</span><div><strong>' + esc(u.fname || u.username) + '</strong><a href="profile.html">Account</a></div></div>' : '<a class="fg-logo" href="index.html">Fine<span>Graphics</span></a>') +
+      '<button type="button" class="fg-icon-btn" data-close aria-label="Close menu">' + icon('close') + '</button></div>' +
+      '<nav class="fg-sheet-nav" aria-label="Menu">' + links.map(function (l) {
+        return '<a href="' + l[0] + '"' + (l[0].replace('.html', '') === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+      }).join('') + '</nav>' +
+      '<div class="fg-sheet-foot">' + (u ? '<button type="button" class="btn btn-light btn-block" data-logout>Log out</button>'
+        : '<a class="btn btn-block" href="login.html">Log in</a><a class="btn btn-light btn-block" href="register.html">Create account</a>') + '</div></div>';
+    document.body.appendChild(sheet);
+    var btn = header.querySelector('#fgMenuBtn');
+    function open() { sheet.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('no-scroll'); sheet.querySelector('[data-close]').focus(); }
+    function close() { sheet.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('no-scroll'); btn.focus(); }
+    btn.addEventListener('click', open);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
   }
 
   function buildTabbar() {

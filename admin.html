@@ -1350,15 +1350,17 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
   </style>
+  <link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body>
   <!-- Header -->
   <header class="admin-header">
-    <h1>👑 Fine Graphics - Admin Panel</h1>
+    <a class="adm-logo" href="index.html" target="_blank" rel="noopener" title="Open the shop">Fine<span>Graphics</span> <small>Admin</small></a>
     <div class="admin-nav">
-      <span class="user-info" id="adminUserInfo">Admin User</span>
-      <button class="nav-btn" onclick="refreshData()">🔄 Refresh</button>
-      <button class="nav-btn logout-btn" onclick="logout()">🚪 Logout</button>
+      <span class="user-info" id="adminUserInfo">Admin</span>
+      <button class="nav-btn adm-refresh" onclick="refreshData()" aria-label="Refresh">Refresh</button>
+      <button class="nav-btn logout-btn" onclick="logout()">Log out</button>
     </div>
   </header>
 
@@ -1368,28 +1370,28 @@
     <nav class="admin-sidebar">
       <ul class="sidebar-menu">
         <li class="menu-item active" data-section="dashboard">
-          📊 Dashboard
+          Dashboard
         </li>
         <li class="menu-item" data-section="orders">
-          📦 Orders Management
+          Orders
         </li>
         <li class="menu-item" data-section="customers">
-          👥 Customer Management
+          Customers
         </li>
         <li class="menu-item" data-section="designs">
-          🎨 Design Management
+          Designs
         </li>
         <li class="menu-item" data-section="analytics">
-          📈 Sales Analytics
+          Sales
         </li>
         <li class="menu-item" data-section="custom">
-          📤 Custom Designs
+          Custom designs
         </li>
         <li class="menu-item" data-section="reviews">
-          ⭐ Reviews
+          Reviews
         </li>
         <li class="menu-item" data-section="homepage">
-          🏠 Homepage
+          Homepage
         </li>
       </ul>
     </nav>
@@ -1398,9 +1400,9 @@
     <main class="admin-main">
       <!-- Login Required Message -->
       <div id="loginRequired" class="login-required" style="display: none;">
-        <h2>🔒 Admin Access Required</h2>
+        <h2>Admin Access Required</h2>
         <p>You need to login as an administrator to access this panel.</p>
-        <button class="nav-btn" onclick="goToAdminLogin()" style="margin-top: 20px;">🔑 Go to Admin Login</button>
+        <button class="nav-btn" onclick="goToAdminLogin()" style="margin-top: 20px;">Go to Admin Login</button>
       </div>
 
       <!-- Dashboard Section -->
@@ -1435,18 +1437,18 @@
       <!-- Orders Management Section -->
       <section id="orders" class="content-section">
         <div class="section-header">
-          <h2>📦 Orders Management</h2>
+          <h2>Orders Management</h2>
           <div style="display: flex; gap: 10px; align-items: center;">
             <select id="statusFilter" onchange="filterOrders()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; background: white; cursor: pointer;">
-              <option value="all">📋 All Orders</option>
-              <option value="Pending">⏳ Pending</option>
-              <option value="Processing">🔄 Processing</option>
-              <option value="Completed">✅ Completed</option>
-              <option value="Ordered">📥 Ordered</option>
-              <option value="Shipped">🚚 Shipped</option>
-              <option value="Cancelled">✖ Cancelled</option>
+              <option value="all">All Orders</option>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Ordered">Ordered</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
-            <button class="nav-btn" onclick="loadOrdersData()" style="background: #17a2b8;">🔄 Refresh</button>
+            <button class="nav-btn" onclick="loadOrdersData()" style="background: #17a2b8;">Refresh</button>
           </div>
         </div>
 
@@ -1478,7 +1480,7 @@
       <!-- Customer Management Section -->
       <section id="customers" class="content-section">
         <div class="section-header">
-          <h2>👥 Customer Management</h2>
+          <h2>Customer Management</h2>
         </div>
         <div id="customersTableContainer" class="loading">
           Loading customers data...
@@ -1488,16 +1490,16 @@
       <!-- Design Management Section -->
       <section id="designs" class="content-section">
         <div class="section-header">
-          <h2>🎨 Design Management</h2>
+          <h2>Design Management</h2>
           <div>
             <input 
               type="text" 
               id="designSearch" 
-              placeholder="🔍 Search by name or tags..." 
+              placeholder="Search by name or tags..." 
               style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px; width: 250px; margin-right: 10px;"
               onkeyup="searchDesigns()"
             >
-            <button class="nav-btn" onclick="showAddDesignModal()">➕ Add New Design</button>
+            <button class="nav-btn" onclick="showAddDesignModal()">Add New Design</button>
           </div>
         </div>
         <div id="designsTableContainer" class="loading">
@@ -1508,7 +1510,7 @@
       <!-- Analytics Section -->
       <section id="analytics" class="content-section">
         <div class="section-header">
-          <h2>📈 Sales Analytics</h2>
+          <h2>Sales Analytics</h2>
         </div>
         <div id="analyticsContent" class="loading">
           Loading analytics data...
@@ -1518,8 +1520,8 @@
       <!-- Custom Design Requests -->
       <section id="custom" class="content-section">
         <div class="section-header">
-          <h2>📤 Custom Designs</h2>
-          <button class="nav-btn" onclick="loadCustomRequests()" style="background:#17a2b8;">🔄 Refresh</button>
+          <h2>Custom Designs</h2>
+          <button class="nav-btn" onclick="loadCustomRequests()" style="background:#17a2b8;">Refresh</button>
         </div>
         <p style="color:#555; margin-bottom:16px;">Orders with the customer's own artwork. Download and print.</p>
         <div id="customOrdersContainer"></div>
@@ -1530,8 +1532,8 @@
       <!-- Reviews -->
       <section id="reviews" class="content-section">
         <div class="section-header">
-          <h2>⭐ Customer Reviews</h2>
-          <button class="nav-btn" onclick="loadAdminReviews()" style="background:#17a2b8;">🔄 Refresh</button>
+          <h2>Customer Reviews</h2>
+          <button class="nav-btn" onclick="loadAdminReviews()" style="background:#17a2b8;">Refresh</button>
         </div>
         <div id="reviewsContainer"></div>
       </section>
@@ -1539,7 +1541,7 @@
       <!-- Homepage Hero Section -->
       <section id="homepage" class="content-section">
         <div class="section-header">
-          <h2>🏠 Homepage Hero</h2>
+          <h2>Homepage Hero</h2>
         </div>
         <p style="color:#555; margin-bottom:18px;">This is the big banner customers see first. The shirt shows your newest design automatically. Leave a box empty to use the default text.</p>
         <form id="heroSettingsForm" onsubmit="saveHeroSettings(event)" style="display:grid; gap:16px; max-width:640px;">
@@ -1553,8 +1555,8 @@
             <textarea id="setHeroSubtitle" maxlength="220" rows="3" style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400; font-family:inherit;"></textarea>
           </label>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="submit" class="nav-btn" style="background:#28a745; white-space:nowrap;">💾 Save hero</button>
-            <a href="/#home" target="_blank" rel="noopener" class="nav-btn" style="background:#6f42c1; text-decoration:none; white-space:nowrap;">👀 View homepage</a>
+            <button type="submit" class="nav-btn" style="background:#28a745; white-space:nowrap;">Save hero</button>
+            <a href="/#home" target="_blank" rel="noopener" class="nav-btn" style="background:#6f42c1; text-decoration:none; white-space:nowrap;">View homepage</a>
           </div>
         </form>
       </section>
@@ -1565,7 +1567,7 @@
   <div id="customerModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>👤 Customer Details & Orders</h3>
+        <h3>Customer Details & Orders</h3>
         <button class="close-btn" onclick="closeModal('customerModal')">&times;</button>
       </div>
       <div id="customerDetailsContent">
@@ -1578,7 +1580,7 @@
   <div id="customerOrdersModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>📦 Customer Orders</h3>
+        <h3>Customer Orders</h3>
         <button class="close-btn" onclick="closeModal('customerOrdersModal')">&times;</button>
       </div>
       <div id="customerOrdersContent">
@@ -1592,7 +1594,7 @@
 <div id="designModal" class="modal">
   <div class="modal-content" style="max-width: 700px;">
     <div class="modal-header">
-      <h3 id="designModalTitle">🎨 Add New Design</h3>
+      <h3 id="designModalTitle">Add New Design</h3>
       <button class="close-btn" onclick="closeModal('designModal')">&times;</button>
     </div>
     <div id="designModalContent">
@@ -1639,7 +1641,7 @@
               
               <button type="button" class="nav-btn" onclick="clearAllPreviewImages()" 
                       style="background: #dc3545; margin-top: 5px; padding: 5px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
-                🗑️ Clear All Preview Images
+                Clear All Preview Images
               </button>
               
               <div id="previewImagesContainer" class="image-preview-container">
@@ -1672,7 +1674,7 @@
               Cancel
             </button>
             <button type="submit" class="nav-btn" style="background: #28a745;">
-              💾 Save Design
+              Save Design
             </button>
           </div>
         </div>
@@ -1685,7 +1687,7 @@
   <div id="imageViewModal" class="modal full-image-modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="color: white;">🎨 Design Image</h3>
+        <h3 style="color: white;">Design Image</h3>
         <button class="close-btn" onclick="closeModal('imageViewModal')" style="color: white;">&times;</button>
       </div>
       <div class="full-image-container">
@@ -1698,7 +1700,7 @@
   <div id="designPreviewModal" class="modal">
     <div class="modal-content" style="max-width: 90vw; max-height: 90vh;">
       <div class="modal-header">
-        <h3>🎨 Design Preview Gallery</h3>
+        <h3>Design Preview Gallery</h3>
         <button class="close-btn" onclick="closeModal('designPreviewModal')">&times;</button>
       </div>
       <div id="designPreviewContent" style="padding: 20px;">
@@ -1711,10 +1713,10 @@
     // Check if user is admin (using separate adminUser storage)
     function checkAdminAccess() {
       const adminUser = JSON.parse(localStorage.getItem("adminUser") || "{}");
-      console.log("🔍 Checking admin access:", adminUser);
+      console.log("Checking admin access:", adminUser);
       
       if (!adminUser.username || !adminUser.is_admin) {
-        console.log("❌ Admin access denied");
+        console.log("Admin access denied");
         // Show login required message and hide content
         document.getElementById('loginRequired').style.display = 'block';
         document.querySelectorAll('.content-section').forEach(section => {
@@ -1724,7 +1726,7 @@
         return false;
       }
       
-      console.log("✅ Admin access granted");
+      console.log("Admin access granted");
       // Hide login required message and show content
       document.getElementById('loginRequired').style.display = 'none';
       document.querySelector('.admin-sidebar').style.display = 'block';
@@ -1734,7 +1736,7 @@
     // Set admin user info
     function setAdminInfo() {
       const adminUser = JSON.parse(localStorage.getItem("adminUser") || "{}");
-      console.log("👤 Setting admin info:", adminUser);
+      console.log("Setting admin info:", adminUser);
       document.getElementById("adminUserInfo").textContent = 
         `${adminUser.full_name || 'Admin User'} (${adminUser.role || 'Admin'})`;
     }
@@ -1826,7 +1828,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Enhanced Image Viewing with Navigation
 // Enhanced Image Viewing with Navigation
 function viewFullImage(imageSrc, designName, designId = null) {
-    console.log("🖼️ Opening image viewer:", designName, "Design ID:", designId);
+    console.log("Opening image viewer:", designName, "Design ID:", designId);
     
     currentDesignName = designName;
     currentImageIndex = 0;
@@ -1843,7 +1845,7 @@ function viewFullImage(imageSrc, designName, designId = null) {
 // Load preview images for a design
 async function loadPreviewImages(designId) {
     try {
-        console.log("📸 Loading preview images for design:", designId);
+        console.log("Loading preview images for design:", designId);
         const response = await fetch(`/admin/designs/${designId}/previews`);
         
         if (!response.ok) {
@@ -1858,12 +1860,12 @@ async function loadPreviewImages(designId) {
                 const previewSrc = `data:${preview.preview_type};base64,${preview.preview_data}`;
                 currentDesignImages.push(previewSrc);
             });
-            console.log(`✅ Loaded ${result.previews.length} preview images`);
+            console.log(`Loaded ${result.previews.length} preview images`);
         } else {
-            console.log("ℹ️ No preview images found for this design");
+            console.log("No preview images found for this design");
         }
     } catch (error) {
-        console.error('❌ Error loading preview images:', error);
+        console.error('Error loading preview images:', error);
         // Continue with just the main image if previews fail to load
     } finally {
         showImageInModal();
@@ -1873,7 +1875,7 @@ async function loadPreviewImages(designId) {
 function showImageInModal() {
     const fullSizeImage = document.getElementById('fullSizeImage');
     if (!fullSizeImage) {
-        console.error("❌ Full size image element not found!");
+        console.error("Full size image element not found!");
         return;
     }
     
@@ -2051,7 +2053,7 @@ function updateNavigationButtons() {
     // Handle preview image selection
     // Handle preview image selection - ENHANCED VERSION
 function handlePreviewImageSelection(input) {
-    console.log("🖼️ Handling preview image selection...");
+    console.log("Handling preview image selection...");
     
     if (!input.files || input.files.length === 0) {
         console.log("No preview files selected");
@@ -2143,12 +2145,12 @@ function removePreviewImage(imageId) {
     // Clear the file input for preview images
     document.getElementById('previewImages').value = '';
     
-    console.log(`🗑️ Removed preview image ID: ${imageId}, remaining: ${selectedPreviewImages.length}`);
+    console.log(`Removed preview image ID: ${imageId}, remaining: ${selectedPreviewImages.length}`);
 }
 
 // Handle preview image selection - ENHANCED VERSION
 function handlePreviewImageSelection(input) {
-    console.log("🖼️ Handling preview image selection...");
+    console.log("Handling preview image selection...");
     
     if (!input.files || input.files.length === 0) {
         console.log("No preview files selected");
@@ -2234,12 +2236,12 @@ function updatePreviewImagesDisplay() {
         container.appendChild(previewItem);
     });
     
-    console.log(`🖼️ Displaying ${selectedPreviewImages.length} preview images`);
+    console.log(`Displaying ${selectedPreviewImages.length} preview images`);
 }
 
     // Single Image Handling
     function handleImageSelection(input) {
-      console.log("🖼️ Handling image selection...");
+      console.log("Handling image selection...");
       
       if (!input.files || input.files.length === 0) {
         console.log("No file selected");
@@ -2380,7 +2382,7 @@ function showAddDesignModal() {
     
     // Reset form
     document.getElementById('designForm').reset();
-    document.getElementById('designModalTitle').textContent = '🎨 Add New Design';
+    document.getElementById('designModalTitle').textContent = 'Add New Design';
     document.getElementById('tagsContainer').innerHTML = '';
     
     // Reset image preview
@@ -2397,7 +2399,7 @@ function showAddDesignModal() {
 // Edit Design - SIMPLIFIED (No pricing)
 async function editDesign(designId) {
     try {
-        console.log(`✏️ Loading design for editing: ${designId}`);
+        console.log(`Loading design for editing: ${designId}`);
         const response = await fetch('/admin/designs');
         const result = await response.json();
 
@@ -2416,7 +2418,7 @@ async function editDesign(designId) {
                 }
                 
                 // Update form fields (NO DIMENSIONS OR PRICE)
-                document.getElementById('designModalTitle').textContent = '✏️ Edit Design';
+                document.getElementById('designModalTitle').textContent = 'Edit Design';
                 document.getElementById('designName').value = design.name || '';
                 document.getElementById('designDescription').value = design.description || '';
                 document.getElementById('designCategory').value = design.category || '';
@@ -2449,21 +2451,21 @@ async function editDesign(designId) {
                 
                 openModal('designModal');
             } else {
-                alert('❌ Design not found');
+                alert('Design not found');
             }
         } else {
-            alert('❌ Error loading design: ' + result.message);
+            alert('Error loading design: ' + result.message);
         }
     } catch (error) {
-        console.error('💥 Error in editDesign:', error);
-        alert('❌ Error loading design for editing: ' + error.message);
+        console.error('Error in editDesign:', error);
+        alert('Error loading design for editing: ' + error.message);
     }
 }
 
 // Save Design - SIMPLIFIED (No pricing)
 async function saveDesign(event) {
     event.preventDefault();
-    console.log("💾 Starting design save...");
+    console.log("Starting design save...");
     
     // Get form data (NO DIMENSIONS OR PRICE)
     const name = document.getElementById('designName').value.trim();
@@ -2483,7 +2485,7 @@ async function saveDesign(event) {
     
     const submitBtn = event.target.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '⏳ Saving...';
+    submitBtn.innerHTML = 'Saving...';
     submitBtn.disabled = true;
     
     try {
@@ -2519,7 +2521,7 @@ async function saveDesign(event) {
             // Handle preview images deletion
             if (window.deleteAllPreviews) {
                 payload.delete_all_previews = true;
-                console.log("🗑️ Marking all previews for deletion");
+                console.log("Marking all previews for deletion");
             }
         }
         
@@ -2544,7 +2546,7 @@ async function saveDesign(event) {
             if (selectedPreviewImages.length > 0 && !window.deleteAllPreviews) {
                 await savePreviewImages(designId);
             } else {
-                console.log("ℹ️ No preview images to save or all previews marked for deletion");
+                console.log("No preview images to save or all previews marked for deletion");
             }
             
             // Reset deletion flags
@@ -2554,7 +2556,7 @@ async function saveDesign(event) {
             }
             
             const action = currentEditingDesignId ? 'updated' : 'saved';
-            alert(`✅ Design ${action} successfully!`);
+            alert(`Design ${action} successfully!`);
             closeModal('designModal');
             loadDesignsData();
         } else {
@@ -2563,7 +2565,7 @@ async function saveDesign(event) {
         
     } catch (error) {
         console.error('Save error:', error);
-        alert('❌ Error: ' + error.message);
+        alert('Error: ' + error.message);
     } finally {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
@@ -2573,7 +2575,7 @@ async function saveDesign(event) {
 // Save Design - UPDATED (No dimensions/price)
 async function saveDesign(event) {
     event.preventDefault();
-    console.log("💾 Starting design save...");
+    console.log("Starting design save...");
     
     // Get form data
     const name = document.getElementById('designName').value.trim();
@@ -2593,7 +2595,7 @@ async function saveDesign(event) {
     
     const submitBtn = event.target.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '⏳ Saving...';
+    submitBtn.innerHTML = 'Saving...';
     submitBtn.disabled = true;
     
     try {
@@ -2629,7 +2631,7 @@ async function saveDesign(event) {
             // Handle preview images deletion
             if (window.deleteAllPreviews) {
                 payload.delete_all_previews = true;
-                console.log("🗑️ Marking all previews for deletion");
+                console.log("Marking all previews for deletion");
             }
         }
         
@@ -2654,7 +2656,7 @@ async function saveDesign(event) {
             if (selectedPreviewImages.length > 0 && !window.deleteAllPreviews) {
                 await savePreviewImages(designId);
             } else {
-                console.log("ℹ️ No preview images to save or all previews marked for deletion");
+                console.log("No preview images to save or all previews marked for deletion");
             }
             
             // Reset deletion flags
@@ -2664,7 +2666,7 @@ async function saveDesign(event) {
             }
             
             const action = currentEditingDesignId ? 'updated' : 'saved';
-            alert(`✅ Design ${action} successfully!`);
+            alert(`Design ${action} successfully!`);
             closeModal('designModal');
             loadDesignsData();
         } else {
@@ -2673,7 +2675,7 @@ async function saveDesign(event) {
         
     } catch (error) {
         console.error('Save error:', error);
-        alert('❌ Error: ' + error.message);
+        alert('Error: ' + error.message);
     } finally {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
@@ -2683,7 +2685,7 @@ async function saveDesign(event) {
 // Clear all preview images - ENHANCED VERSION
 function clearAllPreviewImages() {
     if (selectedPreviewImages.length === 0) {
-        console.log("ℹ️ No preview images to clear");
+        console.log("No preview images to clear");
         showNotification("No preview images to clear", "info");
         return;
     }
@@ -2711,7 +2713,7 @@ function clearAllPreviewImages() {
         // Update the display
         updatePreviewImagesDisplay();
         
-        console.log("🗑️ All preview images cleared - including existing ones");
+        console.log("All preview images cleared - including existing ones");
         
         // Show success message
         showNotification(`All ${imageCount} preview images cleared`, 'success');
@@ -2739,7 +2741,7 @@ async function savePreviewImages(designId) {
           });
         }
         
-        console.log(`✅ Saved ${newPreviews.length} preview images`);
+        console.log(`Saved ${newPreviews.length} preview images`);
       } catch (error) {
         console.error('Error saving preview images:', error);
         throw error;
@@ -2751,7 +2753,7 @@ async function savePreviewImages(designId) {
 // Edit Design - UPDATED (No dimensions)
 async function editDesign(designId) {
     try {
-        console.log(`✏️ Loading design for editing: ${designId}`);
+        console.log(`Loading design for editing: ${designId}`);
         const response = await fetch('/admin/designs');
         const result = await response.json();
 
@@ -2770,7 +2772,7 @@ async function editDesign(designId) {
                 }
                 
                 // Update form fields
-                document.getElementById('designModalTitle').textContent = '✏️ Edit Design';
+                document.getElementById('designModalTitle').textContent = 'Edit Design';
                 document.getElementById('designName').value = design.name || '';
                 document.getElementById('designDescription').value = design.description || '';
                 document.getElementById('designCategory').value = design.category || '';
@@ -2803,14 +2805,14 @@ async function editDesign(designId) {
                 
                 openModal('designModal');
             } else {
-                alert('❌ Design not found');
+                alert('Design not found');
             }
         } else {
-            alert('❌ Error loading design: ' + result.message);
+            alert('Error loading design: ' + result.message);
         }
     } catch (error) {
-        console.error('💥 Error in editDesign:', error);
-        alert('❌ Error loading design for editing: ' + error.message);
+        console.error('Error in editDesign:', error);
+        alert('Error loading design for editing: ' + error.message);
     }
 }
 
@@ -2853,9 +2855,9 @@ async function editDesign(designId) {
         if (designs.length === 0) {
             container.innerHTML = `
               <div style="text-align: center; padding: 40px; color: #666;">
-                <h3>🎨 No Designs Found</h3>
+                <h3>No Designs Found</h3>
                 <p>Get started by adding your first design!</p>
-                <button class="nav-btn" onclick="showAddDesignModal()" style="margin-top: 10px;">➕ Add First Design</button>
+                <button class="nav-btn" onclick="showAddDesignModal()" style="margin-top: 10px;">Add First Design</button>
               </div>
             `;
             return;
@@ -2869,9 +2871,9 @@ async function editDesign(designId) {
         console.error('Error loading designs:', error);
         document.getElementById('designsTableContainer').innerHTML = `
           <div class="error">
-            <h3>🚨 Error Loading Designs</h3>
+            <h3>Error Loading Designs</h3>
             <p>${error.message}</p>
-            <button class="nav-btn" onclick="loadDesignsData()" style="margin-top: 10px;">🔄 Retry</button>
+            <button class="nav-btn" onclick="loadDesignsData()" style="margin-top: 10px;">Retry</button>
           </div>
         `;
       }
@@ -2888,7 +2890,7 @@ function renderDesignsGrid(designs) {
                 <strong>${isSearching ? `Search Results: ${designs.length} design(s) found` : `Total Designs: ${designs.length}`}</strong>
             </div>
             <div>
-                <button class="nav-btn" onclick="showAddDesignModal()">➕ Add New Design</button>
+                <button class="nav-btn" onclick="showAddDesignModal()">Add New Design</button>
             </div>
         </div>
     `;
@@ -2896,18 +2898,18 @@ function renderDesignsGrid(designs) {
     if (designs.length === 0) {
         designsHTML += `
             <div style="text-align: center; padding: 60px 20px; color: #666;">
-                <div style="font-size: 64px; margin-bottom: 20px;">🎨</div>
+                <div style="font-size: 64px; margin-bottom: 20px;"></div>
                 <h3 style="margin-bottom: 10px; color: #495057;">No Designs Found</h3>
                 <p style="margin-bottom: 25px; color: #6c757d;">
                     ${isSearching ? 'No designs match your search criteria.' : 'Get started by adding your first design!'}
                 </p>
                 ${!isSearching ? `
                     <button class="nav-btn" onclick="showAddDesignModal()" style="background: #28a745; padding: 12px 24px;">
-                        ➕ Add Your First Design
+                        Add Your First Design
                     </button>
                 ` : `
                     <button class="nav-btn" onclick="clearDesignSearch()" style="background: #17a2b8;">
-                        🔄 Clear Search
+                        Clear Search
                     </button>
                 `}
             </div>
@@ -2949,13 +2951,13 @@ designsHTML += `
             <img src="${mainImage}" alt="${design.name}" class="main-design-image">
             <div class="image-view-overlay">
                 <div class="view-image-text">
-                    🔍 Click to View 
+                    Click to View 
                     ${hasPreviews ? `<br><small>+ ${design.preview_count} preview images</small>` : ''}
                 </div>
             </div>
             ${hasPreviews ? `
                 <div class="preview-indicator">
-                    📸 ${design.preview_count} Previews
+                    ${design.preview_count} Previews
                 </div>
             ` : ''}
         </div>
@@ -2963,8 +2965,8 @@ designsHTML += `
         ${tagsHTML}
         <div class="design-description">${design.description || 'No description provided'}</div>
         <div class="design-actions">
-            <button class="action-btn edit-btn" onclick="editDesign(${design.id})">✏️ Edit</button>
-            <button class="action-btn delete-btn" onclick="deleteDesign(${design.id})">🗑️ Delete</button>
+            <button class="action-btn edit-btn" onclick="editDesign(${design.id})">Edit</button>
+            <button class="action-btn delete-btn" onclick="deleteDesign(${design.id})">Delete</button>
         </div>
     </div>
 `;
@@ -2984,13 +2986,13 @@ designsHTML += `
           const result = await response.json();
 
           if (result.success) {
-            alert('✅ Design deleted successfully');
+            alert('Design deleted successfully');
             loadDesignsData();
           } else {
-            alert('❌ Error: ' + result.message);
+            alert('Error: ' + result.message);
           }
         } catch (error) {
-          alert('❌ Error deleting design: ' + error.message);
+          alert('Error deleting design: ' + error.message);
         }
       }
     }
@@ -3061,7 +3063,7 @@ designsHTML += `
     // Dashboard Data
     async function loadDashboardData() {
       try {
-        console.log("📊 Loading dashboard data...");
+        console.log("Loading dashboard data...");
         const content = document.getElementById('recentOrders');
         content.innerHTML = '<div class="loading">Loading dashboard...</div>';
 
@@ -3078,9 +3080,9 @@ designsHTML += `
           document.getElementById('pendingOrders').textContent = stats.pending_orders || 0;
           document.getElementById('totalRevenue').textContent = `₹${(stats.total_revenue || 0).toFixed(2)}`;
 
-          console.log("📊 Dashboard stats updated:", stats);
+          console.log("Dashboard stats updated:", stats);
         } else {
-          console.error("❌ Failed to load stats:", statsData.message);
+          console.error("Failed to load stats:", statsData.message);
           // Set default values if stats fail
           document.getElementById('totalUsers').textContent = '0';
           document.getElementById('totalOrders').textContent = '0';
@@ -3092,7 +3094,7 @@ designsHTML += `
         await loadRecentOrders();
 
       } catch (error) {
-        console.error('❌ Error loading dashboard:', error);
+        console.error('Error loading dashboard:', error);
         document.getElementById('recentOrders').innerHTML = '<div class="error">Error loading dashboard data</div>';
         
         // Set default values on error
@@ -3109,7 +3111,7 @@ designsHTML += `
 async function loadRecentOrders() {
   try {
     const content = document.getElementById('recentOrders');
-    content.innerHTML = '<div class="loading">🔄 Loading recent orders...</div>';
+    content.innerHTML = '<div class="loading">Loading recent orders...</div>';
     
     const response = await fetch('/admin/orders');
     const result = await response.json();
@@ -3156,7 +3158,7 @@ async function loadRecentOrders() {
                   <div style="font-weight: bold;">${order.design_name || 'Unknown Design'}</div>
                   ${hasCustomization ? `
                     <div style="font-size: 10px; color: #666; margin-top: 2px;">
-                      📍 ${order.placement_position || ''} 
+                      ${order.placement_position || ''} 
                       ${order.design_side ? `• ${order.design_side.toUpperCase()}` : ''}
                       ${order.design_width > 0 ? `• ${order.design_width}cm` : ''}
                     </div>
@@ -3185,7 +3187,7 @@ async function loadRecentOrders() {
           </table>
         </div>
         <div style="text-align: center; margin-top: 15px;">
-          <button class="nav-btn" onclick="loadSectionData('orders')">📦 View All Orders</button>
+          <button class="nav-btn" onclick="loadSectionData('orders')">View All Orders</button>
         </div>
       `;
 
@@ -3193,7 +3195,7 @@ async function loadRecentOrders() {
     } else {
       content.innerHTML = `
         <div style="text-align: center; padding: 40px; color: #666;">
-          <h3>📭 No Recent Orders</h3>
+          <h3>No Recent Orders</h3>
           <p>No orders have been placed yet.</p>
           <button class="nav-btn" onclick="loadOrdersData()" style="margin-top: 10px;">Refresh Orders</button>
         </div>
@@ -3203,7 +3205,7 @@ async function loadRecentOrders() {
     console.error('Error loading recent orders:', error);
     document.getElementById('recentOrders').innerHTML = `
       <div class="error">
-        <h3>❌ Error Loading Orders</h3>
+        <h3>Error Loading Orders</h3>
         <p>${error.message}</p>
         <button class="nav-btn" onclick="loadDashboardData()" style="margin-top: 10px;">Try Again</button>
       </div>
@@ -3215,9 +3217,9 @@ async function loadRecentOrders() {
 // Orders Management - ENHANCED WITH ALL CUSTOMIZATION DETAILS
 async function loadOrdersData() {
   try {
-    console.log("📦 Loading orders data...");
+    console.log("Loading orders data...");
     const container = document.getElementById('ordersTableContainer');
-    container.innerHTML = '<div class="loading">🔄 Loading orders data...</div>';
+    container.innerHTML = '<div class="loading">Loading orders data...</div>';
 
     const response = await fetch('/admin/orders');
     const result = await response.json();
@@ -3240,12 +3242,12 @@ async function loadOrdersData() {
       if (filteredOrders.length === 0) {
         container.innerHTML = `
           <div style="text-align: center; padding: 60px 20px; color: #666;">
-            <div style="font-size: 48px; margin-bottom: 15px;">📭</div>
+            <div style="font-size: 48px; margin-bottom: 15px;"></div>
             <h3 style="margin-bottom: 10px; color: #495057;">No Orders Found</h3>
             <p style="margin-bottom: 20px; color: #6c757d;">No orders match your current filter criteria.</p>
             <button class="nav-btn" onclick="document.getElementById('statusFilter').value='all'; loadOrdersData();" 
                     style="background: #007bff;">
-              📋 Show All Orders
+              Show All Orders
             </button>
           </div>
         `;
@@ -3256,7 +3258,7 @@ async function loadOrdersData() {
       let ordersHTML = `
         <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div>
-            <strong style="color: #495057; font-size: 16px;">📊 Showing ${filteredOrders.length} order(s)</strong>
+            <strong style="color: #495057; font-size: 16px;">Showing ${filteredOrders.length} order(s)</strong>
           </div>
           <div style="color: #6c757d; font-size: 14px;">
             Filtered by: <strong>${statusFilter === 'all' ? 'All Orders' : statusFilter}</strong>
@@ -3297,7 +3299,7 @@ async function loadOrdersData() {
                       ${order.design_name || 'Unknown Design'}
                     </h4>
                     <p style="margin: 0; color: #6c757d; font-size: 14px;">
-                      👤 <strong>${order.username || 'Unknown Customer'}</strong>
+                      <strong>${order.username || 'Unknown Customer'}</strong>
                     </p>
                   </div>
                   <div style="text-align: right;">
@@ -3315,12 +3317,12 @@ async function loadOrdersData() {
                 
                 <!-- DELIVERY & CASH ON DELIVERY DETAILS -->
                 <div style="margin: 10px 0; padding: 10px 12px; background: #f6f4ff; border-radius: 8px; font-size: 13px; color: #3d3a52; line-height: 1.5;">
-                  <div><strong>🧾 Order:</strong> ${escapeHTML(order.order_id || '#' + order.id)} &middot;
-                       <strong>💵 ${escapeHTML(order.payment_method || 'Cash on Delivery')}</strong>
+                  <div><strong>Order:</strong> ${escapeHTML(order.order_id || '#' + order.id)} &middot;
+                       <strong>${escapeHTML(order.payment_method || 'Cash on Delivery')}</strong>
                        ${order.payment_status ? `(${escapeHTML(order.payment_status)})` : ''}
                        ${order.total ? `&middot; Order total ₹${Number(order.total).toFixed(2)}` : ''}</div>
                   ${order.shipping_address ? `
-                  <div><strong>🚚 Deliver to:</strong> ${escapeHTML(order.shipping_name)} &middot; 📞 ${escapeHTML(order.shipping_phone)}</div>
+                  <div><strong>Deliver to:</strong> ${escapeHTML(order.shipping_name)} &middot; ${escapeHTML(order.shipping_phone)}</div>
                   <div>${escapeHTML(order.shipping_address)}, ${escapeHTML(order.shipping_district)}, ${escapeHTML(order.shipping_country || 'India')}</div>
                   ` : `<div style="color:#8a6d3b;">No delivery address saved with this order.</div>`}
                   <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center;">
@@ -3329,39 +3331,39 @@ async function loadOrdersData() {
                     <input id="tracking-${order.id}" value="${escapeHTML(order.tracking_number || '')}" placeholder="Tracking number" maxlength="60"
                            style="flex:1 1 140px; min-width:0; padding:6px 8px; border:1px solid #ccc; border-radius:6px; font-size:13px;">
                     <button type="button" onclick="saveTracking(${order.id})"
-                            style="background:#5a3f8f; color:#fff; border:0; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer; white-space:nowrap;">💾 Save tracking</button>
+                            style="background:#5a3f8f; color:#fff; border:0; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer; white-space:nowrap;">Save tracking</button>
                   </div>
                 </div>
 
                 <!-- CUSTOMIZATION DETAILS - ENHANCED WITH NEW FIELDS -->
                 <div class="customization-info" style="margin: 15px 0;">
                   <div style="font-size: 12px; font-weight: bold; color: #495057; margin-bottom: 8px; text-align: center;">
-                    🎨 Customization Details
+                    Customization Details
                   </div>
                   
                   <!-- Personal Details Section -->
                   <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 8px;">
                     ${genderDisplay ? `
                       <div style="font-size: 11px; color: #666; background: #e8f5e8; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #28a745;">
-                        <strong>👤 Gender:</strong> ${genderDisplay}
+                        <strong>Gender:</strong> ${genderDisplay}
                       </div>
                     ` : ''}
                     
                     ${colorDisplay ? `
                       <div style="font-size: 11px; color: #666; background: #fff3cd; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #ffc107;">
-                        <strong>🎨 Color:</strong> ${colorDisplay}
+                        <strong>Color:</strong> ${colorDisplay}
                       </div>
                     ` : ''}
                     
                     ${sizeDisplay ? `
                       <div style="font-size: 11px; color: #666; background: #d1ecf1; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #17a2b8;">
-                        <strong>📏 Size:</strong> ${sizeDisplay}
+                        <strong>Size:</strong> ${sizeDisplay}
                       </div>
                     ` : ''}
                     
                     ${typeDisplay ? `
                       <div style="font-size: 11px; color: #666; background: #e2e3e5; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #6c757d;">
-                        <strong>👕 Type:</strong> ${typeDisplay}
+                        <strong>Type:</strong> ${typeDisplay}
                       </div>
                     ` : ''}
                   </div>
@@ -3370,24 +3372,24 @@ async function loadOrdersData() {
                   <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 8px;">
                     ${order.placement_position ? `
                       <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #007bff;">
-                        <strong>📍 Position:</strong> ${order.placement_position}
+                        <strong>Position:</strong> ${order.placement_position}
                       </div>
                     ` : ''}
                     
                     ${order.design_side ? `
                       <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #007bff;">
-                        <strong>🔄 Side:</strong> ${order.design_side.toUpperCase()}
+                        <strong>Side:</strong> ${order.design_side.toUpperCase()}
                       </div>
                     ` : ''}
                     
                     ${(order.design_width > 0 && order.design_height > 0) ? `
                       <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #007bff;">
-                        <strong>📐 Size:</strong> ${order.design_width}cm × ${order.design_height}cm
+                        <strong>Size:</strong> ${order.design_width}cm × ${order.design_height}cm
                       </div>
                     ` : ''}
                     ${order.second_design_name ? `
                       <div style="font-size: 11px; color: #666; background: #fff0f6; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #b3365b;">
-                        <strong>🔁 Other side:</strong> ${escapeHTML(order.second_design_name)} · ${Number(order.second_design_width)}cm × ${Number(order.second_design_height)}cm
+                        <strong>Other side:</strong> ${escapeHTML(order.second_design_name)} · ${Number(order.second_design_width)}cm × ${Number(order.second_design_height)}cm
                       </div>
                     ` : ''}
                   </div>
@@ -3396,7 +3398,7 @@ async function loadOrdersData() {
                   ${order.custom_requirements ? `
                     <div style="text-align: center;">
                       <div style="font-size: 11px; color: #666; background: #fff3cd; padding: 8px 12px; border-radius: 6px; margin-top: 8px; display: inline-block;">
-                        <strong>📝 Requirements:</strong> ${escapeHTML(order.custom_requirements)}
+                        <strong>Requirements:</strong> ${escapeHTML(order.custom_requirements)}
                       </div>
                     </div>
                   ` : `
@@ -3413,12 +3415,12 @@ async function loadOrdersData() {
                   <div style="display: flex; align-items: center; gap: 10px;">
                     <select class="status-select" onchange="updateOrderStatus(${order.id}, this.value)" 
                             style="padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; background: white; cursor: pointer; font-size: 12px;">
-                      <option value="Ordered" ${order.status === 'Ordered' ? 'selected' : ''}>📥 Ordered</option>
-                      <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
-                      <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>🔄 Processing</option>
-                      <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>🚚 Shipped</option>
-                      <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>✅ Completed (cash collected)</option>
-                      <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>✖ Cancelled</option>
+                      <option value="Ordered" ${order.status === 'Ordered' ? 'selected' : ''}>Ordered</option>
+                      <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                      <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                      <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                      <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed (cash collected)</option>
+                      <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
                     </select>
                     <span class="status-badge ${statusClass}" style="font-size: 11px;">
                       ${order.status || 'Pending'}
@@ -3428,11 +3430,11 @@ async function loadOrdersData() {
                   <div style="display: flex; gap: 8px;">
                     <button class="action-btn view-btn" onclick="viewCustomerOrders('${order.username}')" 
                             style="background: #17a2b8; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px;">
-                      👤 View Orders
+                      View Orders
                     </button>
                     <button class="action-btn delete-btn" onclick="deleteOrder(${order.id})" 
                             style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">
-                      🗑️
+                      
                     </button>
                   </div>
                 </div>
@@ -3454,11 +3456,11 @@ async function loadOrdersData() {
     } else {
       container.innerHTML = `
         <div class="error" style="text-align: center; padding: 40px; background: #f8d7da; color: #721c24; border-radius: 8px;">
-          <div style="font-size: 48px; margin-bottom: 15px;">❌</div>
+          <div style="font-size: 48px; margin-bottom: 15px;"></div>
           <h3 style="margin-bottom: 10px;">Error Loading Orders</h3>
           <p style="margin-bottom: 20px;">${result.message || 'Unknown error occurred'}</p>
           <button class="nav-btn" onclick="loadOrdersData()" style="background: #dc3545;">
-            🔄 Try Again
+            Try Again
           </button>
         </div>
       `;
@@ -3467,11 +3469,11 @@ async function loadOrdersData() {
     console.error('Orders load error:', error);
     document.getElementById('ordersTableContainer').innerHTML = `
       <div class="error" style="text-align: center; padding: 40px; background: #f8d7da; color: #721c24; border-radius: 8px;">
-        <div style="font-size: 48px; margin-bottom: 15px;">🚨</div>
+        <div style="font-size: 48px; margin-bottom: 15px;"></div>
         <h3 style="margin-bottom: 10px;">Network Error</h3>
         <p style="margin-bottom: 20px;">Failed to load orders: ${error.message}</p>
         <button class="nav-btn" onclick="loadOrdersData()" style="background: #dc3545;">
-          🔄 Retry
+          Retry
         </button>
       </div>
     `;
@@ -3526,7 +3528,7 @@ function updateOrdersSummary(orders) {
         const response = await fetch('/admin/users');
         const result = await response.json();
 
-        console.log("📋 Customers API Response:", result);
+        console.log("Customers API Response:", result);
 
         if (result.success && result.users && result.users.length > 0) {
           // Store users globally for search functionality
@@ -3541,12 +3543,12 @@ function updateOrdersSummary(orders) {
                 <input 
                   type="text" 
                   id="customerSearch" 
-                  placeholder="🔍 Search by username..." 
+                  placeholder="Search by username..." 
                   style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px; width: 250px;"
                   onkeyup="searchCustomers()"
                 >
                 <button class="nav-btn" onclick="clearSearch()" style="background: #6c757d;">
-                  🗑️ Clear
+                  Clear
                 </button>
               </div>
             </div>
@@ -3566,7 +3568,7 @@ function updateOrdersSummary(orders) {
           `;
 
           result.users.forEach(user => {
-            console.log("👤 Processing user:", user);
+            console.log("Processing user:", user);
             
             customersHTML += `
               <tr>
@@ -3577,10 +3579,10 @@ function updateOrdersSummary(orders) {
                 <td>${user.mobile || 'N/A'}</td>
                 <td>
                   <button class="action-btn view-btn" onclick="viewCustomerOrders('${user.username || ''}')">
-                    📦 View Orders
+                    View Orders
                   </button>
                   <button class="action-btn customer-btn" onclick="viewCustomerDetails('${user.username || ''}')" style="margin-top: 5px;">
-                    👤 View Profile
+                    View Profile
                   </button>
                 </td>
               </tr>
@@ -3597,19 +3599,19 @@ function updateOrdersSummary(orders) {
         } else {
           container.innerHTML = `
             <div style="text-align: center; padding: 40px; color: #666;">
-              <h3>👥 No Customers Found</h3>
+              <h3>No Customers Found</h3>
               <p>${result.message || 'No customer data available'}</p>
-              <button class="nav-btn" onclick="loadCustomersData()" style="margin-top: 10px;">🔄 Try Again</button>
+              <button class="nav-btn" onclick="loadCustomersData()" style="margin-top: 10px;">Try Again</button>
             </div>
           `;
         }
       } catch (error) {
-        console.error('❌ Error loading customers:', error);
+        console.error('Error loading customers:', error);
         document.getElementById('customersTableContainer').innerHTML = `
           <div class="error">
-            <h3>🚨 Error Loading Customers</h3>
+            <h3>Error Loading Customers</h3>
             <p>${error.message}</p>
-            <button class="nav-btn" onclick="loadCustomersData()" style="margin-top: 10px;">🔄 Retry</button>
+            <button class="nav-btn" onclick="loadCustomersData()" style="margin-top: 10px;">Retry</button>
           </div>
         `;
       }
@@ -3618,7 +3620,7 @@ function updateOrdersSummary(orders) {
     // Update order status
     async function updateOrderStatus(orderId, newStatus) {
       try {
-        console.log(`🔄 Updating order ${orderId} status to: ${newStatus}`);
+        console.log(`Updating order ${orderId} status to: ${newStatus}`);
         
         const response = await fetch(`/admin/orders/${orderId}`, {
           method: 'PUT',
@@ -3631,7 +3633,7 @@ function updateOrdersSummary(orders) {
         const result = await response.json();
         
         if (result.success) {
-          console.log(`✅ Order ${orderId} status updated to: ${newStatus}`);
+          console.log(`Order ${orderId} status updated to: ${newStatus}`);
           showNotification(`Order status updated to ${newStatus}`, 'success');
           loadOrdersData();
         } else {
@@ -3639,7 +3641,7 @@ function updateOrdersSummary(orders) {
           loadOrdersData();
         }
       } catch (error) {
-        console.error('❌ Error updating order status:', error);
+        console.error('Error updating order status:', error);
         showNotification('Error updating order status: ' + error.message, 'error');
         loadOrdersData();
       }
@@ -3662,7 +3664,7 @@ function updateOrdersSummary(orders) {
             showNotification('Failed to delete order: ' + result.message, 'error');
           }
         } catch (error) {
-          console.error('❌ Error deleting order:', error);
+          console.error('Error deleting order:', error);
           showNotification('Error deleting order: ' + error.message, 'error');
         }
       }
@@ -3724,7 +3726,7 @@ function showNotification(message, type = 'info') {
 // View Customer Details - UPDATED WITH PASSWORD
 async function viewCustomerDetails(username) {
   try {
-    console.log("🔍 Fetching customer details for:", username);
+    console.log("Fetching customer details for:", username);
 
     let userData = null;
     
@@ -3747,7 +3749,7 @@ async function viewCustomerDetails(username) {
       throw new Error(`Customer "${username}" not found in the system.`);
     }
 
-    console.log("✅ User data found:", userData);
+    console.log("User data found:", userData);
 
     // Create detailed HTML for customer information WITH PASSWORD
     const customerHTML = `
@@ -3801,7 +3803,7 @@ async function viewCustomerDetails(username) {
 
       <div style="text-align: center; margin-top: 20px;">
         <button class="nav-btn customer-btn" onclick="viewCustomerOrders('${username}')">
-          📦 View Customer Orders
+          View Customer Orders
         </button>
         <button class="nav-btn" onclick="closeModal('customerModal')" style="background: #6c757d; margin-left: 10px;">
           Close
@@ -3816,18 +3818,18 @@ async function viewCustomerDetails(username) {
     openModal('customerModal');
     
   } catch (error) {
-    console.error('❌ Error loading customer details:', error);
+    console.error('Error loading customer details:', error);
     
     document.getElementById('customerDetailsContent').innerHTML = `
       <div class="error" style="text-align: center; padding: 40px;">
-        <h3>❌ Unable to Load Customer Details</h3>
+        <h3>Unable to Load Customer Details</h3>
         <p>${error.message}</p>
         <div style="margin-top: 15px;">
           <button class="nav-btn" onclick="closeModal('customerModal')">
             Close
           </button>
           <button class="nav-btn" onclick="loadCustomersData(); closeModal('customerModal');" style="background: #17a2b8;">
-            🔄 Refresh Data
+            Refresh Data
           </button>
         </div>
       </div>
@@ -3844,7 +3846,7 @@ async function viewCustomerDetails(username) {
 // Enhanced Customer Orders View with All Customization Fields
 async function viewCustomerOrders(username) {
     try {
-        console.log("📦 Loading customer orders for:", username);
+        console.log("Loading customer orders for:", username);
         
         const response = await fetch(`/getOrders/${username}`);
         const result = await response.json();
@@ -3854,7 +3856,7 @@ async function viewCustomerOrders(username) {
             
             let ordersHTML = `
                 <div style="margin-bottom: 20px;">
-                    <h4>📦 Orders for ${username}</h4>
+                    <h4>Orders for ${username}</h4>
                     <p style="color: #666; margin-bottom: 15px;">Total orders: ${orders.length}</p>
                 </div>
             `;
@@ -3862,7 +3864,7 @@ async function viewCustomerOrders(username) {
             if (orders.length === 0) {
                 ordersHTML += `
                     <div style="text-align: center; padding: 40px; color: #666;">
-                        <div style="font-size: 48px; margin-bottom: 15px;">📭</div>
+                        <div style="font-size: 48px; margin-bottom: 15px;"></div>
                         <h3>No Orders Found</h3>
                         <p>This customer hasn't placed any orders yet.</p>
                     </div>
@@ -3875,7 +3877,7 @@ async function viewCustomerOrders(username) {
                                 <div>
                                     <h4 style="margin: 0 0 5px 0; color: #343a40;">Order #${order.order_id || order.id}</h4>
                                     <p style="margin: 0; color: #6c757d; font-size: 14px;">
-                                        📅 ${order.date || 'Date not available'} 
+                                        ${order.date || 'Date not available'} 
                                         | Status: <span class="status-badge status-${order.status?.toLowerCase() || 'pending'}">${order.status || 'Pending'}</span>
                                     </p>
                                 </div>
@@ -3927,29 +3929,29 @@ async function viewCustomerOrders(username) {
                                     <!-- ENHANCED CUSTOMIZATION DETAILS -->
                                     <div class="customization-info" style="margin-top: 10px;">
                                         <div style="font-size: 12px; font-weight: bold; color: #495057; margin-bottom: 6px;">
-                                            🎨 Customization Details
+                                            Customization Details
                                         </div>
                                         
                                         <!-- Personal Details -->
                                         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
                                             ${genderDisplay ? `
                                                 <div style="font-size: 11px; color: #666; background: #e8f5e8; padding: 3px 6px; border-radius: 3px;">
-                                                    👤 ${genderDisplay}
+                                                    ${genderDisplay}
                                                 </div>
                                             ` : ''}
                                             ${colorDisplay ? `
                                                 <div style="font-size: 11px; color: #666; background: #fff3cd; padding: 3px 6px; border-radius: 3px;">
-                                                    🎨 ${colorDisplay}
+                                                    ${colorDisplay}
                                                 </div>
                                             ` : ''}
                                             ${sizeDisplay ? `
                                                 <div style="font-size: 11px; color: #666; background: #d1ecf1; padding: 3px 6px; border-radius: 3px;">
-                                                    📏 ${sizeDisplay}
+                                                    ${sizeDisplay}
                                                 </div>
                                             ` : ''}
                                             ${typeDisplay ? `
                                                 <div style="font-size: 11px; color: #666; background: #e2e3e5; padding: 3px 6px; border-radius: 3px;">
-                                                    👕 ${typeDisplay}
+                                                    ${typeDisplay}
                                                 </div>
                                             ` : ''}
                                         </div>
@@ -3958,17 +3960,17 @@ async function viewCustomerOrders(username) {
                                         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
                                             ${item.placement_position ? `
                                                 <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 3px 6px; border-radius: 3px;">
-                                                    📍 ${item.placement_position}
+                                                    ${item.placement_position}
                                                 </div>
                                             ` : ''}
                                             ${item.design_side ? `
                                                 <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 3px 6px; border-radius: 3px;">
-                                                    🔄 ${item.design_side.toUpperCase()}
+                                                    ${item.design_side.toUpperCase()}
                                                 </div>
                                             ` : ''}
                                             ${(item.design_width > 0 && item.design_height > 0) ? `
                                                 <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 3px 6px; border-radius: 3px;">
-                                                    📐 ${item.design_width}cm × ${item.design_height}cm
+                                                    ${item.design_width}cm × ${item.design_height}cm
                                                 </div>
                                             ` : ''}
                                         </div>
@@ -3976,7 +3978,7 @@ async function viewCustomerOrders(username) {
                                         <!-- Custom Requirements -->
                                         ${item.custom_requirements ? `
                                             <div style="font-size: 11px; color: #666; margin-top: 4px;">
-                                                <strong>📝 Requirements:</strong> ${item.custom_requirements}
+                                                <strong>Requirements:</strong> ${item.custom_requirements}
                                             </div>
                                         ` : `
                                             <div style="font-size: 11px; color: #999; font-style: italic; margin-top: 4px;">
@@ -4003,7 +4005,7 @@ async function viewCustomerOrders(username) {
         } else {
             document.getElementById('customerOrdersContent').innerHTML = `
                 <div class="error" style="text-align: center; padding: 40px;">
-                    <h3>❌ Error Loading Orders</h3>
+                    <h3>Error Loading Orders</h3>
                     <p>${result.message || 'Failed to load customer orders'}</p>
                     <button class="nav-btn" onclick="closeModal('customerOrdersModal')" style="margin-top: 15px;">
                         Close
@@ -4013,10 +4015,10 @@ async function viewCustomerOrders(username) {
             openModal('customerOrdersModal');
         }
     } catch (error) {
-        console.error('❌ Error loading customer orders:', error);
+        console.error('Error loading customer orders:', error);
         document.getElementById('customerOrdersContent').innerHTML = `
             <div class="error" style="text-align: center; padding: 40px;">
-                <h3>🚨 Network Error</h3>
+                <h3>Network Error</h3>
                 <p>${error.message}</p>
                 <button class="nav-btn" onclick="closeModal('customerOrdersModal')" style="margin-top: 15px;">
                     Close
@@ -4034,7 +4036,7 @@ async function loadAnalyticsData(period) {
     if (period) currentAnalyticsPeriod = period;
     try {
         const container = document.getElementById('analyticsContent');
-        container.innerHTML = '<div class="loading">📈 Loading analytics data...</div>';
+        container.innerHTML = '<div class="loading">Loading analytics data...</div>';
 
         // Fetch analytics data for the chosen period
         const response = await fetch('/admin/analytics?period=' + encodeURIComponent(currentAnalyticsPeriod));
@@ -4045,10 +4047,10 @@ async function loadAnalyticsData(period) {
         } else {
             container.innerHTML = `
                 <div class="error" style="text-align: center; padding: 40px;">
-                    <h3>❌ Error Loading Analytics</h3>
+                    <h3>Error Loading Analytics</h3>
                     <p>${result.message || 'Failed to load analytics data'}</p>
                     <button class="nav-btn" onclick="loadAnalyticsData()" style="margin-top: 10px;">
-                        🔄 Retry
+                        Retry
                     </button>
                 </div>
             `;
@@ -4058,14 +4060,14 @@ async function loadAnalyticsData(period) {
         const container = document.getElementById('analyticsContent');
         container.innerHTML = `
             <div class="error" style="text-align: center; padding: 40px;">
-                <h3>🚨 Error Loading Analytics</h3>
+                <h3>Error Loading Analytics</h3>
                 <p>${error.message}</p>
                 <div style="margin-top: 15px;">
                     <button class="nav-btn" onclick="loadAnalyticsData()">
-                        🔄 Retry
+                        Retry
                     </button>
                     <button class="nav-btn" onclick="showBasicAnalytics()" style="background: #17a2b8;">
-                        📊 Show Basic Stats
+                        Show Basic Stats
                     </button>
                 </div>
             </div>
@@ -4078,7 +4080,7 @@ function showBasicAnalytics() {
     const container = document.getElementById('analyticsContent');
     container.innerHTML = `
         <div style="text-align: center; padding: 40px;">
-            <h3>📊 Basic Analytics</h3>
+            <h3>Basic Analytics</h3>
             <p>Advanced analytics are currently unavailable. Here are your basic stats:</p>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
                 <div class="stat-card">
@@ -4095,7 +4097,7 @@ function showBasicAnalytics() {
                 </div>
             </div>
             <button class="nav-btn" onclick="loadAnalyticsData()" style="margin-top: 20px;">
-                🔄 Try Advanced Analytics Again
+                Try Advanced Analytics Again
             </button>
         </div>
     `;
@@ -4123,19 +4125,19 @@ function renderAnalyticsDashboard(data) {
   const periodLabel = ANALYTICS_PERIOD_LABELS[data.period] || 'Selected period';
   const maxRevenue = Math.max(0, ...data.daily_revenue.map(d => d.revenue));
   const changeText = (pct) => pct === 0 ? 'No change vs previous period'
-    : `${pct > 0 ? '📈 Up' : '📉 Down'} ${Math.abs(pct)}% vs previous period`;
+    : `${pct > 0 ? 'Up' : 'Down'} ${Math.abs(pct)}% vs previous period`;
   const html = `
     <div class="analytics-section">
       <!-- Date Filter Controls -->
       <div class="analytics-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 15px; background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0; color: #343a40;">📊 Sales Analytics Dashboard</h3>
+        <h3 style="margin: 0; color: #343a40;">Sales Analytics Dashboard</h3>
         <div style="display: flex; gap: 10px; align-items: center;">
           <select id="analyticsPeriod" onchange="updateAnalyticsPeriod()" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; background: white; cursor: pointer;">
             ${Object.entries(ANALYTICS_PERIOD_LABELS).map(([value, label]) =>
               `<option value="${value}" ${value === data.period ? 'selected' : ''}>${label}</option>`).join('')}
           </select>
-          <button class="nav-btn" onclick="exportAnalyticsData()" style="background: #28a745; white-space: nowrap;">📤 Export Orders (CSV)</button>
-          <button class="nav-btn" onclick="loadAnalyticsData()" style="background: #17a2b8;">🔄 Refresh</button>
+          <button class="nav-btn" onclick="exportAnalyticsData()" style="background: #28a745; white-space: nowrap;">Export Orders (CSV)</button>
+          <button class="nav-btn" onclick="loadAnalyticsData()" style="background: #17a2b8;">Refresh</button>
         </div>
       </div>
 
@@ -4143,7 +4145,7 @@ function renderAnalyticsDashboard(data) {
       <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
         <!-- Revenue Card -->
         <div class="metric-card" style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,123,255,0.3);">
-          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;">💰</div>
+          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;"></div>
           <div class="metric-title" style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Revenue collected (${periodLabel.toLowerCase()})</div>
           <div class="metric-value" style="font-size: 32px; font-weight: bold; margin-bottom: 5px;">₹${data.revenue.total.toLocaleString()}</div>
           <div class="metric-change ${data.revenue.change_percentage >= 0 ? 'positive' : 'negative'}" style="font-size: 14px; font-weight: bold;">
@@ -4153,7 +4155,7 @@ function renderAnalyticsDashboard(data) {
         
         <!-- Orders Card -->
         <div class="metric-card" style="background: linear-gradient(135deg, #28a745, #1e7e34); color: white; padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(40,167,69,0.3);">
-          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;">📦</div>
+          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;"></div>
           <div class="metric-title" style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Orders placed</div>
           <div class="metric-value" style="font-size: 32px; font-weight: bold; margin-bottom: 5px;">${data.orders.total}</div>
           <div class="metric-change ${data.orders.change_percentage >= 0 ? 'positive' : 'negative'}" style="font-size: 14px; font-weight: bold;">
@@ -4163,7 +4165,7 @@ function renderAnalyticsDashboard(data) {
         
         <!-- AOV Card -->
         <div class="metric-card" style="background: linear-gradient(135deg, #ffc107, #e0a800); color: black; padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(255,193,7,0.3);">
-          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;">📊</div>
+          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;"></div>
           <div class="metric-title" style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Avg Order Value</div>
           <div class="metric-value" style="font-size: 32px; font-weight: bold; margin-bottom: 5px;">₹${data.metrics.average_order_value}</div>
           <div class="metric-subtitle" style="font-size: 12px; opacity: 0.8;">Per completed order</div>
@@ -4171,7 +4173,7 @@ function renderAnalyticsDashboard(data) {
         
         <!-- Customers Card -->
         <div class="metric-card" style="background: linear-gradient(135deg, #6f42c1, #5a2d9c); color: white; padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(111,66,193,0.3);">
-          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;">👥</div>
+          <div class="metric-icon" style="font-size: 36px; margin-bottom: 10px;"></div>
           <div class="metric-title" style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">New Customers</div>
           <div class="metric-value" style="font-size: 32px; font-weight: bold; margin-bottom: 5px;">${data.customers.new_customers}</div>
           <div class="metric-change ${data.customers.change_percentage >= 0 ? 'positive' : 'negative'}" style="font-size: 14px; font-weight: bold;">
@@ -4184,7 +4186,7 @@ function renderAnalyticsDashboard(data) {
       <div class="charts-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
         <!-- Revenue Trend -->
         <div class="chart-container" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-          <h4 style="margin-bottom: 15px; color: #343a40;">📈 Revenue Trend (${periodLabel})</h4>
+          <h4 style="margin-bottom: 15px; color: #343a40;">Revenue Trend (${periodLabel})</h4>
           <div id="revenueChart" style="min-height: 200px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
             ${data.daily_revenue.length > 0 ? 
               data.daily_revenue.map(day => `
@@ -4203,7 +4205,7 @@ function renderAnalyticsDashboard(data) {
         
         <!-- Order Status Distribution -->
         <div class="chart-container" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-          <h4 style="margin-bottom: 15px; color: #343a40;">📋 Order Status Distribution</h4>
+          <h4 style="margin-bottom: 15px; color: #343a40;">Order Status Distribution</h4>
           <div id="statusChart" style="min-height: 200px;">
             ${data.status_breakdown.map(status => `
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
@@ -4220,7 +4222,7 @@ function renderAnalyticsDashboard(data) {
 
       <!-- Top Performing Designs -->
       <div class="data-section" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
-        <h4 style="margin-bottom: 15px; color: #343a40;">🏆 Top Performing Designs</h4>
+        <h4 style="margin-bottom: 15px; color: #343a40;">Top Performing Designs</h4>
         <div class="table-responsive">
           <table class="data-table" style="width: 100%; border-collapse: collapse;">
             <thead>
@@ -4260,7 +4262,7 @@ function renderAnalyticsDashboard(data) {
       <div class="additional-metrics" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <!-- Conversion Rate -->
         <div class="metric-box" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
-          <div style="font-size: 24px; margin-bottom: 10px;">🔄</div>
+          <div style="font-size: 24px; margin-bottom: 10px;"></div>
           <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Conversion Rate</div>
           <div style="font-size: 24px; font-weight: bold; color: #007bff;">${data.metrics.conversion_rate}%</div>
           <div style="font-size: 11px; color: #999;">Orders per new customer in this period</div>
@@ -4268,7 +4270,7 @@ function renderAnalyticsDashboard(data) {
         
         <!-- Current Period Revenue -->
         <div class="metric-box" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
-          <div style="font-size: 24px; margin-bottom: 10px;">💰</div>
+          <div style="font-size: 24px; margin-bottom: 10px;"></div>
           <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Revenue, ${periodLabel.toLowerCase()}</div>
           <div style="font-size: 24px; font-weight: bold; color: #28a745;">₹${data.revenue.current_month.toLocaleString()}</div>
           <div style="font-size: 11px; color: #999;">${escapeHTML(data.start_date)} to ${escapeHTML(data.end_date)}</div>
@@ -4277,7 +4279,7 @@ function renderAnalyticsDashboard(data) {
 
       <!-- Data Last Updated -->
       <div style="text-align: center; margin-top: 20px; color: #666; font-size: 12px;">
-        📅 Data updated: ${new Date().toLocaleString()}
+        Data updated: ${new Date().toLocaleString()}
       </div>
     </div>
   `;
@@ -4304,14 +4306,14 @@ function openOrderPreview(rowId) {
   FGShirt.minis(holder, o, o.image_url, o.second_image_url, 340);
   card.appendChild(holder);
   const link = document.createElement('a');
-  link.textContent = '⬇ Download print file';
+  link.textContent = 'Download print file';
   const mainSide = String(o.design_side || 'front').toLowerCase();
   link.href = `/admin/print-file/${o.id}/${mainSide}`; link.download = '';
   link.style.cssText = 'display:inline-block;margin-top:12px;font-weight:600;';
   card.appendChild(link);
   if (o.second_image_url) {
     const l2 = document.createElement('a');
-    l2.textContent = '⬇ Download other side';
+    l2.textContent = 'Download other side';
     l2.href = `/admin/print-file/${o.id}/${mainSide === 'front' ? 'back' : 'front'}`; l2.download = '';
     l2.style.cssText = 'display:inline-block;margin:12px 0 0 14px;font-weight:600;';
     card.appendChild(l2);
@@ -4328,7 +4330,7 @@ async function saveTracking(rowId) {
       body: JSON.stringify({ courier: document.getElementById('courier-' + rowId).value,
                              tracking_number: document.getElementById('tracking-' + rowId).value })
     })).json();
-    showNotification(res.success ? '✅ Tracking saved. The customer can see it in My Orders.' : ('Could not save: ' + res.message),
+    showNotification(res.success ? 'Tracking saved. The customer can see it in My Orders.' : ('Could not save: ' + res.message),
                      res.success ? 'success' : 'error');
   } catch (e) {
     showNotification('Could not save tracking. Check your connection.', 'error');
@@ -4356,7 +4358,7 @@ async function loadCustomOrders() {
       window.customOrderById[o.id] = o;
       const main = (o.design_side || 'front').toLowerCase(), other = main === 'front' ? 'back' : 'front';
       const btn = (side, w, h) => `<a class="nav-btn" href="/admin/print-file/${o.id}/${side}" download
-          style="background:#5a3f8f; text-decoration:none; white-space:nowrap; padding:8px 14px;">⬇ ${side === 'front' ? 'Front' : 'Back'} · ${Number(w)}×${Number(h)} cm</a>`;
+          style="background:#5a3f8f; text-decoration:none; white-space:nowrap; padding:8px 14px;">Download ${side === 'front' ? 'front' : 'back'} · ${Number(w)}×${Number(h)} cm</a>`;
       return `
       <div class="order-card" style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px; display:flex; gap:16px; flex-wrap:wrap;">
         <div class="custom-order-shirt" data-id="${o.id}" style="display:grid; gap:6px; justify-items:center;"></div>
@@ -4365,10 +4367,10 @@ async function loadCustomOrders() {
             <strong>${escapeHTML(o.order_id)}</strong>
             <span class="status-badge">${escapeHTML(o.status)}</span>
           </div>
-          <div>👤 ${escapeHTML(o.shipping_name)} · 📞 <a href="tel:${escapeHTML(o.shipping_phone)}">${escapeHTML(o.shipping_phone)}</a></div>
-          <div>🏠 ${escapeHTML(o.shipping_address)}, ${escapeHTML(o.shipping_district)}</div>
-          <div>👕 ${Number(o.quantity)} × ${escapeHTML(o.tshirt_color)} ${escapeHTML(o.tshirt_size)} ${escapeHTML(o.tshirt_type)} · ₹${Number(o.total).toFixed(0)} COD</div>
-          ${o.custom_requirements ? `<div>📝 ${escapeHTML(o.custom_requirements)}</div>` : ''}
+          <div>${escapeHTML(o.shipping_name)} · <a href="tel:${escapeHTML(o.shipping_phone)}">${escapeHTML(o.shipping_phone)}</a></div>
+          <div>${escapeHTML(o.shipping_address)}, ${escapeHTML(o.shipping_district)}</div>
+          <div>${Number(o.quantity)} × ${escapeHTML(o.tshirt_color)} ${escapeHTML(o.tshirt_size)} ${escapeHTML(o.tshirt_type)} · ₹${Number(o.total).toFixed(0)} COD</div>
+          ${o.custom_requirements ? `<div>${escapeHTML(o.custom_requirements)}</div>` : ''}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
             ${btn(main, o.design_width, o.design_height)}
             ${o.has_second ? btn(other, o.second_design_width, o.second_design_height) : ''}
@@ -4389,7 +4391,7 @@ async function loadCustomOrders() {
 async function setCustomOrderStatus(id, status) {
   const res = await (await fetch('/admin/orders/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
                                                           body: JSON.stringify({ status }) })).json();
-  showNotification(res.success ? '✅ Status saved' : ('Could not save: ' + res.message), res.success ? 'success' : 'error');
+  showNotification(res.success ? 'Status saved' : ('Could not save: ' + res.message), res.success ? 'success' : 'error');
 }
 async function loadCustomRequests() {
   loadCustomOrders();
@@ -4414,14 +4416,14 @@ async function loadCustomRequests() {
             <strong>${escapeHTML(r.request_id)}</strong>
             <span class="status-badge">${escapeHTML(r.status)}</span>
           </div>
-          <div>👤 ${escapeHTML(r.shipping_name)} (${escapeHTML(r.username)}) · 📞 <a href="tel:${escapeHTML(r.shipping_phone)}">${escapeHTML(r.shipping_phone)}</a>
+          <div>${escapeHTML(r.shipping_name)} (${escapeHTML(r.username)}) · <a href="tel:${escapeHTML(r.shipping_phone)}">${escapeHTML(r.shipping_phone)}</a>
             · <a href="https://wa.me/${waNumber(r.shipping_phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
-          <div>🏠 ${escapeHTML(r.shipping_address)}, ${escapeHTML(r.shipping_district)}</div>
-          <div>👕 ${Number(r.quantity)} × ${escapeHTML(r.tshirt_color)} ${escapeHTML(r.tshirt_size)} ${escapeHTML(r.tshirt_type)} (${escapeHTML(r.gender)}) ·
+          <div>${escapeHTML(r.shipping_address)}, ${escapeHTML(r.shipping_district)}</div>
+          <div>${Number(r.quantity)} × ${escapeHTML(r.tshirt_color)} ${escapeHTML(r.tshirt_size)} ${escapeHTML(r.tshirt_type)} (${escapeHTML(r.gender)}) ·
                ${Number(r.design_width)}×${Number(r.design_height)} cm on ${escapeHTML(r.design_side)}
                ${r.second_design_name ? ` + ${Number(r.second_design_width)}×${Number(r.second_design_height)} cm on the other side` : ''}</div>
-          ${r.notes ? `<div>📝 ${escapeHTML(r.notes)}</div>` : ''}
-          <div>💰 Estimate ₹${Number(r.estimated_price).toFixed(0)} · Sent ${escapeHTML(r.created_at)}</div>
+          ${r.notes ? `<div>${escapeHTML(r.notes)}</div>` : ''}
+          <div>Estimate ₹${Number(r.estimated_price).toFixed(0)} · Sent ${escapeHTML(r.created_at)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center;">
             <select id="cstatus-${r.id}" aria-label="Status" style="padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
               ${CUSTOM_STATUS_LIST.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
@@ -4430,8 +4432,8 @@ async function loadCustomRequests() {
                    placeholder="Final price ₹" aria-label="Final price" style="width:120px; padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
             <input id="cnote-${r.id}" value="${escapeHTML(r.admin_note || '')}" placeholder="Note to customer" maxlength="500" aria-label="Note to customer"
                    style="flex:1 1 160px; min-width:0; padding:6px 8px; border:1px solid #ccc; border-radius:6px;">
-            <button type="button" onclick="saveCustomRequest(${r.id})" style="background:#28a745; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">💾 Save</button>
-            <button type="button" onclick="deleteCustomRequest(${r.id})" style="background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 10px; cursor:pointer;" aria-label="Delete request">🗑️</button>
+            <button type="button" onclick="saveCustomRequest(${r.id})" style="background:#28a745; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">Save</button>
+            <button type="button" onclick="deleteCustomRequest(${r.id})" style="background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 10px; cursor:pointer;" aria-label="Delete request"></button>
           </div>
         </div>
       </div>`; }).join('');
@@ -4439,12 +4441,12 @@ async function loadCustomRequests() {
       const r = window.customById[el.dataset.id];
       FGShirt.minis(el, r, r.image, r.second_image, 130);
       const a = document.createElement('a');
-      a.href = r.image; a.download = r.request_id + '-artwork.png'; a.textContent = '⬇ Artwork';
+      a.href = r.image; a.download = r.request_id + '-artwork.png'; a.textContent = 'Artwork';
       a.style.cssText = 'font-size:12px; font-weight:600;';
       el.appendChild(a);
       if (r.second_image) {
         const b2 = document.createElement('a');
-        b2.href = r.second_image; b2.download = r.request_id + '-artwork-side2.png'; b2.textContent = '⬇ Other side';
+        b2.href = r.second_image; b2.download = r.request_id + '-artwork-side2.png'; b2.textContent = 'Other side';
         b2.style.cssText = 'font-size:12px; font-weight:600;';
         el.appendChild(b2);
       }
@@ -4460,7 +4462,7 @@ async function saveCustomRequest(id) {
                            quoted_price: document.getElementById('cprice-' + id).value,
                            admin_note: document.getElementById('cnote-' + id).value })
   })).json();
-  showNotification(res.success ? '✅ Saved. The customer sees this in My Orders.' : ('Could not save: ' + res.message),
+  showNotification(res.success ? 'Saved. The customer sees this in My Orders.' : ('Could not save: ' + res.message),
                    res.success ? 'success' : 'error');
   if (res.success) loadCustomRequests();
 }
@@ -4487,7 +4489,7 @@ async function loadAdminReviews() {
           <strong>${'★'.repeat(Number(r.rating))}${'☆'.repeat(5 - Number(r.rating))}</strong> · ${escapeHTML(r.design_name)} · by ${escapeHTML(r.username)} · ${escapeHTML((r.created_at || '').slice(0, 10))}
           ${r.comment ? `<p style="margin:6px 0 0;">${escapeHTML(r.comment)}</p>` : ''}
         </div>
-        <button type="button" onclick="deleteReview(${Number(r.id)})" style="align-self:flex-start; background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">🗑️ Remove</button>
+        <button type="button" onclick="deleteReview(${Number(r.id)})" style="align-self:flex-start; background:#dc3545; color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap;">Remove</button>
       </div>`).join('');
   } catch (e) {
     box.innerHTML = '<p style="color:#b4472f;">Could not load reviews.</p>';
@@ -4525,7 +4527,7 @@ async function saveHeroSettings(event) {
     })).json();
     if (res.success) {
       await loadHeroSettings();
-      showNotification('✅ Homepage hero saved', 'success');
+      showNotification('Homepage hero saved', 'success');
     } else {
       showNotification('Could not save: ' + (res.message || 'unknown error'), 'error');
     }
@@ -4592,10 +4594,10 @@ function exportAnalyticsData() {
             <td>${user.mobile || 'N/A'}</td>
             <td>
               <button class="action-btn view-btn" onclick="viewCustomerOrders('${user.username || ''}')">
-                📦 View Orders
+                View Orders
               </button>
               <button class="action-btn customer-btn" onclick="viewCustomerDetails('${user.username || ''}')" style="margin-top: 5px;">
-                👤 View Profile
+                View Profile
               </button>
             </td>
           </tr>
@@ -4617,7 +4619,7 @@ function exportAnalyticsData() {
       if (!checkAdminAccess()) return;
       const activeSection = document.querySelector('.menu-item.active').getAttribute('data-section');
       loadSectionData(activeSection);
-      alert('🔄 Data refreshed!');
+      alert('Data refreshed!');
     }
 
     function logout() {
@@ -4639,14 +4641,14 @@ function exportAnalyticsData() {
 
     // Initialize admin panel
     function initAdminPanel() {
-      console.log("🚀 Initializing admin panel...");
+      console.log("Initializing admin panel...");
       
       if (!checkAdminAccess()) {
-        console.log("❌ Admin access not granted, showing login required");
+        console.log("Admin access not granted, showing login required");
         return;
       }
       
-      console.log("✅ Admin access granted, setting up panel");
+      console.log("Admin access granted, setting up panel");
       setAdminInfo();
       setupNavigation();
       loadDashboardData();
@@ -4686,18 +4688,18 @@ document.addEventListener('DOMContentLoaded', function() {
     if (toggle && nav) {
         toggle.addEventListener('click', function() {
             nav.classList.toggle('show');
-            this.textContent = nav.classList.contains('show') ? '✕' : '☰';
+            this.textContent = nav.classList.contains('show') ? '✕' : '';
         });
         nav.querySelectorAll('a').forEach(link => {
             link.addEventListener('click', () => {
                 nav.classList.remove('show');
-                toggle.textContent = '☰';
+                toggle.textContent = '';
             });
         });
         document.addEventListener('click', function(e) {
             if (!nav.contains(e.target) && !toggle.contains(e.target)) {
                 nav.classList.remove('show');
-                toggle.textContent = '☰';
+                toggle.textContent = '';
             }
         });
     }
