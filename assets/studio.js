@@ -246,6 +246,15 @@
     var p = cur(); if (!p) return;
     p.rot = 0; setWidth(state.side, 30); p.cx = 50; p.cy = 50; clampPosition(p); layoutPrint(state.side);
   });
+  // Quick quarter turn: 0 → 90 → 180 → -90 → 0
+  $('turn90Btn').addEventListener('click', function () {
+    var p = cur(); if (!p) return;
+    var next = Math.round(p.rot / 90) * 90 + 90;
+    if (next > 180) next -= 360;
+    p.rot = next;
+    clampPosition(p);
+    layoutPrint(state.side);
+  });
   $('removeBtn').addEventListener('click', function () {
     prints[state.side] = null;
     drawFaces(); renderSidePanel(); updatePrice();
