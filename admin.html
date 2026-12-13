@@ -1738,7 +1738,7 @@
       const adminUser = JSON.parse(localStorage.getItem("adminUser") || "{}");
       console.log("Setting admin info:", adminUser);
       document.getElementById("adminUserInfo").textContent = 
-        `${adminUser.full_name || 'Admin User'} (${adminUser.role || 'Admin'})`;
+        `${escapeHTML(adminUser.full_name || 'Admin User')} (${escapeHTML(adminUser.role || 'Admin')})`;
     }
 
     // Navigation
@@ -2933,7 +2933,7 @@ function renderDesignsGrid(designs) {
             if (tagList.length > 0) {
                 tagsHTML = `
                     <div class="design-tags">
-                        ${tagList.map(tag => `<span class="design-tag">${tag}</span>`).join('')}
+                        ${tagList.map(tag => `<span class="design-tag">${escapeHTML(tag)}</span>`).join('')}
                     </div>
                 `;
             }
@@ -2948,7 +2948,7 @@ function renderDesignsGrid(designs) {
 designsHTML += `
     <div class="design-card" data-design-id="${design.id}">
         <div class="design-image-container" onclick="viewFullImage('${mainImage}', '${design.name.replace(/'/g, "\\'")}', ${design.id})">
-            <img src="${mainImage}" alt="${design.name}" class="main-design-image">
+            <img src="${mainImage}" alt="${escapeHTML(design.name)}" class="main-design-image">
             <div class="image-view-overlay">
                 <div class="view-image-text">
                     Click to View 
@@ -2961,9 +2961,9 @@ designsHTML += `
                 </div>
             ` : ''}
         </div>
-        <div class="design-name">${design.name}</div>
+        <div class="design-name">${escapeHTML(design.name)}</div>
         ${tagsHTML}
-        <div class="design-description">${design.description || 'No description provided'}</div>
+        <div class="design-description">${escapeHTML(design.description || 'No description provided')}</div>
         <div class="design-actions">
             <button class="action-btn edit-btn" onclick="editDesign(${design.id})">Edit</button>
             <button class="action-btn delete-btn" onclick="deleteDesign(${design.id})">Delete</button>
@@ -3148,17 +3148,17 @@ async function loadRecentOrders() {
         ordersHTML += `
           <tr>
             <td><strong>#${order.id}</strong></td>
-            <td>${order.username || 'Unknown User'}</td>
+            <td>${escapeHTML(order.username || 'Unknown User')}</td>
             <td>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <img src="${order.image_url || '/assets/placeholder.svg'}" 
-                     alt="${order.design_name}" 
+                     alt="${escapeHTML(order.design_name)}" 
                      style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
                 <div>
-                  <div style="font-weight: bold;">${order.design_name || 'Unknown Design'}</div>
+                  <div style="font-weight: bold;">${escapeHTML(order.design_name || 'Unknown Design')}</div>
                   ${hasCustomization ? `
                     <div style="font-size: 10px; color: #666; margin-top: 2px;">
-                      ${order.placement_position || ''} 
+                      ${escapeHTML(order.placement_position || '')} 
                       ${order.design_side ? `• ${order.design_side.toUpperCase()}` : ''}
                       ${order.design_width > 0 ? `• ${order.design_width}cm` : ''}
                     </div>
@@ -3175,7 +3175,7 @@ async function loadRecentOrders() {
             <td>${orderDate}</td>
             <td>
               <span class="status-badge status-${order.status?.toLowerCase() || 'pending'}">
-                ${order.status || 'Pending'}
+                ${escapeHTML(order.status || 'Pending')}
               </span>
             </td>
           </tr>
@@ -3296,10 +3296,10 @@ async function loadOrdersData() {
                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 15px;">
                   <div>
                     <h4 style="margin: 0 0 5px 0; color: #343a40; font-size: 16px;">
-                      ${order.design_name || 'Unknown Design'}
+                      ${escapeHTML(order.design_name || 'Unknown Design')}
                     </h4>
                     <p style="margin: 0; color: #6c757d; font-size: 14px;">
-                      <strong>${order.username || 'Unknown Customer'}</strong>
+                      <strong>${escapeHTML(order.username || 'Unknown Customer')}</strong>
                     </p>
                   </div>
                   <div style="text-align: right;">
@@ -3372,7 +3372,7 @@ async function loadOrdersData() {
                   <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 8px;">
                     ${order.placement_position ? `
                       <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #007bff;">
-                        <strong>Position:</strong> ${order.placement_position}
+                        <strong>Position:</strong> ${escapeHTML(order.placement_position)}
                       </div>
                     ` : ''}
                     
@@ -3423,12 +3423,12 @@ async function loadOrdersData() {
                       <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
                     </select>
                     <span class="status-badge ${statusClass}" style="font-size: 11px;">
-                      ${order.status || 'Pending'}
+                      ${escapeHTML(order.status || 'Pending')}
                     </span>
                   </div>
                   
                   <div style="display: flex; gap: 8px;">
-                    <button class="action-btn view-btn" onclick="viewCustomerOrders('${order.username}')" 
+                    <button class="action-btn view-btn" onclick="viewCustomerOrders('${escapeHTML(order.username)}')" 
                             style="background: #17a2b8; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px;">
                       View Orders
                     </button>
@@ -3573,15 +3573,15 @@ function updateOrdersSummary(orders) {
             customersHTML += `
               <tr>
                 <td>${user.id || 'N/A'}</td>
-                <td><strong>${user.fname || ''} ${user.lname || ''}</strong></td>
-                <td>${user.email || 'N/A'}</td>
-                <td>${user.username || 'N/A'}</td>
-                <td>${user.mobile || 'N/A'}</td>
+                <td><strong>${escapeHTML(user.fname || '')} ${escapeHTML(user.lname || '')}</strong></td>
+                <td>${escapeHTML(user.email || 'N/A')}</td>
+                <td>${escapeHTML(user.username || 'N/A')}</td>
+                <td>${escapeHTML(user.mobile || 'N/A')}</td>
                 <td>
-                  <button class="action-btn view-btn" onclick="viewCustomerOrders('${user.username || ''}')">
+                  <button class="action-btn view-btn" onclick="viewCustomerOrders('${escapeHTML(user.username || '')}')">
                     View Orders
                   </button>
-                  <button class="action-btn customer-btn" onclick="viewCustomerDetails('${user.username || ''}')" style="margin-top: 5px;">
+                  <button class="action-btn customer-btn" onclick="viewCustomerDetails('${escapeHTML(user.username || '')}')" style="margin-top: 5px;">
                     View Profile
                   </button>
                 </td>
@@ -3760,30 +3760,30 @@ async function viewCustomerDetails(username) {
         </div>
         <div class="detail-item">
           <label>Full Name</label>
-          <div><strong>${userData.fname || ''} ${userData.lname || ''}</strong></div>
+          <div><strong>${escapeHTML(userData.fname || '')} ${escapeHTML(userData.lname || '')}</strong></div>
         </div>
         <div class="detail-item">
           <label>Email Address</label>
-          <div>${userData.email || 'N/A'}</div>
+          <div>${escapeHTML(userData.email || 'N/A')}</div>
         </div>
         <div class="detail-item">
           <label>Username</label>
-          <div>${userData.username || 'N/A'}</div>
+          <div>${escapeHTML(userData.username || 'N/A')}</div>
         </div>
         <div class="detail-item">
           <label>Mobile Number</label>
-          <div>${userData.mobile || 'N/A'}</div>
+          <div>${escapeHTML(userData.mobile || 'N/A')}</div>
         </div>
         <div class="detail-item" style="grid-column: 1 / -1;">
           <label>Address</label>
           <div style="padding: 12px; background: white; border-radius: 6px; border: 1px solid #e9ecef; min-height: 20px;">
-            ${userData.address || 'Not provided by customer'}
+            ${escapeHTML(userData.address || 'Not provided by customer')}
           </div>
         </div>
         <div class="detail-item">
           <label>District</label>
           <div style="padding: 12px; background: white; border-radius: 6px; border: 1px solid #e9ecef;">
-            ${userData.district || 'Not provided'}
+            ${escapeHTML(userData.district || 'Not provided')}
           </div>
         </div>
         <div class="detail-item">
@@ -3856,7 +3856,7 @@ async function viewCustomerOrders(username) {
             
             let ordersHTML = `
                 <div style="margin-bottom: 20px;">
-                    <h4>Orders for ${username}</h4>
+                    <h4>Orders for ${escapeHTML(username)}</h4>
                     <p style="color: #666; margin-bottom: 15px;">Total orders: ${orders.length}</p>
                 </div>
             `;
@@ -3877,8 +3877,8 @@ async function viewCustomerOrders(username) {
                                 <div>
                                     <h4 style="margin: 0 0 5px 0; color: #343a40;">Order #${order.order_id || order.id}</h4>
                                     <p style="margin: 0; color: #6c757d; font-size: 14px;">
-                                        ${order.date || 'Date not available'} 
-                                        | Status: <span class="status-badge status-${order.status?.toLowerCase() || 'pending'}">${order.status || 'Pending'}</span>
+                                        ${escapeHTML(order.date || 'Date not available')} 
+                                        | Status: <span class="status-badge status-${order.status?.toLowerCase() || 'pending'}">${escapeHTML(order.status || 'Pending')}</span>
                                     </p>
                                 </div>
                                 <div style="text-align: right;">
@@ -3909,11 +3909,11 @@ async function viewCustomerOrders(username) {
                         ordersHTML += `
                             <div class="order-item" style="display: flex; align-items: flex-start; padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
                                 <img src="${item.image || '/assets/placeholder.svg'}" 
-                                     alt="${item.name}" 
+                                     alt="${escapeHTML(item.name)}" 
                                      style="width: 80px; height: 80px; object-fit: cover; border-radius: 6px; margin-right: 15px; cursor: pointer;"
                                      onclick="viewFullImage('${item.image || '/assets/placeholder.svg'}', '${item.name.replace(/'/g, "\\'")}')">
                                 <div style="flex: 1;">
-                                    <h5 style="margin: 0 0 8px 0; color: #343a40; font-size: 16px;">${item.name}</h5>
+                                    <h5 style="margin: 0 0 8px 0; color: #343a40; font-size: 16px;">${escapeHTML(item.name)}</h5>
                                     <div style="display: grid; grid-template-columns: auto auto; gap: 10px; margin-bottom: 10px;">
                                         <div style="font-size: 14px; color: #666;">
                                             <strong>Price:</strong> ₹${item.price}
@@ -3960,7 +3960,7 @@ async function viewCustomerOrders(username) {
                                         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
                                             ${item.placement_position ? `
                                                 <div style="font-size: 11px; color: #666; background: #f0f8ff; padding: 3px 6px; border-radius: 3px;">
-                                                    ${item.placement_position}
+                                                    ${escapeHTML(item.placement_position)}
                                                 </div>
                                             ` : ''}
                                             ${item.design_side ? `
@@ -3978,7 +3978,7 @@ async function viewCustomerOrders(username) {
                                         <!-- Custom Requirements -->
                                         ${item.custom_requirements ? `
                                             <div style="font-size: 11px; color: #666; margin-top: 4px;">
-                                                <strong>Requirements:</strong> ${item.custom_requirements}
+                                                <strong>Requirements:</strong> ${escapeHTML(item.custom_requirements)}
                                             </div>
                                         ` : `
                                             <div style="font-size: 11px; color: #999; font-style: italic; margin-top: 4px;">
@@ -4210,7 +4210,7 @@ function renderAnalyticsDashboard(data) {
             ${data.status_breakdown.map(status => `
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <span class="status-badge status-${status.status.toLowerCase()}" style="font-size: 10px; padding: 2px 6px;">${status.status}</span>
+                  <span class="status-badge status-${status.status.toLowerCase()}" style="font-size: 10px; padding: 2px 6px;">${escapeHTML(status.status)}</span>
                   <span style="font-size: 12px;">${status.order_count} orders</span>
                 </div>
                 <div style="font-weight: bold; color: #28a745;">₹${status.revenue}</div>
@@ -4298,7 +4298,7 @@ function openOrderPreview(rowId) {
   const card = document.createElement('div');
   card.style.cssText = 'background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;text-align:center;';
   const title = document.createElement('h3');
-  title.textContent = `${o.design_name} · ${o.tshirt_color || ''} ${o.tshirt_size || ''} · ${o.design_width}×${o.design_height} cm`;
+  title.textContent = `${escapeHTML(o.design_name)} · ${escapeHTML(o.tshirt_color || '')} ${escapeHTML(o.tshirt_size || '')} · ${o.design_width}×${o.design_height} cm`;
   title.style.cssText = 'margin:0 0 10px;font-size:16px;';
   card.appendChild(title);
   const holder = document.createElement('div');
@@ -4588,15 +4588,15 @@ function exportAnalyticsData() {
         customersHTML += `
           <tr>
             <td>${user.id || 'N/A'}</td>
-            <td><strong>${user.fname || ''} ${user.lname || ''}</strong></td>
-            <td>${user.email || 'N/A'}</td>
-            <td>${user.username || 'N/A'}</td>
-            <td>${user.mobile || 'N/A'}</td>
+            <td><strong>${escapeHTML(user.fname || '')} ${escapeHTML(user.lname || '')}</strong></td>
+            <td>${escapeHTML(user.email || 'N/A')}</td>
+            <td>${escapeHTML(user.username || 'N/A')}</td>
+            <td>${escapeHTML(user.mobile || 'N/A')}</td>
             <td>
-              <button class="action-btn view-btn" onclick="viewCustomerOrders('${user.username || ''}')">
+              <button class="action-btn view-btn" onclick="viewCustomerOrders('${escapeHTML(user.username || '')}')">
                 View Orders
               </button>
-              <button class="action-btn customer-btn" onclick="viewCustomerDetails('${user.username || ''}')" style="margin-top: 5px;">
+              <button class="action-btn customer-btn" onclick="viewCustomerDetails('${escapeHTML(user.username || '')}')" style="margin-top: 5px;">
                 View Profile
               </button>
             </td>

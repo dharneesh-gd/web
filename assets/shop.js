@@ -64,7 +64,7 @@
     btn.setAttribute('aria-pressed', String(!saved));
     try {
       await FG.sync(null, list);
-      FG.toast(saved ? 'Removed from saved' : 'Saved', saved ? null : { href: 'wishlist.html', label: 'View' });
+      FG.toast(saved ? 'Removed from wishlist' : 'Added to wishlist', saved ? null : { href: 'wishlist.html', label: 'View' });
     } catch (e) {
       btn.setAttribute('aria-pressed', String(saved));
       FG.toast(e.message);
@@ -86,7 +86,7 @@
     body.appendChild(name); body.appendChild(meta);
     var heart = el('button', 'heart');
     heart.type = 'button';
-    heart.setAttribute('aria-label', 'Save ' + d.name);
+    heart.setAttribute('aria-label', 'Wishlist ' + d.name);
     heart.setAttribute('aria-pressed', String(isSaved(d.name)));
     heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
     heart.addEventListener('click', function () { toggleSave(d, heart); });
@@ -164,7 +164,7 @@
   $('search').addEventListener('input', function () { query = this.value; clearTimeout(t); t = setTimeout(render, 120); });
   document.addEventListener('fg:data', function () {
     document.querySelectorAll('.dcard .heart').forEach(function (h) {
-      var n = h.getAttribute('aria-label').replace(/^Save /, '');
+      var n = h.getAttribute('aria-label').replace(/^Wishlist /, '');
       h.setAttribute('aria-pressed', String(isSaved(n)));
     });
   });

@@ -37,9 +37,18 @@
   var login = $('loginForm');
   if (login) {
     if (FG.user()) location.replace(next);
+    if (params.get('registered') === '1') {
+      var n = $('msg');
+      n.textContent = 'Account created. Log in to continue.';
+      n.className = 'notice ok'; n.hidden = false;
+      var u = params.get('u') || '';
+      if (/^[A-Za-z0-9_.-]{3,30}$/.test(u)) $('username').value = u;
+      $('password').focus();
+    }
     login.addEventListener('submit', async function (e) {
       e.preventDefault();
       $('msg').hidden = true;
+      $('msg').className = 'notice bad';
       if (!login.reportValidity()) return;
       var btn = $('submitBtn');
       FG.busy(btn, true, 'Logging in');
@@ -59,7 +68,7 @@
       var u = $('username').value.trim(), pw = $('password').value;
       try {
         await post('/register', { fname: $('fname').value.trim(), lname: $('lname').value.trim(), email: $('email').value.trim(), username: u, password: pw });
-        await logIn(u, pw);
+        location.replace('login.html?registered=1&u=' + encodeURIComponent(u) + (next !== 'index.html' ? '&next=' + encodeURIComponent(next) : ''));
       } catch (err) { FG.busy(btn, false); error(err.message); }
     });
   }

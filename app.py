@@ -39,6 +39,7 @@ import logging
 import os
 import re
 import secrets
+import sys
 import sqlite3
 import threading
 import time
@@ -62,6 +63,10 @@ ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 IS_PRODUCTION = os.environ.get("PRODUCTION") == "1" or bool(os.environ.get("RENDER"))
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(BASE_DIR, "data")
 os.makedirs(DATA_DIR, exist_ok=True)
+try:
+    os.chmod(DATA_DIR, 0o700)   # databases readable only by the app's own user
+except OSError:
+    pass
 
 USERS_DB = os.path.join(DATA_DIR, "users.db")
 ORDERS_DB = os.path.join(DATA_DIR, "orders.db")
@@ -466,9 +471,12 @@ class RateLimiter:
             if len(q) >= limit:
                 return False
             q.append(now)
-            if len(self.hits) > 50_000:  # keep memory bounded
-                for k in list(self.hits.keys())[:10_000]:
-                    if not self.hits[k]:
+            if len(self.hits) > 50_000:  # keep memory bounded: drop keys idle for an hour, then the oldest
+                stale = [k for k, v in self.hits.items() if not v or v[-1] < now - 3600]
+                for k in stale:
+                    del self.hits[k]
+                if len(self.hits) > 50_000:
+                    for k in sorted(self.hits, key=lambda k: self.hits[k][-1])[:10_000]:
                         del self.hits[k]
             return True
 
@@ -602,6 +610,22 @@ def public_user(row):
 
 # ==================== REQUEST HOOKS ====================
 
+GLOBAL_LIMIT_SKIP = ("/assets/", "/designImage/", "/artwork/", "/favicon.ico", "/health")
+
+
+@app.before_request
+def global_rate_limit():
+    """A ceiling for every visitor: 300 requests a minute, 60 of them changes."""
+    if request.path.startswith(GLOBAL_LIMIT_SKIP):
+        return None
+    ip = client_ip()
+    if not limiter.hit(f"all:{ip}", 300, 60):
+        return too_many("Too many requests. Please slow down and try again in a minute.")
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and not limiter.hit(f"write:{ip}", 60, 60):
+        return too_many("Too many changes in a short time. Please wait a minute.")
+    return None
+
+
 @app.before_request
 def security_checks():
     # Block cross-site form/JS submissions (CSRF) on anything that changes data.
@@ -657,6 +681,10 @@ def security_headers(response):
     if "Content-Security-Policy" not in h:
         h["Content-Security-Policy"] = CSP
     h["Cross-Origin-Opener-Policy"] = "same-origin"
+    h["Cross-Origin-Resource-Policy"] = "same-origin"
+    h["X-Permitted-Cross-Domain-Policies"] = "none"
+    if request.path.startswith(("/admin", "/me", "/get", "/artwork")) and response.mimetype != "text/html":
+        h.setdefault("Cache-Control", "private, no-store")
     if IS_PRODUCTION:
         h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if response.mimetype == "application/json":
@@ -852,6 +880,8 @@ def register():
     email = clean_text(data.get("email"), 254).lower()
     username = str(data.get("username") or "").strip()
     password = data.get("password") or ""
+    if not isinstance(password, str) or len(password) > 128:
+        return fail("Password must be at most 128 characters.")
 
     if not all([fname, lname, email, username, password]):
         return fail("All fields are required.")
@@ -885,6 +915,8 @@ def login():
     data = json_body()
     username = str(data.get("username") or "").strip()[:60]
     password = data.get("password") or ""
+    if not isinstance(password, str) or len(password) > 128:
+        return fail("Password must be at most 128 characters.")
     if not username or not password or not isinstance(password, str):
         return fail("Please enter both username and password.")
 
@@ -893,7 +925,8 @@ def login():
         return too_many()
 
     with closing(connect(USERS_DB)) as conn:
-        row = conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
+        row = conn.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE OR lower(email)=lower(?) "
+                           "ORDER BY username=? DESC LIMIT 1", (username, username, username)).fetchone()
         ok = False
         if row and row["password"]:
             stored = row["password"]
@@ -1423,8 +1456,8 @@ def get_design(design_id):
 
 
 @app.route("/admin/designs/<int:design_id>/previews", methods=["GET"])
+@admin_required
 def get_design_previews(design_id):
-    # Public on purpose: the shop's image gallery uses it.
     with closing(connect(DESIGNS_DB)) as conn:
         rows = conn.execute("SELECT id, preview_data, preview_type, sort_order FROM design_previews "
                             "WHERE design_id=? ORDER BY sort_order", (design_id,)).fetchall()
@@ -1790,6 +1823,8 @@ def admin_login():
     data = json_body()
     username = str(data.get("username") or "").strip()[:60]
     password = data.get("password") or ""
+    if not isinstance(password, str) or len(password) > 128:
+        return fail("Password must be at most 128 characters.")
     if not username or not password or not isinstance(password, str):
         return fail("Username and password are required.")
     if not limiter.hit(f"admin-ip:{client_ip()}", 10, 900) or limiter.count("admin-fail", 900) >= 20:
@@ -2147,5 +2182,15 @@ init_databases()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
+    import importlib.util
+    if IS_PRODUCTION and os.environ.get("USE_DEV_SERVER") != "1" and importlib.util.find_spec("gunicorn"):
+        # Never serve the live shop with the development server: hand over to gunicorn.
+        os.chdir(BASE_DIR)
+        args = [sys.executable, "-m", "gunicorn", "app:app", "--workers", "1", "--threads", "8",
+                "--timeout", "60", "--bind", f"0.0.0.0:{port}", "--access-logfile", "-"]
+        try:
+            os.execv(sys.executable, args)
+        except OSError as exc:
+            log.error("Could not start gunicorn (%s); falling back to the built-in server.", exc)
     log.info("Fine Graphics server on http://localhost:%d (data folder: %s)", port, DATA_DIR)
     app.run(host="0.0.0.0", port=port, debug=False)

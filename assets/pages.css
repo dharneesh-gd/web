@@ -1,7 +1,8 @@
 /* Fine Graphics - cart, checkout, orders, account, login and info pages (builds on fg.css) */
 
 /* two-column layout: content + summary */
-.split { display: grid; gap: 16px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.split > * { min-width: 0; }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; } .split > aside { position: sticky; top: 84px; } }
 
 /* ---------- cart lines ---------- */
@@ -11,12 +12,14 @@
 .line:last-child { padding-bottom: 0; }
 .line-shirts { display: flex; gap: 4px; }
 .line-main { display: grid; gap: 4px; min-width: 0; }
-.line-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-.line-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 8px; align-items: center; min-width: 0; }
-.line-name span { overflow: hidden; text-overflow: ellipsis; }
-.line-price { font-weight: 700; white-space: nowrap; }
+.line-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; min-width: 0; }
+.line-top .link-danger { padding: 0 0 6px 6px; flex: 0 0 auto; }
+.line-name { font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; flex: 1 1 auto; }
+.line-name > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.line-price { font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
 .line-meta { font-size: var(--fs-s); color: var(--ink-2); }
-.line-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.line-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.line-actions .line-price { font-size: var(--fs-l); }
 .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: var(--r-pill); }
 .stepper button { width: 38px; height: 36px; border: 0; background: none; font-size: 18px; font-weight: 700; color: var(--brand); cursor: pointer; }
 .stepper button:disabled { color: var(--line-2); cursor: default; }
@@ -26,6 +29,7 @@
 /* compact item list on checkout */
 .mini-lines { display: grid; gap: 12px; }
 .mini-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.mini-line > div { min-width: 0; }
 .mini-line strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .pay-option { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px solid var(--brand); border-radius: var(--r-s); background: var(--brand-tint); }
@@ -99,3 +103,8 @@
 .contact-list dt { font-size: var(--fs-s); color: var(--ink-2); font-weight: 600; }
 .contact-list dd { margin: 0; font-weight: 600; }
 .quick-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+@media (max-width: 379px) {
+  .line { gap: 10px; }
+  .stepper button { width: 32px; }
+  .line-actions .line-price { font-size: var(--fs-m); }
+}
