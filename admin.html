@@ -1391,7 +1391,7 @@
           Reviews
         </li>
         <li class="menu-item" data-section="homepage">
-          Homepage
+          Settings
         </li>
       </ul>
     </nav>
@@ -1541,10 +1541,25 @@
       <!-- Homepage Hero Section -->
       <section id="homepage" class="content-section">
         <div class="section-header">
-          <h2>Homepage Hero</h2>
+          <h2>Shop settings</h2>
         </div>
-        <p style="color:#555; margin-bottom:18px;">This is the big banner customers see first. The shirt shows your newest design automatically. Leave a box empty to use the default text.</p>
         <form id="heroSettingsForm" onsubmit="saveHeroSettings(event)" style="display:grid; gap:16px; max-width:640px;">
+          <h3 style="margin:0; font-size:17px;">Price</h3>
+          <label style="display:grid; gap:6px; font-weight:600;">Print price, ₹ per square cm (applies to every T‑shirt)
+            <input id="setRate" type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" required style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400; max-width:200px;">
+          </label>
+          <p id="rateExample" style="margin:-8px 0 0; color:#5f5878; font-size:13px;"></p>
+          <h3 style="margin:8px 0 0; font-size:17px;">Delivery time shown at checkout</h3>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <label style="display:grid; gap:6px; font-weight:600;">Fastest (days)
+              <input id="setDelMin" type="number" inputmode="numeric" min="1" max="60" step="1" required style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400; width:120px;">
+            </label>
+            <label style="display:grid; gap:6px; font-weight:600;">Slowest (days)
+              <input id="setDelMax" type="number" inputmode="numeric" min="1" max="90" step="1" required style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400; width:120px;">
+            </label>
+          </div>
+          <h3 style="margin:8px 0 0; font-size:17px;">Homepage banner</h3>
+          <p style="margin:-8px 0 0; color:#5f5878; font-size:13px;">Leave a box empty to use the default text.</p>
           <label style="display:grid; gap:6px; font-weight:600;">Small badge above the title
             <input id="setHeroBadge" maxlength="60" style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400;">
           </label>
@@ -1555,7 +1570,7 @@
             <textarea id="setHeroSubtitle" maxlength="220" rows="3" style="padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:15px; font-weight:400; font-family:inherit;"></textarea>
           </label>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="submit" class="nav-btn" style="background:#28a745; white-space:nowrap;">Save hero</button>
+            <button type="submit" class="nav-btn" style="background:#28a745; white-space:nowrap;">Save settings</button>
             <a href="/#home" target="_blank" rel="noopener" class="nav-btn" style="background:#6f42c1; text-decoration:none; white-space:nowrap;">View homepage</a>
           </div>
         </form>
@@ -4508,11 +4523,21 @@ async function loadHeroSettings() {
     document.getElementById('setHeroBadge').value = res.settings.hero_badge || '';
     document.getElementById('setHeroTitle').value = res.settings.hero_title || '';
     document.getElementById('setHeroSubtitle').value = res.settings.hero_subtitle || '';
+    document.getElementById('setRate').value = res.settings.price_per_sq_cm;
+    document.getElementById('setDelMin').value = res.settings.delivery_min_days;
+    document.getElementById('setDelMax').value = res.settings.delivery_max_days;
+    showRateExample();
   } catch (e) {
     showNotification('Could not load homepage settings', 'error');
   }
 }
 
+function showRateExample() {
+  const r = parseFloat(document.getElementById('setRate').value) || 0;
+  document.getElementById('rateExample').textContent =
+    `Example: a 20 × 20 cm print costs ₹${(400 * r).toLocaleString('en-IN')} + GST. Prices in customers' carts update too.`;
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'setRate') showRateExample(); });
 async function saveHeroSettings(event) {
   event.preventDefault();
   try {
@@ -4522,12 +4547,15 @@ async function saveHeroSettings(event) {
       body: JSON.stringify({
         hero_badge: document.getElementById('setHeroBadge').value,
         hero_title: document.getElementById('setHeroTitle').value,
-        hero_subtitle: document.getElementById('setHeroSubtitle').value
+        hero_subtitle: document.getElementById('setHeroSubtitle').value,
+        price_per_sq_cm: document.getElementById('setRate').value,
+        delivery_min_days: document.getElementById('setDelMin').value,
+        delivery_max_days: document.getElementById('setDelMax').value
       })
     })).json();
     if (res.success) {
       await loadHeroSettings();
-      showNotification('Homepage hero saved', 'success');
+      showNotification('Settings saved', 'success');
     } else {
       showNotification('Could not save: ' + (res.message || 'unknown error'), 'error');
     }

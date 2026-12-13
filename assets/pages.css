@@ -108,3 +108,7 @@
   .stepper button { width: 32px; }
   .line-actions .line-price { font-size: var(--fs-m); }
 }
+
+.eta { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: var(--fs-s); color: var(--ink-2); }
+.eta svg { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: var(--ok); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.eta strong { color: var(--ink); }

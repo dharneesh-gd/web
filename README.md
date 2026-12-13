@@ -50,10 +50,25 @@ Use **one** worker process. The login and order rate limits are kept in memory, 
 
 CallMeBot is a free service for personal use. If it is ever down, orders still go through normally.
 
+## Permanent storage (Supabase)
+
+On Render's free plan the disk is wiped on every restart. To keep designs, orders and accounts, the app mirrors its databases to Supabase:
+
+- Set `SUPABASE_URL`, `SUPABASE_KEY` (the publishable key) and `FG_SYNC_TOKEN` (a long random secret) on Render.
+- Every 20 seconds, and when the server stops, only the changed 512 KB pieces of each database are uploaded.
+- On start-up, any database missing on disk is rebuilt from Supabase. If that fails, uploads pause so an empty copy never replaces the saved one.
+- The data sits in a private `fg` schema. The four functions that read and write it refuse any caller without `FG_SYNC_TOKEN`, which only the server knows.
+- `GET /health` shows the storage status.
+
 ## Customer features
 
 - **T-shirt designer** (`design.html`): choose colour, fit, style and size; drag, resize and turn the print on the front or back; tilt and 360° view. The price updates as the print size changes.
 - **Upload your own design** (`design.html`): customers upload artwork, place it on the front and/or back, and add it to the cart like any other shirt. The price uses the same formula, so no phone confirmation is needed. Orders with uploaded art appear in **Admin → Custom designs** with **Download** buttons for the full-quality front and back print files.
+- **Text on the shirt**: straight, arc up, arc down, circle and badge (circle + middle number), with 8 fonts, any colour, outline, shadow and spacing. A side can hold up to 6 images and texts together; they're combined into one print file.
+- **Templates**: Birthday, Team jersey, Couple, Event and Stamp starting points.
+- **Share a design**: a link anyone can open to see and edit the design.
+- **Size chart** in the designer, and **delivery dates** at checkout and in My Orders.
+- **Price per cm²** and delivery days are set in **Admin → Settings** and apply to every T‑shirt, including items already in carts.
 - **Cart and checkout**: one checkout page with the delivery address (saved for next time) and cash on delivery.
 - **Saved designs**: the heart on any design saves it to the customer's account.
 - **Order tracking**: customers see Ordered → Printing → Shipped → Delivered, plus the courier and tracking number you enter in the admin panel.
@@ -62,7 +77,7 @@ CallMeBot is a free service for personal use. If it is ever down, orders still g
 
 ## How payment works
 
-Only cash on delivery is offered. The server works out every price (width × height × ₹10 per item, plus 18% GST), so a customer can't change what they pay. Each order stores the delivery name, phone and address. In the admin panel, move an order through **Ordered → Processing → Shipped → Completed** (cash collected), or mark it **Cancelled**.
+Only cash on delivery is offered. The server works out every price (width × height × the rate set in Admin → Settings, ₹10 by default, plus 18% GST), so a customer can't change what they pay. Each order stores the delivery name, phone and address. In the admin panel, move an order through **Ordered → Processing → Shipped → Completed** (cash collected), or mark it **Cancelled**.
 
 ## Security summary
 
