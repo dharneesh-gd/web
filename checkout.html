@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
     
     <style>
         * {
@@ -743,6 +744,7 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
     </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
     <!-- Animated Background -->
@@ -754,23 +756,7 @@
     </div>
 
     <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">Fine<span>Graphics</span></div>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-            <nav id="mobileNav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="index.html#designs">Designs</a></li>
-                    <li><a href="cart.html">Cart</a></li>
-                    <li><a href="orders.html">My Orders</a></li>
-                </ul>
-            </nav>
-            <div class="auth-buttons" id="authButtons">
-                <!-- Will be populated by JavaScript -->
-            </div>
-        </div>
-    </header>
+    <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
     <!-- Checkout Section -->
     <section class="checkout-section">
@@ -782,10 +768,7 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Fine Graphics. All rights reserved.</p>
-        <p>Professional Graphic Design Services</p>
-    </footer>
+    <footer></footer>
 
     <script>
         // Global variables
@@ -863,38 +846,38 @@
                     <form id="checkoutForm">
                         <div class="form-group">
                             <label for="fullName">Full Name *</label>
-                            <input type="text" id="fullName" class="form-control" required 
+                            <input type="text" id="fullName" class="form-control" autocomplete="name" required 
                                    value="${escapeHTML(currentUser.fname + ' ' + currentUser.lname)}">
                         </div>
                         
                         <div class="form-group">
                             <label for="email">Email Address *</label>
-                            <input type="email" id="email" class="form-control" required 
+                            <input type="email" id="email" class="form-control" autocomplete="email" inputmode="email" required 
                                    value="${escapeHTML(currentUser.email)}">
                         </div>
                         
                         <div class="form-group">
                             <label for="phone">Phone Number *</label>
-                            <input type="tel" id="phone" class="form-control" required
+                            <input type="tel" id="phone" class="form-control" autocomplete="tel" inputmode="tel" required
                                    pattern="^\\+?[0-9][0-9 \\-]{8,16}[0-9]$" title="Enter a valid mobile number"
                                    value="${escapeHTML(currentUser.mobile || '')}">
                         </div>
                         
                         <div class="form-group">
                             <label for="address">Shipping Address *</label>
-                            <textarea id="address" class="form-control" rows="3" required minlength="8">${escapeHTML(currentUser.address || '')}</textarea>
+                            <textarea id="address" class="form-control" rows="3" autocomplete="street-address" required minlength="8">${escapeHTML(currentUser.address || '')}</textarea>
                         </div>
                         
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="district">District *</label>
-                                <input type="text" id="district" class="form-control" required 
+                                <input type="text" id="district" class="form-control" autocomplete="address-level2" required 
                                        value="${escapeHTML(currentUser.district || '')}">
                             </div>
                             
                             <div class="form-group">
                                 <label for="country">Country *</label>
-                                <input type="text" id="country" class="form-control" value="India" required>
+                                <input type="text" id="country" class="form-control" autocomplete="country-name" value="India" required>
                             </div>
                         </div>
                     </form>
@@ -927,6 +910,7 @@
                                                 ${item.design_side ? `<small><strong>Design Side:</strong> ${item.design_side}</small>` : ''}
                                                 ${item.placement_position ? `<small><strong>Position:</strong> ${item.placement_position}</small>` : ''}
                                                 ${item.design_width > 0 ? `<small><strong>Design Size:</strong> ${item.design_width}cm × ${item.design_height}cm</small>` : ''}
+                            ${item.second_design_name ? `<small><strong>Other side:</strong> ${escapeHTML(item.second_design_name)}, ${Number(item.second_design_width)}cm × ${Number(item.second_design_height)}cm</small>` : ''}
                                                 ${item.custom_requirements ? `<small><strong>Requirements:</strong> ${escapeHTML(item.custom_requirements)}</small>` : ''}
                                             </div>
                                         </div>

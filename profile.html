@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
   <script>
     // Force desktop view only on mobile devices
     if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
@@ -138,8 +139,10 @@
       display: none;
     }
   </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
+<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
   <div class="box">
     <h2>Update Profile</h2>
     
@@ -188,28 +191,18 @@
     
     <div class="form-group">
       <label for="address">Address</label>
-      <input type="text" id="address" placeholder="Enter your complete address">
+      <input type="text" id="address" placeholder="House no., street, area, PIN" autocomplete="street-address">
     </div>
     
     <div class="form-group">
       <label for="mobile">Mobile Number</label>
-      <input type="text" id="mobile" placeholder="Enter 10-digit mobile number" maxlength="10">
+      <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10" autocomplete="tel-national" inputmode="numeric">
     </div>
     
     <div class="form-group">
       <label for="district">District</label>
-      <select id="district">
-        <option value="">Select District</option>
-        <option value="Tirupur">Tirupur</option>
-        <option value="Coimbatore">Coimbatore</option>
-        <option value="Erode">Erode</option>
-        <option value="Chennai">Chennai</option>
-        <option value="Bangalore">Bangalore</option>
-        <option value="Madurai">Madurai</option>
-        <option value="Salem">Salem</option>
-        <option value="Trichy">Trichy</option>
-        <option value="Other">Other</option>
-      </select>
+      <input type="text" id="district" list="districtList" maxlength="100" placeholder="e.g. Tiruppur" autocomplete="address-level2">
+      <datalist id="districtList"><option value="Tirupur"></option><option value="Coimbatore"></option><option value="Erode"></option><option value="Chennai"></option><option value="Bangalore"></option><option value="Madurai"></option><option value="Salem"></option><option value="Trichy"></option><option value="Other"></option></datalist>
     </div>
     
     <button onclick="saveProfile()">Save Profile Changes</button>

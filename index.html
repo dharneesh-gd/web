@@ -23,6 +23,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
 
     <style>
         /* fix the ui suitable for mobile*/
@@ -1979,78 +1980,33 @@ footer {
     </style>
     <link rel="stylesheet" href="/assets/home.css">
     <script src="/assets/home.js"></script>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
     <!-- Header -->
     <!-- Header -->
-<header>
-    <div class="nav-container">
-        <div class="logo">Fine<span>Graphics</span></div>
-        
-        <!-- Mobile Hamburger Menu -->
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-        
-        <!-- Mobile Navigation (hidden on PC) -->
-        <nav id="mobileNav">
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#designs">Designs</a></li>
-                <li><a href="design.html?custom=1">Upload Design</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li><a href="orders.html">My Orders</a></li>
-            </ul>
-        </nav>
-        
-        <!-- Original PC Navigation (hidden on mobile) -->
-        <nav>
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#designs">Designs</a></li>
-                <li><a href="design.html?custom=1">Upload Design</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li><a href="orders.html">My Orders</a></li>
-            </ul>
-        </nav>
-        
-        <div class="auth-buttons" id="authButtons">
-            <!-- Will be populated by JavaScript -->
-        </div>
-    </div>
-</header>
+<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
     <!-- Hero Section (text can be changed in Admin > Homepage) -->
     <section class="shop-hero" id="home">
         <div class="shop-hero-inner">
             <div class="shop-hero-text">
                 <span class="hero-badge" id="heroBadge">Printed in Tirupur · Cash on Delivery</span>
-                <h1 id="heroTitle">Your design. Your T-shirt.</h1>
+                <h1 id="heroTitle">Your design. Your T&#8209;shirt.</h1>
                 <p id="heroSubtitle">Pick a design, choose the colour, size and exactly where it's printed. We print it in Tirupur and you pay when it arrives.</p>
                 <div class="hero-actions">
                     <a href="#designs" class="hero-btn hero-btn-primary">Shop designs</a>
                     <a href="design.html?custom=1" class="hero-btn hero-btn-ghost">Upload your design</a>
                 </div>
                 <ul class="hero-points">
-                    <li>💵 Pay cash on delivery</li>
-                    <li>📐 Your print size &amp; position</li>
+                    <li>💵 Cash on delivery</li>
+                    <li>🎨 Front &amp; back prints</li>
                     <li>👕 Sizes S to 3XL</li>
                 </ul>
             </div>
-            <div class="shop-hero-visual" aria-hidden="true">
-                <div class="hero-shirt-wrap" id="heroShirt">
-                    <svg class="hero-shirt" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
-                        <path class="shirt-body" d="M146 28 L96 44 L22 98 L62 178 L106 156 L106 404 L294 404 L294 156 L338 178 L378 98 L304 44 L254 28 C244 58 224 74 200 74 C176 74 156 58 146 28 Z"
-                              stroke="rgba(40,20,80,0.25)" stroke-width="2" stroke-linejoin="round"/>
-                        <path d="M146 28 C156 58 176 74 200 74 C224 74 244 58 254 28 L242 25 C232 50 218 60 200 60 C182 60 168 50 158 25 Z" fill="rgba(0,0,0,0.12)"/>
-                        <path d="M106 156 L106 404 L130 404 L130 170 Z" fill="rgba(0,0,0,0.07)"/>
-                        <path d="M294 156 L294 404 L270 404 L270 170 Z" fill="rgba(0,0,0,0.07)"/>
-                        <path d="M62 178 L106 156 L104 148 L58 170 Z M338 178 L294 156 L296 148 L342 170 Z" fill="rgba(0,0,0,0.12)"/>
-                    </svg>
-                    <img id="heroPrint" class="hero-print" alt="">
-                    <div class="hero-print-fallback">Fine<br>Graphics</div>
-                </div>
-                <div class="hero-swatches" id="heroSwatches"></div>
+            <div class="bestsellers" id="bestsellers" aria-label="Best-selling designs">
+                <p class="bestsellers-label">🔥 Best sellers</p>
+                <div class="bs-lanes" id="bsLanes"></div>
             </div>
         </div>
     </section>
@@ -2058,7 +2014,8 @@ footer {
     <!-- Designs Section -->
     <section class="designs-section" id="designs">
         <div class="section-header">
-            <h2 class="section-title floating">Our Design Collection</h2>
+            <h2 class="section-title">Shop designs</h2>
+            <p class="section-sub">Tap a design to put it on your T-shirt. Add a second design on the back if you like.</p>
         </div>
         
         <!-- Search Container -->
@@ -2077,10 +2034,7 @@ footer {
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Fine Graphics. All rights reserved.</p>
-        <p>Professional Graphic Design Services</p>
-    </footer>
+    <footer></footer>
 
     <script>
         // Global variables
@@ -2254,7 +2208,6 @@ footer {
 
                 if (result.success) {
                     designs = result.designs || [];
-                    if (window.setHeroDesign) setHeroDesign(designs);
                     renderCategoryTabs();
                     
                     if (designs.length === 0) {
@@ -2320,8 +2273,7 @@ footer {
             let designsHTML = '<div class="designs-grid">';
 
             designsArray.forEach(design => {
-                const imageSrc = design.image_data ? 
-                    `data:${design.image_type};base64,${design.image_data}` : 
+                const imageSrc = design.image_url ? design.image_url : 
                     '/assets/placeholder.svg';
                 
                 const isInCart = cart.some(item => item.name === design.name);
@@ -2365,13 +2317,14 @@ footer {
                     }
                     
                     // Wishlist logic remains the same
-                    wishlistButtonText = isInWishlist ? '💔 Remove from Wishlist' : '❤️ Add to Wishlist';
+                    wishlistButtonText = isInWishlist ? '♥' : '♡';
                     wishlistButtonClass = isInWishlist ? 'added' : '';
                     wishlistOnClick = `addToWishlist('${design.name}', ${design.price}, '${imageSrc}')`;
                 }
 
                 // Every design is customised in the T-shirt designer before it goes into the cart
-                cartButtonText = '🎨 Customize & Buy';
+                cartButtonText = 'Customize';
+                if (wishlistButtonText.indexOf('Login') !== -1 || wishlistButtonText.indexOf('Profile') !== -1) wishlistButtonText = '♡';
                 cartButtonClass = '';
                 cartOnClick = designerLink;
 
@@ -2381,14 +2334,14 @@ footer {
                     name: design.name.replace(/'/g, "\\'"),
                     price: design.price,
                     description: (design.description || 'No description available.').replace(/'/g, "\\'"),
-                    image_data: design.image_data || '',
-                    image_type: design.image_type || ''
+                    image_url: design.image_url || ''
                 };
 
                 designsHTML += `
                     <div class="design-card" data-design-id="${design.id}">
                         <img src="${imageSrc}" 
-                             alt="${design.name}" 
+                             alt="${escapeHTML(design.name)}" width="300" height="300"
+                             loading="${designsArray.indexOf(design) < 4 ? 'eager' : 'lazy'}" decoding="async"
                              class="design-image" 
                              onclick="openImagePreview('${encodeURIComponent(JSON.stringify(safeDesign))}')">
                         <div class="design-info">
@@ -2401,23 +2354,13 @@ footer {
                                         title="${!isLoggedIn ? 'Please login to add to cart' : (!hasCompleteProfile ? 'Please complete your profile first' : (isInCart ? 'Remove from cart' : 'Add to cart with customization'))}">
                                     ${cartButtonText}
                                 </button>
-                                <button class="btn-wishlist ${wishlistButtonClass}" 
+                                <button class="btn-wishlist ${wishlistButtonClass}" aria-label="${isInWishlist ? 'Remove from wishlist' : 'Save to wishlist'}"
                                         onclick="${wishlistOnClick}"
                                         title="${!isLoggedIn ? 'Please login to add to wishlist' : (!hasCompleteProfile ? 'Please complete your profile first' : (isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'))}">
                                     ${wishlistButtonText}
                                 </button>
                             </div>
-                            ${!isLoggedIn ? `
-                                <div class="login-required-message">
-                                    <p>🔐 Please login to manage your cart and wishlist</p>
-                                    <a href="login.html" class="btn-login-small">Login Now</a>
-                                </div>
-                            ` : (!hasCompleteProfile ? `
-                                <div class="profile-required-message">
-                                    <p>📝 Please complete your profile with address, mobile, and district to start shopping</p>
-                                    <button class="btn-profile-small" onclick="openUpdateProfileModal()">Complete Profile</button>
-                                </div>
-                            ` : '')}
+
                         </div>
                     </div>
                 `;
@@ -3386,8 +3329,7 @@ document.addEventListener('click', function(event) {
                 const mainImageElem = document.getElementById('previewImage');
                 
                 // Get main image from currentPreviewDesign
-                const mainImageSrc = currentPreviewDesign.image_data ? 
-                    `data:${currentPreviewDesign.image_type};base64,${currentPreviewDesign.image_data}` : 
+                const mainImageSrc = currentPreviewDesign.image_url ? currentPreviewDesign.image_url : 
                     '/assets/placeholder.svg';
                 
                 // Set main image
@@ -3420,8 +3362,7 @@ document.addEventListener('click', function(event) {
             } catch (error) {
                 console.error('Error loading preview images:', error);
                 // Fallback to just the main image
-                const mainImageSrc = currentPreviewDesign.image_data ? 
-                    `data:${currentPreviewDesign.image_type};base64,${currentPreviewDesign.image_data}` : 
+                const mainImageSrc = currentPreviewDesign.image_url ? currentPreviewDesign.image_url : 
                     '/assets/placeholder.svg';
                 document.getElementById('previewImage').src = mainImageSrc;
             }

@@ -14,7 +14,7 @@
       var entry = shirts[Number(slot.dataset.idx)];
       if (!entry || !window.FGShirt) return;
       slot.dataset.done = '1';
-      FGShirt.mini(slot, entry.item, entry.src, 96);
+      FGShirt.minis(slot, entry.item, entry.src, entry.item.second_image, 96);
     });
   };
 
@@ -186,11 +186,12 @@
           '<div class="order-status">' + escapeHTML(r.status) + '</div></div>' + track +
           '<div class="order-item"><div class="order-item-image custom-slot"></div><div class="order-item-details">' +
           '<p>' + Number(r.quantity) + ' × ' + escapeHTML(r.tshirt_color) + ' ' + escapeHTML(r.tshirt_size) + ' ' +
-          escapeHTML(r.tshirt_type) + ' · ' + Number(r.design_width) + '×' + Number(r.design_height) + ' cm on the ' + escapeHTML(r.design_side) + '</p>' +
+          escapeHTML(r.tshirt_type) + ' · ' + Number(r.design_width) + '×' + Number(r.design_height) + ' cm on the ' + escapeHTML(r.design_side) +
+          (r.second_design_name ? ' + ' + Number(r.second_design_width) + '×' + Number(r.second_design_height) + ' cm on the other side' : '') + '</p>' +
           '<p>' + price + '</p>' + (r.admin_note && r.status !== 'Rejected' ? '<p>💬 ' + escapeHTML(r.admin_note) + '</p>' : '') +
           '</div></div>';
         list.appendChild(card);
-        if (window.FGShirt) FGShirt.mini(card.querySelector('.custom-slot'), r, r.image, 96);
+        if (window.FGShirt) FGShirt.minis(card.querySelector('.custom-slot'), r, r.image, r.second_image, 96);
       });
     } catch (e) { /* section stays hidden */ }
   };

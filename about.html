@@ -24,6 +24,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
     <style>
         * {
             margin: 0;
@@ -544,45 +545,12 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 
 <body>
     <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">Fine<span>Graphics</span></div>
-
-            <!-- Mobile Hamburger Menu -->
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-
-            <!-- Mobile Navigation (hidden on PC) -->
-            <nav id="mobileNav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="index.html#designs">Designs</a></li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li><a href="orders.html">My Orders</a></li>
-                </ul>
-            </nav>
-
-            <!-- Original PC Navigation (hidden on mobile) -->
-            <nav>
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="index.html#designs">Designs</a></li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li><a href="orders.html">My Orders</a></li>
-                </ul>
-            </nav>
-
-            <div class="auth-buttons" id="authButtons">
-                <a href="login.html" class="btn btn-login">Login</a>
-                <a href="register.html" class="btn btn-register">Register</a>
-            </div>
-        </div>
-    </header>
+    <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
     <!-- About Hero Section -->
     <section class="about-hero">
@@ -731,10 +699,7 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Fine Graphics. All rights reserved.</p>
-        <p>Professional Textile Design Services | Tirupur</p>
-    </footer>
+    <footer></footer>
 
     <script>
         // Mobile menu toggle functionality

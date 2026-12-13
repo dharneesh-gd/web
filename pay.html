@@ -22,6 +22,8 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
+    <script src="/assets/shirt.js"></script>
   
   <style>
     * {
@@ -519,6 +521,7 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
   </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
 
@@ -530,7 +533,7 @@
     <div class="bg-bubble"></div>
   </div>
 
-  <header>Confirm Your Order</header>
+  <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
   <div class="container" id="orderContainer">
     <div class="loading">Loading your order...</div>
@@ -718,7 +721,7 @@
             
             orderHTML += `
                 <div class="order-item">
-                    <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" onerror="this.src='/assets/placeholder.svg'">
+                    <div class="pay-shirt" data-idx="${index}" aria-hidden="true"></div>
                     <div class="details">
                         <h2>${escapeHTML(item.name)}</h2>
                         <p><strong>Price:</strong> ₹${item.price}</p>
@@ -739,6 +742,7 @@
                                 <p><strong>📍 Side:</strong> ${designSideDisplay}</p>
                                 <p><strong>🎯 Position:</strong> ${positionDisplay}</p>
                                 <p><strong>📐 Design Size:</strong> ${designSizeDisplay}</p>
+                                ${item.second_design_name ? `<p><strong>🔁 Other side:</strong> ${escapeHTML(item.second_design_name)}, ${Number(item.second_design_width)}cm × ${Number(item.second_design_height)}cm</p>` : ''}
                             </div>
                             
                             ${item.custom_requirements ? `
@@ -756,6 +760,10 @@
         });
 
         orderContainer.innerHTML = orderHTML;
+        orderContainer.querySelectorAll('.pay-shirt').forEach(el => {
+            const it = checkout.items[Number(el.dataset.idx)];
+            if (it && window.FGShirt) FGShirt.minis(el, it, it.image, it.second_image, 110);
+        });
     }
 
     // Handle order confirmation
@@ -804,7 +812,10 @@
                     back_height: parseInt(item.back_height) || 0,
                     back_position_x: parseInt(item.back_position_x) || 50,
                     back_position_y: parseInt(item.back_position_y) || 50,
-                    back_rotation: parseInt(item.back_rotation) || 0
+                    back_rotation: parseInt(item.back_rotation) || 0,
+                    second_design_name: item.second_design_name || "",
+                    second_design_width: parseInt(item.second_design_width) || 0,
+                    second_design_height: parseInt(item.second_design_height) || 0
                 })),
                 subtotal: subtotal,
                 tax: tax,

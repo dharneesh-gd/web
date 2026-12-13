@@ -22,6 +22,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -221,16 +222,18 @@
             .btn, button, a, input, select, textarea { min-height: 44px; }
         }
     </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
+<header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
     <div class="container">
         <h2>Register</h2>
-        <input type="text" id="fname" placeholder="First Name" required>
-        <input type="text" id="lname" placeholder="Last Name" required>
-        <input type="email" id="email" placeholder="Email" required>
-        <input type="text" id="username" placeholder="Username (letters, numbers, . _ -)" autocomplete="username" required>
+        <input type="text" id="fname" placeholder="First Name" autocomplete="given-name" required>
+        <input type="text" id="lname" placeholder="Last Name" autocomplete="family-name" required>
+        <input type="email" id="email" placeholder="Email" autocomplete="email" inputmode="email" required>
+        <input type="text" id="username" placeholder="Username (letters, numbers, . _ -)" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         <input type="password" id="password" placeholder="Password (min 8 characters)" minlength="8" autocomplete="new-password" required>
-        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" autocomplete="new-password" required>
         <button onclick="register()">Register</button>
         <p>Already have an account? <a href="login.html">Login here</a></p>
     </div>

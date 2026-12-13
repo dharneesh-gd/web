@@ -22,24 +22,22 @@
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
   <link rel="stylesheet" href="/assets/studio.css">
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
-  <header class="studio-top">
-    <a href="index.html#designs">← Designs</a>
-    <a href="index.html" class="studio-logo">Fine<span>Graphics</span></a>
-    <a href="cart.html">🛒 Cart</a>
-  </header>
+  <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
   <main class="studio">
     <!-- T-shirt preview -->
     <section class="stage-card" aria-label="T-shirt preview">
       <div class="stage-tabs">
-        <div class="seg" role="group" aria-label="View side">
+        <div class="seg" role="group" aria-label="Show side">
           <button type="button" id="viewFront" aria-pressed="true">Front</button>
           <button type="button" id="viewBack" aria-pressed="false">Back</button>
         </div>
-        <button type="button" class="chip-btn" id="spinBtn">↻ 360° view</button>
+        <button type="button" class="chip-btn" id="spinBtn">↻ 360°</button>
       </div>
       <div class="stage" id="stage">
         <div class="shirt-3d" id="shirt3d">
@@ -52,24 +50,56 @@
 
     <!-- Controls -->
     <section class="panel">
-      <div class="card" id="designCard">
-        <div class="design-head">
-          <img id="designThumb" src="/assets/placeholder.svg" alt="">
-          <div>
-            <h1 id="designTitle">Loading design...</h1>
-            <p id="designSub">Price: width × height (cm) × ₹10, plus 18% GST</p>
+      <div class="card prints-card">
+        <div class="card-head">
+          <h1 id="pageTitle">Design your T-shirt</h1>
+          <p id="pageSub">Put one design on the front and another on the back. Each side is priced by its print size.</p>
+        </div>
+        <div class="side-tabs" role="tablist" aria-label="Side to edit">
+          <button type="button" role="tab" id="tabFront" aria-selected="true"><span class="side-name">Front</span><span class="side-state" id="stateFront">Empty</span></button>
+          <button type="button" role="tab" id="tabBack" aria-selected="false"><span class="side-name">Back</span><span class="side-state" id="stateBack">Empty</span></button>
+        </div>
+
+        <!-- side has no print yet -->
+        <div class="side-empty" id="sideEmpty">
+          <p class="side-empty-text" id="emptyText">Add a design to the front</p>
+          <label class="upload-btn">
+            <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
+            <span aria-hidden="true">📤</span> Upload your image
+          </label>
+          <button type="button" class="pick-btn" id="pickBtn"><span aria-hidden="true">🖼️</span> Choose from our designs</button>
+          <p class="fine-print">PNG, JPG or WEBP up to 15 MB. A PNG with a see-through background prints best.</p>
+        </div>
+
+        <!-- side has a print -->
+        <div class="side-filled" id="sideFilled" hidden>
+          <div class="print-row">
+            <img id="printThumb" src="/assets/placeholder.svg" alt="">
+            <div class="print-meta">
+              <strong id="printName">Design</strong>
+              <span id="printSize">20 × 20 cm · ₹4,000</span>
+            </div>
+            <div class="print-actions">
+              <button type="button" class="link-btn" id="replaceBtn">Change</button>
+              <button type="button" class="link-btn danger" id="removeBtn">Remove</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <label for="widthRange">Size</label>
+            <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
+            <output id="widthOut">20 cm</output>
+          </div>
+          <div class="slider-row">
+            <label for="rotateRange">Turn</label>
+            <input type="range" id="rotateRange" min="-180" max="180" step="1" value="0">
+            <output id="rotateOut">0°</output>
+          </div>
+          <div class="row-buttons">
+            <button type="button" class="chip-btn" id="centerBtn">⊕ Center</button>
+            <button type="button" class="chip-btn" id="chestBtn">♥ Small chest</button>
+            <button type="button" class="chip-btn" id="fullBtn">▣ Full size</button>
           </div>
         </div>
-      </div>
-
-      <div class="card" id="uploadCard" hidden>
-        <h2>Your design</h2>
-        <label class="upload-zone">
-          <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
-          <strong>📤 Upload your artwork</strong>
-          <span>PNG, JPG or WEBP up to 5 MB. A PNG with a transparent background prints best.</span>
-        </label>
-        <p class="stage-hint" id="uploadName"></p>
       </div>
 
       <div class="card">
@@ -78,45 +108,18 @@
       </div>
 
       <div class="card">
-        <h2>Print <small id="sizeLabel"></small></h2>
-        <div class="slider-row" style="margin-bottom:14px;">
-          <label>Side</label>
-          <div class="seg" role="group" aria-label="Print side">
-            <button type="button" id="sideFront" aria-pressed="true">Front</button>
-            <button type="button" id="sideBack" aria-pressed="false">Back</button>
-          </div>
-          <span></span>
-        </div>
-        <div class="slider-row">
-          <label for="widthRange">Width</label>
-          <input type="range" id="widthRange" min="4" max="30" step="0.5" value="20">
-          <output id="widthOut">20 cm</output>
-        </div>
-        <div class="slider-row">
-          <label for="rotateRange">Turn</label>
-          <input type="range" id="rotateRange" min="-45" max="45" step="1" value="0">
-          <output id="rotateOut">0°</output>
-        </div>
-        <div class="row-buttons">
-          <button type="button" class="chip-btn" id="centerBtn">⊕ Center</button>
-          <button type="button" class="chip-btn" id="chestBtn">♥ Left chest</button>
-          <button type="button" class="chip-btn" id="fullBtn">▣ Full size</button>
-        </div>
-      </div>
-
-      <div class="card">
         <h2>T-shirt</h2>
-        <p style="margin:0 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Fit</p>
+        <p class="opt-label">Fit</p>
         <div class="chips" id="genderChips"></div>
-        <p style="margin:14px 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Style</p>
+        <p class="opt-label">Style</p>
         <div class="chips" id="typeChips"></div>
-        <p style="margin:14px 0 8px; font-weight:600; font-size:13px; color:var(--ink-soft);">Size</p>
+        <p class="opt-label">Size</p>
         <div class="chips" id="sizeChips"></div>
       </div>
 
       <div class="card">
         <h2>Quantity &amp; notes</h2>
-        <div class="qty" style="margin-bottom:12px;">
+        <div class="qty">
           <button type="button" id="qtyMinus" aria-label="One less">−</button>
           <input id="qtyInput" type="number" min="1" max="50" value="1" aria-label="Quantity">
           <button type="button" id="qtyPlus" aria-label="One more">+</button>
@@ -125,18 +128,27 @@
       </div>
 
       <div class="card price-card">
-        <div class="price-lines">
-          <div><span id="priceEach">Print</span><span id="priceSub">₹0</span></div>
-          <div><span>GST (18%)</span><span id="priceTax">₹0</span></div>
-          <div class="total"><span>Total</span><span id="priceTotal">₹0</span></div>
-        </div>
-        <button type="button" class="cta" id="mainBtn">Add to cart</button>
+        <div class="price-lines" id="priceLines"></div>
+        <button type="button" class="cta" id="mainBtn" disabled>Add to cart</button>
         <p class="cod-note" id="codNote">💵 Cash on delivery · Printed in Tirupur</p>
         <div id="resultMsg" class="msg" hidden role="status"></div>
       </div>
     </section>
   </main>
 
+  <!-- Design picker -->
+  <div class="picker" id="picker" hidden>
+    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker-head">
+        <h2 id="pickerTitle">Choose a design</h2>
+        <button type="button" class="picker-close" id="pickerClose" aria-label="Close">✕</button>
+      </div>
+      <input type="search" id="pickerSearch" class="picker-search" placeholder="Search designs" aria-label="Search designs">
+      <div class="picker-grid" id="pickerGrid"><p class="fine-print">Loading designs...</p></div>
+    </div>
+  </div>
+
+  <footer></footer>
   <script src="/assets/shirt.js"></script>
   <script src="/assets/studio.js"></script>
 </body>

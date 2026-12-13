@@ -23,6 +23,8 @@
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <script src="/assets/site.js"></script>
+    <script src="/assets/layout.js"></script>
+    <script src="/assets/shirt.js"></script>
 
     <style>
         * {
@@ -980,6 +982,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/assets/ui.css">
 </head>
 
 <body>
@@ -992,27 +995,11 @@
     </div>
 
     <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">Fine<span>Graphics</span></div>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-            <nav id="mobileNav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="index.html#designs">Designs</a></li>
-                    <li><a href="orders.html">My Orders</a></li>
-                    <li><a href="wishlist.html">Wishlist</a></li>
-                </ul>
-            </nav>
-            <div class="auth-buttons" id="authButtons">
-                <!-- Will be populated by JavaScript -->
-            </div>
-        </div>
-    </header>
+    <header data-fg><div hidden><div id="authButtons"></div><span id="cartCount"></span><span id="wishlistCount"></span></div></header>
 
     <!-- Cart Section -->
     <section class="cart-section">
-        <h1 class="cart-title">🛒 Shopping Cart</h1>
+        <h1 class="cart-title">Your cart</h1>
 
         <div class="cart-container">
             <div class="cart-items" id="cartItems">
@@ -1045,10 +1032,7 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Fine Graphics. All rights reserved.</p>
-        <p>Professional Graphic Design Services</p>
-    </footer>
+    <footer></footer>
 
     <script>
         // Global variables
@@ -1150,13 +1134,15 @@
             }
 
             let selectedCount = 0;
+            window.__cartShirts = [];
 
             for (const item of cartItems) {
+                window.__cartShirts.push(item);
                 const itemTotal = item.price * item.quantity;
 
                 // Initialize selected property if not exists
                 if (item.selected === undefined) {
-                    item.selected = false;
+                    item.selected = true;   // new items are ready to check out
                 }
 
                 if (item.selected) {
@@ -1175,10 +1161,9 @@
                                onchange="toggleItemSelection('${item.name.replace(/'/g, "\\'")}')"
                                ${item.selected ? 'checked' : ''}>
                     </div>
-                    <img src="${item.image}" alt="${item.name}" class="cart-item-image" 
-                         onerror="this.src='/assets/placeholder.svg'">
+                    <div class="cart-item-image cart-shirt" data-idx="${window.__cartShirts.length - 1}" aria-hidden="true"></div>
                     <div class="cart-item-details">
-                        <h4 class="cart-item-name">${item.name}</h4>
+                        <h4 class="cart-item-name">${escapeHTML(item.name)}</h4>
                         <p class="cart-item-price">₹${item.price.toFixed(2)}</p>
                         <div class="customization-details">
                             ${item.gender ? `<small><strong>Gender:</strong> ${item.gender.charAt(0).toUpperCase() + item.gender.slice(1)}</small>` : ''}
@@ -1188,7 +1173,8 @@
                             ${item.design_side ? `<small><strong>Design Side:</strong> ${item.design_side}</small>` : ''}
                             ${item.placement_position ? `<small><strong>Position:</strong> ${item.placement_position}</small>` : ''}
                             ${item.design_width > 0 ? `<small><strong>Design Size:</strong> ${item.design_width}cm × ${item.design_height}cm</small>` : ''}
-                            ${item.custom_requirements ? `<small><strong>Requirements:</strong> ${item.custom_requirements}</small>` : ''}
+                            ${item.second_design_name ? `<small><strong>Other side:</strong> ${escapeHTML(item.second_design_name)}, ${Number(item.second_design_width)}cm × ${Number(item.second_design_height)}cm</small>` : ''}
+                            ${item.custom_requirements ? `<small><strong>Requirements:</strong> ${escapeHTML(item.custom_requirements)}</small>` : ''}
                         </div>
                     </div>
                     <div class="cart-item-controls">
@@ -1205,6 +1191,10 @@
             }
 
             document.getElementById('cartItems').innerHTML = cartHTML;
+            document.querySelectorAll('.cart-shirt').forEach(el => {
+                const it = window.__cartShirts[Number(el.dataset.idx)];
+                if (it && window.FGShirt) FGShirt.minis(el, it, it.image, it.second_image, 84);
+            });
             updateSelectionInfo(selectedCount, cartItems.length);
             updateCartSummary();
         }
