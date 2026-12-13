@@ -2201,10 +2201,9 @@ footer {
             const container = document.getElementById('designsContainer');
             
             try {
-                container.innerHTML = '<div class="loading">Loading designs from database...</div>';
-                
-                const response = await fetch('/getDesigns');
-                const result = await response.json();
+                container.innerHTML = '<div class="loading">Loading designs…</div>';
+                const result = window.fgFetchJSON ? await fgFetchJSON('/getDesigns')
+                                                  : await (await fetch('/getDesigns')).json();
 
                 if (result.success) {
                     designs = result.designs || [];

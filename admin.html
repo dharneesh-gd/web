@@ -1521,7 +1521,9 @@
           <h2>📤 Custom Designs</h2>
           <button class="nav-btn" onclick="loadCustomRequests()" style="background:#17a2b8;">🔄 Refresh</button>
         </div>
-        <p style="color:#555; margin-bottom:16px;">Designs customers uploaded themselves. Call or WhatsApp them to confirm the price, then set the final price and status.</p>
+        <p style="color:#555; margin-bottom:16px;">Orders with the customer's own artwork. Download and print.</p>
+        <div id="customOrdersContainer"></div>
+        <h3 id="oldRequestsTitle" style="margin:24px 0 10px; font-size:16px;" hidden>Older requests</h3>
         <div id="customRequestsContainer"></div>
       </section>
 
@@ -4303,13 +4305,14 @@ function openOrderPreview(rowId) {
   card.appendChild(holder);
   const link = document.createElement('a');
   link.textContent = '⬇ Download print file';
-  link.href = o.image_url; link.download = (o.order_id || 'order') + '-print.png';
+  const mainSide = String(o.design_side || 'front').toLowerCase();
+  link.href = `/admin/print-file/${o.id}/${mainSide}`; link.download = '';
   link.style.cssText = 'display:inline-block;margin-top:12px;font-weight:600;';
   card.appendChild(link);
   if (o.second_image_url) {
     const l2 = document.createElement('a');
     l2.textContent = '⬇ Download other side';
-    l2.href = o.second_image_url; l2.download = (o.order_id || 'order') + '-print-side2.png';
+    l2.href = `/admin/print-file/${o.id}/${mainSide === 'front' ? 'back' : 'front'}`; l2.download = '';
     l2.style.cssText = 'display:inline-block;margin:12px 0 0 14px;font-weight:600;';
     card.appendChild(l2);
   }
@@ -4338,17 +4341,69 @@ function waNumber(phone) {
   const digits = String(phone || '').replace(/[^0-9]/g, '');
   return digits.length === 10 ? '91' + digits : digits;
 }
+async function loadCustomOrders() {
+  const box = document.getElementById('customOrdersContainer');
+  box.innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const res = await (await fetch('/admin/custom-orders')).json();
+    if (!res.success) throw new Error(res.message);
+    if (!res.orders.length) {
+      box.innerHTML = '<p style="color:#666; padding:24px; text-align:center;">No custom orders yet.</p>';
+      return;
+    }
+    window.customOrderById = {};
+    box.innerHTML = res.orders.map(o => {
+      window.customOrderById[o.id] = o;
+      const main = (o.design_side || 'front').toLowerCase(), other = main === 'front' ? 'back' : 'front';
+      const btn = (side, w, h) => `<a class="nav-btn" href="/admin/print-file/${o.id}/${side}" download
+          style="background:#5a3f8f; text-decoration:none; white-space:nowrap; padding:8px 14px;">⬇ ${side === 'front' ? 'Front' : 'Back'} · ${Number(w)}×${Number(h)} cm</a>`;
+      return `
+      <div class="order-card" style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px; display:flex; gap:16px; flex-wrap:wrap;">
+        <div class="custom-order-shirt" data-id="${o.id}" style="display:grid; gap:6px; justify-items:center;"></div>
+        <div style="flex:1 1 260px; min-width:0; font-size:14px; line-height:1.55;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>${escapeHTML(o.order_id)}</strong>
+            <span class="status-badge">${escapeHTML(o.status)}</span>
+          </div>
+          <div>👤 ${escapeHTML(o.shipping_name)} · 📞 <a href="tel:${escapeHTML(o.shipping_phone)}">${escapeHTML(o.shipping_phone)}</a></div>
+          <div>🏠 ${escapeHTML(o.shipping_address)}, ${escapeHTML(o.shipping_district)}</div>
+          <div>👕 ${Number(o.quantity)} × ${escapeHTML(o.tshirt_color)} ${escapeHTML(o.tshirt_size)} ${escapeHTML(o.tshirt_type)} · ₹${Number(o.total).toFixed(0)} COD</div>
+          ${o.custom_requirements ? `<div>📝 ${escapeHTML(o.custom_requirements)}</div>` : ''}
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+            ${btn(main, o.design_width, o.design_height)}
+            ${o.has_second ? btn(other, o.second_design_width, o.second_design_height) : ''}
+            <select aria-label="Status" onchange="setCustomOrderStatus(${o.id}, this.value)" style="padding:7px 8px; border:1px solid #ccc; border-radius:6px;">
+              ${res.statuses.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>`; }).join('');
+    box.querySelectorAll('.custom-order-shirt').forEach(el => {
+      const o = window.customOrderById[el.dataset.id];
+      if (window.FGShirt) FGShirt.minis(el, o, o.image_url, o.second_image_url, 130);
+    });
+  } catch (e) {
+    box.innerHTML = '<p style="color:#b4472f;">Could not load custom orders.</p>';
+  }
+}
+async function setCustomOrderStatus(id, status) {
+  const res = await (await fetch('/admin/orders/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                                                          body: JSON.stringify({ status }) })).json();
+  showNotification(res.success ? '✅ Status saved' : ('Could not save: ' + res.message), res.success ? 'success' : 'error');
+}
 async function loadCustomRequests() {
+  loadCustomOrders();
   const box = document.getElementById('customRequestsContainer');
   box.innerHTML = '<div class="loading">Loading custom requests...</div>';
   try {
     const res = await (await fetch('/admin/custom-requests')).json();
     if (!res.success) throw new Error(res.message);
     if (!res.requests.length) {
-      box.innerHTML = '<p style="color:#666; padding:30px; text-align:center;">No custom designs yet. Customers send them from "Upload Design" on the homepage.</p>';
+      box.innerHTML = '';
       return;
     }
     window.customById = {};
+    document.getElementById('oldRequestsTitle').hidden = false;
     box.innerHTML = res.requests.map(r => {
       window.customById[r.id] = r;
       return `

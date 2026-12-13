@@ -72,7 +72,7 @@
   function loadBestSellers() {
     var lanes = document.getElementById('bsLanes');
     if (!lanes) return;
-    fetch('/getBestSellers').then(function (r) { return r.json(); }).then(function (res) {
+    (window.fgFetchJSON ? fgFetchJSON('/getBestSellers') : fetch('/getBestSellers').then(function (r) { return r.json(); })).then(function (res) {
       var items = (res && res.designs) || [];
       if (!items.length) { document.getElementById('bestsellers').hidden = true; return; }
       while (items.length < 6) items = items.concat(items);   // enough cards to fill the lane

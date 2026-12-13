@@ -73,3 +73,18 @@
     }).catch(function () { /* offline: leave as is */ });
   }
 })();
+
+/* Fetch JSON and try again a few times: the free server can take a moment to wake up. */
+window.fgFetchJSON = async function (url, tries) {
+  var last;
+  for (var i = 0; i < (tries || 4); i++) {
+    try {
+      var res = await fetch(url, { cache: 'no-cache' });
+      if (res.status === 404) return { success: false, notFound: true };
+      if (res.ok) return await res.json();
+      last = new Error('Server busy');
+    } catch (e) { last = e; }
+    await new Promise(function (r) { setTimeout(r, 1200 * (i + 1)); });
+  }
+  throw last || new Error('Network error');
+};
