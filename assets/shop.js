@@ -33,14 +33,27 @@
     a.setAttribute('aria-label', d.name);
     return a;
   }
+  // Before any designs exist, the shelf shows the shirt colours instead of staying empty.
+  function colourShelf() {
+    var names = ['Black', 'White', 'Navy', 'Maroon', 'Green', 'Blue'], track = $('shelfTrack');
+    for (var copy = 0; copy < 2; copy++) names.forEach(function (n, i) {
+      var a = el('a', 'shelf-item'); a.href = 'design.html';
+      if (copy) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+      var tile = el('span', 'shelf-shirt');
+      tile.innerHTML = '<svg viewBox="0 0 120 128" aria-hidden="true"><path d="' + SHIRT_PATH + '" fill="' + SHELF_COLORS[i] + '" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/></svg>';
+      a.appendChild(tile); a.appendChild(el('span', 'shelf-name', n));
+      track.appendChild(a);
+    });
+    track.style.setProperty('--shelf-duration', '36s');
+  }
   getJSON('/getBestSellers').then(function (res) {
     var items = (res && res.designs) || [];
-    if (!items.length) { $('bestsellers').hidden = true; return; }
+    if (!items.length) { colourShelf(); return; }
     while (items.length < 8) items = items.concat(items);
     var track = $('shelfTrack');
     for (var copy = 0; copy < 2; copy++) items.forEach(function (d, i) { track.appendChild(shelfItem(d, i, copy === 1 || i >= (res.designs.length))); });
     track.style.setProperty('--shelf-duration', Math.max(24, items.length * 4) + 's');
-  }).catch(function () { $('bestsellers').hidden = true; });
+  }).catch(colourShelf);
 
   // ---------- saved designs (wishlist) ----------
   function isSaved(name) { return FG.wishlist().some(function (w) { return w.name === name; }); }

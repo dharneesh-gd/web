@@ -644,7 +644,7 @@ STRICT_CSP = "; ".join([
     "object-src 'none'",
     "manifest-src 'self'",
 ])
-LEGACY_CSP_PAGES = {"admin.html", "admin-login.html"}
+LEGACY_CSP_PAGES = {"admin.html"}
 
 
 @app.after_request
@@ -742,6 +742,32 @@ def site_url():
     return request.url_root
 
 
+_asset_versions = {}
+ASSET_REF_RE = re.compile(r'((?:src|href)=")/assets/([A-Za-z0-9_./-]+\.(?:css|js|png|svg|woff))"')
+
+
+def asset_version(rel):
+    """Short content hash, so browsers fetch a file again as soon as it changes."""
+    path = os.path.join(ASSETS_DIR, rel)
+    try:
+        mtime = os.path.getmtime(path)
+    except OSError:
+        return ""
+    cached = _asset_versions.get(rel)
+    if not cached or cached[0] != mtime:
+        with open(path, "rb") as f:
+            cached = (mtime, hashlib.md5(f.read()).hexdigest()[:10])
+        _asset_versions[rel] = cached
+    return cached[1]
+
+
+def version_assets(html):
+    def add(m):
+        v = asset_version(m.group(2))
+        return f'{m.group(1)}/assets/{m.group(2)}' + (f'?v={v}"' if v else '"')
+    return ASSET_REF_RE.sub(add, html)
+
+
 def render_page(name, status=200):
     """Serve one of the site's HTML pages, filling in the absolute site address
     used by link-preview tags (og:image etc.)."""
@@ -752,8 +778,9 @@ def render_page(name, status=200):
         with open(path, encoding="utf-8") as f:
             cached = (mtime, f.read())
         _page_cache[name] = cached
-    html = cached[1].replace("%SITE_URL%", site_url())
+    html = version_assets(cached[1]).replace("%SITE_URL%", site_url())
     resp = Response(html, status=status, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-cache"   # always check for a newer page
     if name not in LEGACY_CSP_PAGES:
         resp.headers["Content-Security-Policy"] = STRICT_CSP
     return resp
@@ -766,8 +793,12 @@ def serve_index():
 
 @app.route("/assets/<path:filename>")
 def serve_asset(filename):
-    # Fonts never change; other assets are re-checked hourly.
-    return send_from_directory(ASSETS_DIR, filename, max_age=31536000 if filename.startswith("fonts/") else 3600)
+    # Versioned links (?v=hash) and fonts never change, so they can be kept for a year.
+    long_lived = filename.startswith("fonts/") or bool(request.args.get("v"))
+    resp = send_from_directory(ASSETS_DIR, filename, max_age=31536000 if long_lived else 300)
+    if long_lived:
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return resp
 
 
 @app.route("/robots.txt")
